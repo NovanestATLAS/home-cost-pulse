@@ -185,7 +185,8 @@ class FullBuild(unittest.TestCase):
         for page in (tx, concrete, (dist / "calculators" / "solar-payback" / "index.html").read_text()):
             self.assertNotIn('rel="sponsored', page)      # no affiliate button until a url is configured
         sitemap = (dist / "sitemap.xml").read_text()
-        self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2026-11-15</lastmod>", sitemap)
+        self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2026-11-22</lastmod>", sitemap)        # pages_updated
+        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-11-15</lastmod>", sitemap)  # content_updated
 
     def test_partner_buttons_appear_only_where_configured(self):
         dist = self.build(live=False, partners={

@@ -144,6 +144,7 @@ class Site:
         # Date of the last hand-made change to texts and calculators. Used as <lastmod> for pages that do not
         # depend on EIA data, so the sitemap does not claim that every page changes every week.
         self.content_date = str(cfg.get("content_updated") or self.build_date)
+        self.pages_date = str(cfg.get("pages_updated") or self.content_date)
         self.choice = (load_json(DATA_DIR / "electric_choice.json", {}) or {}).get("states", {})
 
     # urls
@@ -745,19 +746,34 @@ class Site:
             'which collects them from utilities every month. Solar output comes from PVWatts, the model run by the National Laboratory of the Rockies. '
             f'Every formula is written out on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>')
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": self.cfg["site_name"], "url": self.abs("/")},
-              {"@context": "https://schema.org", "@type": "Organization", "name": self.cfg.get("publisher_name", self.cfg["site_name"]),
-               "url": self.abs("/"), "logo": self.abs("/favicon.svg")}]
+              self.publisher_ld()]
         html = self.layout(path="/", title=f"Electricity Rates by State and Cost Calculators | {self.cfg['site_name']}",
                            description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for appliances, EV charging, solar payback and home projects.",
                            body=body, ld=ld, og_key="home", scripts=("site.js",))
         self.write("/", html, 1.0, lastmod=self.data_lastmod())
 
+    def publisher_ld(self):
+        """The publisher as a schema.org Organization (site.config.json), on the home and About pages."""
+        cfg = self.cfg
+        org = {"@context": "https://schema.org", "@type": "Organization", "@id": self.abs("/#publisher"),
+               "name": cfg.get("publisher_name", cfg["site_name"]), "url": cfg.get("publisher_url") or self.abs("/"),
+               "logo": self.abs("/favicon.svg")}
+        if cfg.get("publisher_description"):
+            org["description"] = cfg["publisher_description"]
+        if cfg.get("contact_email"):
+            org["email"] = cfg["contact_email"]
+            org["contactPoint"] = {"@type": "ContactPoint", "contactType": "customer support", "email": cfg["contact_email"], "availableLanguage": "English"}
+        return org
+
     def static_pages(self):
         cfg, S = self.cfg, self.S
         pub, site, mail = cfg.get("publisher_name", cfg["site_name"]), cfg["site_name"], cfg.get("contact_email", "")
         form_key = (cfg.get("contact_form", {}) or {}).get("web3forms_access_key", "").strip()
-        if form_key:  # visitors write through a form; no address is published
-            reach = f'<a href="{self.url("/contact/")}">contact form</a>'
+        mail_link = f'<a href="mailto:{esc(mail)}">{esc(mail)}</a>' if mail else ""
+        pub_url = cfg.get("publisher_url", "")
+        pub_desc = cfg.get("publisher_description", "")
+        if form_key:  # visitors write through the form; the public address is shown next to it
+            reach = f'<a href="{self.url("/contact/")}">contact form</a>' + (f" or at {mail_link}" if mail else "")
             contact_block = f"""
 <form class="contact-form" action="https://api.web3forms.com/submit" method="post" data-contact-form>
 <input type="hidden" name="access_key" value="{esc(form_key)}">
@@ -775,7 +791,7 @@ class Site:
 <p id="cf-hint" class="hint">For a correction, tell us the page and the number you think is right.</p></div>
 <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
 <div class="cf-send"><button type="submit">Send the message</button><p class="cf-status" role="status" aria-live="polite" data-contact-status></p></div>
-</form>"""
+</form>""" + (f'<p>You can also email {mail_link}.</p>' if mail else "")
         else:
             reach = f'<a href="mailto:{esc(mail)}">{esc(mail)}</a>'
             contact_block = f'<p>Email: {reach}</p>'
@@ -788,8 +804,10 @@ class Site:
             "/about/": ("About Home Cost Pulse", f"Who publishes {site}, where the data comes from and how the site is funded.", f"""
 <h1>About {esc(site)}</h1>
 <p class="lede">{esc(site)} answers one question for U.S. households: what will this cost me? It turns official public data into plain numbers and free calculators.</p>
-<h2>Who we are</h2><p>{esc(site)} is published by {esc(pub)}, an independent developer studio that builds calculators and study tools. We are not a utility, an energy retailer or a government agency, and we are not paid by any of them.</p>
-<h2>Where the numbers come from</h2><p>Electricity prices, usage and bills come from the U.S. Energy Information Administration (EIA). Solar output estimates come from PVWatts, run by the National Laboratory of the Rockies (formerly NREL). Project calculators use standard building rules of thumb, explained on each page.</p>
+<h2>Publisher</h2><p><strong>{esc(pub)} editorial team</strong>: {esc(pub_desc)}{f' Website: <a href="{esc(pub_url)}" rel="noopener">{esc(pub_url.split("//")[-1].rstrip("/"))}</a>.' if pub_url else ''}</p>
+{f'<p>Contact: {mail_link}</p>' if mail else ''}
+<h2>How the content is researched</h2><p>Data pages, calculators and guides are researched and written independently from public sources and updated when those sources publish new figures. Electricity prices, usage and bills come from the U.S. Energy Information Administration (EIA). Solar output estimates come from PVWatts, run by the National Laboratory of the Rockies (formerly NREL). Project calculators use standard building rules of thumb, explained on each page. Every formula is on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>
+<h2>Independence</h2><p>This site ({esc(cfg["site_url"].split("//")[-1])}) is an independent resource published by {esc(pub)}. It is not affiliated with any government agency, utility or energy retailer, and none of them pays us.</p>
 <h2>How the site is funded</h2><p>{funding}</p>
 <h2>Corrections</h2><p>Found a mistake? Tell us through the {reach} and we will fix it.</p>"""),
             "/methodology/": ("How We Calculate", "Data sources, formulas and update schedule behind every number on the site.", f"""
@@ -807,7 +825,7 @@ class Site:
 <h2>Choosing a supplier</h2><p>Some state pages explain that homes there can choose their electricity supplier. That list follows the U.S. Energy Information Administration's description of retail choice and is reviewed by hand, and each page links to the state regulator's own site. Rules differ by utility, so confirm with yours.</p>
 <h2>What these numbers are not</h2><p>They are averages and estimates for planning. They are not a quote, a bill, or financial, tax or legal advice. Your utility's tariff and your installer's or contractor's quote are the final word.</p>"""),
             "/privacy/": ("Privacy Policy", f"How {site} handles calculator inputs, analytics, cookies, advertising and the contact form, and how to make a privacy request.", f"""
-<h1>Privacy policy</h1><p class="lede">Last updated {esc(self.content_date)}.</p>
+<h1>Privacy policy</h1><p class="lede">Last updated {esc(self.pages_date)}.</p>
 <h2>What you type into calculators</h2><p>Calculator inputs are processed in your browser. We do not receive or store them.</p>
 <h2>Analytics</h2><p>We may use privacy-friendly analytics (such as Cloudflare Web Analytics) or Google Analytics to count visits and see which pages are useful. These tools collect technical data such as pages viewed, approximate location from your IP address, device and browser type.</p>
 <h2>Advertising</h2><p>We may show ads from third-party networks. These partners may use cookies or similar technologies to show ads and measure them, including ads based on your interests. You can control interest-based ads through your browser settings and, where available, the consent message shown on this site. Google's use of advertising cookies is explained at <a href="https://policies.google.com/technologies/ads">policies.google.com/technologies/ads</a>.</p>
@@ -817,7 +835,7 @@ class Site:
 <h2>Contact form</h2><p>Messages sent through the contact form are delivered to us by Web3Forms, a form service. We use what you write, and your email address if you give one, only to answer you.</p>
 <h2>Contact</h2><p>{esc(pub)}, through the {reach}.</p>"""),
             "/terms/": ("Terms of Use", f"Terms for using {site}: estimates and public statistics for general information, not quotes, bills or professional advice.", f"""
-<h1>Terms of use</h1><p class="lede">Last updated {esc(self.content_date)}.</p>
+<h1>Terms of use</h1><p class="lede">Last updated {esc(self.pages_date)}.</p>
 <p>{esc(site)} provides estimates and public statistics for general information. They are not quotes, bills, or financial, tax, legal or engineering advice. Always confirm prices with your utility and get professional quotes before you buy or build.</p>
 <p>We work to keep the data accurate and current but provide the site "as is", without warranties of any kind. We are not liable for decisions made using it.</p>
 <p>Government data on this site (EIA and NLR) is public domain and credited to its source. The site's design, text and code belong to {esc(pub)}.</p>
@@ -827,12 +845,15 @@ class Site:
 {contact_block}
 <p>We cannot help with your utility account or bill disputes; please contact your utility for those.</p>"""),
         }
+        about_ld = [{"@context": "https://schema.org", "@type": "AboutPage", "url": self.abs("/about/"), "name": f"About {site}",
+                     "publisher": {"@id": self.abs("/#publisher")}}, self.publisher_ld()]
         for path, (title, desc, body) in pages.items():
             name = title if path != "/methodology/" else "How we calculate"
             html = self.layout(path=path, title=f"{title} | {site}", description=desc, body=body,
+                               ld=about_ld if path == "/about/" else None,
                                crumbs=[("Home", "/"), (name, None)], nav=path if path == "/methodology/" else None,
                                scripts=("site.js",) if path == "/contact/" else ())
-            self.write(path, html, 0.3, lastmod=self.content_date)
+            self.write(path, html, 0.3, lastmod=self.pages_date)
         html = self.layout(path="/404.html", title=f"Page not found | {site}", description="This page does not exist.",
                            body=f'<h1>Page not found</h1><p class="lede">The address may be mistyped, or the page has moved.</p>'
                                 f'<p><a href="{self.url("/electricity-rates/")}">See electricity rates by state</a> or '
