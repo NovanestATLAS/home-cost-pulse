@@ -8,11 +8,18 @@
   "sales": "million kWh",
   "customers": "count"
  },
- "fetched_at": "2026-11-15T12:59:22+00:00",
- "latest_period": "2026-08",
+ "fetched_at": "2026-11-30T20:25:20+00:00",
+ "latest_period": "2026-09",
  "months": 36,
  "states": {
   "AK": [
+   {
+    "period": "2026-09",
+    "price": 28.0,
+    "revenue": 40.60377,
+    "sales": 145.00561,
+    "customers": 306282.0
+   },
    {
     "period": "2026-08",
     "price": 29.41,
@@ -257,16 +264,16 @@
     "revenue": 38.71198,
     "sales": 161.05487,
     "customers": 297475.0
-   },
-   {
-    "period": "2023-09",
-    "price": 24.57,
-    "revenue": 35.51647,
-    "sales": 144.56598,
-    "customers": 297018.0
    }
   ],
   "AL": [
+   {
+    "period": "2026-09",
+    "price": 16.64,
+    "revenue": 576.63041,
+    "sales": 3464.77146,
+    "customers": 2449833.0
+   },
    {
     "period": "2026-08",
     "price": 16.33,
@@ -511,16 +518,16 @@
     "revenue": 318.99481,
     "sales": 2115.9653,
     "customers": 2365709.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.89,
-    "revenue": 448.74257,
-    "sales": 3013.99364,
-    "customers": 2363409.0
    }
   ],
   "AR": [
+   {
+    "period": "2026-09",
+    "price": 14.54,
+    "revenue": 322.93357,
+    "sales": 2220.92369,
+    "customers": 1506573.0
+   },
    {
     "period": "2026-08",
     "price": 14.37,
@@ -765,16 +772,16 @@
     "revenue": 164.02419,
     "sales": 1288.89205,
     "customers": 1466633.0
-   },
-   {
-    "period": "2023-09",
-    "price": 12.69,
-    "revenue": 235.25449,
-    "sales": 1853.96406,
-    "customers": 1465519.0
    }
   ],
   "AZ": [
+   {
+    "period": "2026-09",
+    "price": 14.92,
+    "revenue": 657.00134,
+    "sales": 4404.21694,
+    "customers": 3216256.0
+   },
    {
     "period": "2026-08",
     "price": 15.05,
@@ -1019,16 +1026,16 @@
     "revenue": 434.73559,
     "sales": 2992.39475,
     "customers": 3085531.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.38,
-    "revenue": 560.16112,
-    "sales": 3894.19208,
-    "customers": 3075478.0
    }
   ],
   "CA": [
+   {
+    "period": "2026-09",
+    "price": 30.86,
+    "revenue": 2790.45152,
+    "sales": 9041.182,
+    "customers": 14339251.0
+   },
    {
     "period": "2026-08",
     "price": 29.75,
@@ -1273,16 +1280,16 @@
     "revenue": 1915.19954,
     "sales": 6026.42583,
     "customers": 14124238.0
-   },
-   {
-    "period": "2023-09",
-    "price": 30.01,
-    "revenue": 2373.85365,
-    "sales": 7910.99094,
-    "customers": 13888685.0
    }
   ],
   "CO": [
+   {
+    "period": "2026-09",
+    "price": 17.88,
+    "revenue": 332.14663,
+    "sales": 1857.7783,
+    "customers": 2539738.0
+   },
    {
     "period": "2026-08",
     "price": 17.17,
@@ -1527,16 +1534,16 @@
     "revenue": 206.63996,
     "sales": 1425.37745,
     "customers": 2527151.0
-   },
-   {
-    "period": "2023-09",
-    "price": 15.03,
-    "revenue": 254.585,
-    "sales": 1693.95402,
-    "customers": 2523055.0
    }
   ],
   "CT": [
+   {
+    "period": "2026-09",
+    "price": 27.09,
+    "revenue": 258.84969,
+    "sales": 955.50352,
+    "customers": 1595746.0
+   },
    {
     "period": "2026-08",
     "price": 24.51,
@@ -1781,16 +1788,16 @@
     "revenue": 242.80544,
     "sales": 837.08098,
     "customers": 1548885.0
-   },
-   {
-    "period": "2023-09",
-    "price": 29.31,
-    "revenue": 307.84715,
-    "sales": 1050.39968,
-    "customers": 1536985.0
    }
   ],
   "DC": [
+   {
+    "period": "2026-09",
+    "price": 25.82,
+    "revenue": 54.01624,
+    "sales": 209.20647,
+    "customers": 327166.0
+   },
    {
     "period": "2026-08",
     "price": 25.98,
@@ -2035,16 +2042,16 @@
     "revenue": 28.80795,
     "sales": 159.78298,
     "customers": 314286.0
-   },
-   {
-    "period": "2023-09",
-    "price": 16.29,
-    "revenue": 43.58558,
-    "sales": 267.54191,
-    "customers": 313580.0
    }
   ],
   "DE": [
+   {
+    "period": "2026-09",
+    "price": 18.89,
+    "revenue": 92.8758,
+    "sales": 491.77593,
+    "customers": 484634.0
+   },
    {
     "period": "2026-08",
     "price": 18.7,
@@ -2289,16 +2296,16 @@
     "revenue": 56.67323,
     "sales": 325.18606,
     "customers": 470216.0
-   },
-   {
-    "period": "2023-09",
-    "price": 15.81,
-    "revenue": 75.95093,
-    "sales": 480.29118,
-    "customers": 469631.0
    }
   ],
   "FL": [
+   {
+    "period": "2026-09",
+    "price": 14.74,
+    "revenue": 2073.68639,
+    "sales": 14071.15891,
+    "customers": 10801109.0
+   },
    {
     "period": "2026-08",
     "price": 14.99,
@@ -2543,16 +2550,16 @@
     "revenue": 1726.368,
     "sales": 11172.33676,
     "customers": 10275219.0
-   },
-   {
-    "period": "2023-09",
-    "price": 15.48,
-    "revenue": 2150.51435,
-    "sales": 13893.96433,
-    "customers": 10257786.0
    }
   ],
   "GA": [
+   {
+    "period": "2026-09",
+    "price": 16.27,
+    "revenue": 1032.28608,
+    "sales": 6343.27201,
+    "customers": 4921011.0
+   },
    {
     "period": "2026-08",
     "price": 15.9,
@@ -2797,16 +2804,16 @@
     "revenue": 545.31273,
     "sales": 3983.15502,
     "customers": 4733001.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.97,
-    "revenue": 759.9204,
-    "sales": 5439.10158,
-    "customers": 4725114.0
    }
   ],
   "HI": [
+   {
+    "period": "2026-09",
+    "price": 48.31,
+    "revenue": 120.58424,
+    "sales": 249.62416,
+    "customers": 451110.0
+   },
    {
     "period": "2026-08",
     "price": 47.18,
@@ -3051,16 +3058,16 @@
     "revenue": 102.14091,
     "sales": 239.29307,
     "customers": 445874.0
-   },
-   {
-    "period": "2023-09",
-    "price": 41.52,
-    "revenue": 94.15522,
-    "sales": 226.76451,
-    "customers": 445802.0
    }
   ],
   "IA": [
+   {
+    "period": "2026-09",
+    "price": 14.99,
+    "revenue": 189.74028,
+    "sales": 1265.92567,
+    "customers": 1487336.0
+   },
    {
     "period": "2026-08",
     "price": 17.06,
@@ -3305,16 +3312,16 @@
     "revenue": 128.09,
     "sales": 951.39925,
     "customers": 1440450.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.12,
-    "revenue": 160.12912,
-    "sales": 1134.07914,
-    "customers": 1437498.0
    }
   ],
   "ID": [
+   {
+    "period": "2026-09",
+    "price": 14.39,
+    "revenue": 93.87532,
+    "sales": 652.54004,
+    "customers": 911631.0
+   },
    {
     "period": "2026-08",
     "price": 13.37,
@@ -3559,16 +3566,16 @@
     "revenue": 75.38058,
     "sales": 624.59108,
     "customers": 852354.0
-   },
-   {
-    "period": "2023-09",
-    "price": 11.53,
-    "revenue": 71.17195,
-    "sales": 617.35278,
-    "customers": 850374.0
    }
   ],
   "IL": [
+   {
+    "period": "2026-09",
+    "price": 19.14,
+    "revenue": 915.44793,
+    "sales": 4781.71208,
+    "customers": 5419615.0
+   },
    {
     "period": "2026-08",
     "price": 19.32,
@@ -3813,16 +3820,16 @@
     "revenue": 467.83928,
     "sales": 2969.82627,
     "customers": 5392511.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.7,
-    "revenue": 533.99584,
-    "sales": 3631.63097,
-    "customers": 5396260.0
    }
   ],
   "IN": [
+   {
+    "period": "2026-09",
+    "price": 17.05,
+    "revenue": 534.38539,
+    "sales": 3134.15913,
+    "customers": 3046696.0
+   },
    {
     "period": "2026-08",
     "price": 17.02,
@@ -4067,16 +4074,16 @@
     "revenue": 329.41189,
     "sales": 2171.70105,
     "customers": 3029847.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.1,
-    "revenue": 375.61224,
-    "sales": 2663.12443,
-    "customers": 3025861.0
    }
   ],
   "KS": [
+   {
+    "period": "2026-09",
+    "price": 15.83,
+    "revenue": 248.6975,
+    "sales": 1571.31383,
+    "customers": 1359510.0
+   },
    {
     "period": "2026-08",
     "price": 15.47,
@@ -4321,16 +4328,16 @@
     "revenue": 122.65198,
     "sales": 912.19305,
     "customers": 1310155.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.2,
-    "revenue": 177.59263,
-    "sales": 1345.31019,
-    "customers": 1311211.0
    }
   ],
   "KY": [
+   {
+    "period": "2026-09",
+    "price": 13.54,
+    "revenue": 348.0834,
+    "sales": 2570.22074,
+    "customers": 2036045.0
+   },
    {
     "period": "2026-08",
     "price": 13.8,
@@ -4575,16 +4582,16 @@
     "revenue": 215.8317,
     "sales": 1639.37643,
     "customers": 2064795.0
-   },
-   {
-    "period": "2023-09",
-    "price": 12.61,
-    "revenue": 260.33093,
-    "sales": 2065.04745,
-    "customers": 2063773.0
    }
   ],
   "LA": [
+   {
+    "period": "2026-09",
+    "price": 13.33,
+    "revenue": 483.58417,
+    "sales": 3627.02429,
+    "customers": 2176421.0
+   },
    {
     "period": "2026-08",
     "price": 12.87,
@@ -4829,16 +4836,16 @@
     "revenue": 294.97243,
     "sales": 2467.40431,
     "customers": 2146349.0
-   },
-   {
-    "period": "2023-09",
-    "price": 11.42,
-    "revenue": 410.90792,
-    "sales": 3598.1649,
-    "customers": 2144859.0
    }
   ],
   "MA": [
+   {
+    "period": "2026-09",
+    "price": 30.97,
+    "revenue": 562.28983,
+    "sales": 1815.83906,
+    "customers": 2914008.0
+   },
    {
     "period": "2026-08",
     "price": 30.48,
@@ -5083,16 +5090,16 @@
     "revenue": 390.0078,
     "sales": 1383.58273,
     "customers": 2901089.0
-   },
-   {
-    "period": "2023-09",
-    "price": 28.18,
-    "revenue": 499.26434,
-    "sales": 1771.68105,
-    "customers": 2871766.0
    }
   ],
   "MD": [
+   {
+    "period": "2026-09",
+    "price": 21.54,
+    "revenue": 469.96397,
+    "sales": 2182.06958,
+    "customers": 2482510.0
+   },
    {
     "period": "2026-08",
     "price": 21.4,
@@ -5337,16 +5344,16 @@
     "revenue": 304.21184,
     "sales": 1654.96518,
     "customers": 2436540.0
-   },
-   {
-    "period": "2023-09",
-    "price": 16.95,
-    "revenue": 374.92547,
-    "sales": 2211.57024,
-    "customers": 2434542.0
    }
   ],
   "ME": [
+   {
+    "period": "2026-09",
+    "price": 31.29,
+    "revenue": 108.64765,
+    "sales": 347.23474,
+    "customers": 761490.0
+   },
    {
     "period": "2026-08",
     "price": 32.11,
@@ -5591,16 +5598,16 @@
     "revenue": 100.77981,
     "sales": 346.78237,
     "customers": 748723.0
-   },
-   {
-    "period": "2023-09",
-    "price": 26.79,
-    "revenue": 107.7759,
-    "sales": 402.23437,
-    "customers": 721281.0
    }
   ],
   "MI": [
+   {
+    "period": "2026-09",
+    "price": 23.17,
+    "revenue": 619.29006,
+    "sales": 2672.91277,
+    "customers": 4565215.0
+   },
    {
     "period": "2026-08",
     "price": 22.99,
@@ -5845,16 +5852,16 @@
     "revenue": 456.56025,
     "sales": 2378.50049,
     "customers": 4504581.0
-   },
-   {
-    "period": "2023-09",
-    "price": 19.49,
-    "revenue": 494.4804,
-    "sales": 2537.15683,
-    "customers": 4495626.0
    }
   ],
   "MN": [
+   {
+    "period": "2026-09",
+    "price": 17.37,
+    "revenue": 316.89303,
+    "sales": 1824.87232,
+    "customers": 2645647.0
+   },
    {
     "period": "2026-08",
     "price": 17.2,
@@ -6099,16 +6106,16 @@
     "revenue": 242.76526,
     "sales": 1571.14648,
     "customers": 2563521.0
-   },
-   {
-    "period": "2023-09",
-    "price": 15.44,
-    "revenue": 272.16488,
-    "sales": 1763.1304,
-    "customers": 2557479.0
    }
   ],
   "MO": [
+   {
+    "period": "2026-09",
+    "price": 16.01,
+    "revenue": 582.16249,
+    "sales": 3636.5904,
+    "customers": 2914252.0
+   },
    {
     "period": "2026-08",
     "price": 16.02,
@@ -6353,16 +6360,16 @@
     "revenue": 275.60472,
     "sales": 2259.72035,
     "customers": 2914391.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.03,
-    "revenue": 417.95402,
-    "sales": 2978.98913,
-    "customers": 2930846.0
    }
   ],
   "MS": [
+   {
+    "period": "2026-09",
+    "price": 14.47,
+    "revenue": 312.73063,
+    "sales": 2160.78678,
+    "customers": 1356523.0
+   },
    {
     "period": "2026-08",
     "price": 14.43,
@@ -6607,16 +6614,16 @@
     "revenue": 187.55574,
     "sales": 1392.05325,
     "customers": 1340502.0
-   },
-   {
-    "period": "2023-09",
-    "price": 12.85,
-    "revenue": 261.91374,
-    "sales": 2038.27987,
-    "customers": 1340520.0
    }
   ],
   "MT": [
+   {
+    "period": "2026-09",
+    "price": 15.69,
+    "revenue": 61.70559,
+    "sales": 393.20817,
+    "customers": 575790.0
+   },
    {
     "period": "2026-08",
     "price": 15.57,
@@ -6861,16 +6868,16 @@
     "revenue": 47.16605,
     "sales": 364.6985,
     "customers": 551847.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.15,
-    "revenue": 50.49868,
-    "sales": 383.91967,
-    "customers": 550658.0
    }
   ],
   "NC": [
+   {
+    "period": "2026-09",
+    "price": 15.41,
+    "revenue": 918.078,
+    "sales": 5958.29782,
+    "customers": 5258005.0
+   },
    {
     "period": "2026-08",
     "price": 14.95,
@@ -7115,16 +7122,16 @@
     "revenue": 549.63167,
     "sales": 3815.64051,
     "customers": 4987969.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.72,
-    "revenue": 698.73706,
-    "sales": 5092.92007,
-    "customers": 4975217.0
    }
   ],
   "ND": [
+   {
+    "period": "2026-09",
+    "price": 14.29,
+    "revenue": 46.30682,
+    "sales": 324.06089,
+    "customers": 402470.0
+   },
    {
     "period": "2026-08",
     "price": 13.31,
@@ -7369,16 +7376,16 @@
     "revenue": 39.5949,
     "sales": 338.20729,
     "customers": 396043.0
-   },
-   {
-    "period": "2023-09",
-    "price": 12.83,
-    "revenue": 39.53314,
-    "sales": 308.0974,
-    "customers": 395253.0
    }
   ],
   "NE": [
+   {
+    "period": "2026-09",
+    "price": 13.87,
+    "revenue": 125.94016,
+    "sales": 908.04129,
+    "customers": 936787.0
+   },
    {
     "period": "2026-08",
     "price": 13.54,
@@ -7623,16 +7630,16 @@
     "revenue": 80.5971,
     "sales": 690.56953,
     "customers": 897379.0
-   },
-   {
-    "period": "2023-09",
-    "price": 12.32,
-    "revenue": 107.66931,
-    "sales": 873.96231,
-    "customers": 894547.0
    }
   ],
   "NH": [
+   {
+    "period": "2026-09",
+    "price": 29.17,
+    "revenue": 108.63559,
+    "sales": 372.37268,
+    "customers": 664702.0
+   },
    {
     "period": "2026-08",
     "price": 27.64,
@@ -7877,16 +7884,16 @@
     "revenue": 82.34703,
     "sales": 323.10973,
     "customers": 650052.0
-   },
-   {
-    "period": "2023-09",
-    "price": 23.24,
-    "revenue": 89.9876,
-    "sales": 387.17407,
-    "customers": 646277.0
    }
   ],
   "NJ": [
+   {
+    "period": "2026-09",
+    "price": 24.64,
+    "revenue": 604.65673,
+    "sales": 2453.50319,
+    "customers": 3800608.0
+   },
    {
     "period": "2026-08",
     "price": 24.61,
@@ -8131,16 +8138,16 @@
     "revenue": 327.95045,
     "sales": 1878.00331,
     "customers": 3708316.0
-   },
-   {
-    "period": "2023-09",
-    "price": 17.97,
-    "revenue": 465.77787,
-    "sales": 2591.40508,
-    "customers": 3705546.0
    }
   ],
   "NM": [
+   {
+    "period": "2026-09",
+    "price": 16.96,
+    "revenue": 120.35528,
+    "sales": 709.60506,
+    "customers": 929896.0
+   },
    {
     "period": "2026-08",
     "price": 16.51,
@@ -8385,16 +8392,16 @@
     "revenue": 72.00766,
     "sales": 510.0595,
     "customers": 930805.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.88,
-    "revenue": 96.62845,
-    "sales": 649.38144,
-    "customers": 929467.0
    }
   ],
   "NV": [
+   {
+    "period": "2026-09",
+    "price": 13.25,
+    "revenue": 192.35523,
+    "sales": 1452.16192,
+    "customers": 1353003.0
+   },
    {
     "period": "2026-08",
     "price": 12.72,
@@ -8639,16 +8646,16 @@
     "revenue": 129.65263,
     "sales": 886.40658,
     "customers": 1293899.0
-   },
-   {
-    "period": "2023-09",
-    "price": 16.94,
-    "revenue": 205.625,
-    "sales": 1214.17931,
-    "customers": 1293079.0
    }
   ],
   "NY": [
+   {
+    "period": "2026-09",
+    "price": 28.42,
+    "revenue": 1309.60415,
+    "sales": 4607.3818,
+    "customers": 7529146.0
+   },
    {
     "period": "2026-08",
     "price": 28.65,
@@ -8893,16 +8900,16 @@
     "revenue": 802.80171,
     "sales": 3651.02116,
     "customers": 7396581.0
-   },
-   {
-    "period": "2023-09",
-    "price": 23.24,
-    "revenue": 1074.31056,
-    "sales": 4622.04973,
-    "customers": 7399254.0
    }
   ],
   "OH": [
+   {
+    "period": "2026-09",
+    "price": 19.09,
+    "revenue": 866.1058,
+    "sales": 4537.79397,
+    "customers": 5134981.0
+   },
    {
     "period": "2026-08",
     "price": 19.38,
@@ -9147,16 +9154,16 @@
     "revenue": 554.41504,
     "sales": 3489.83517,
     "customers": 5118933.0
-   },
-   {
-    "period": "2023-09",
-    "price": 15.59,
-    "revenue": 630.20957,
-    "sales": 4042.34376,
-    "customers": 5114140.0
    }
   ],
   "OK": [
+   {
+    "period": "2026-09",
+    "price": 15.22,
+    "revenue": 431.17819,
+    "sales": 2833.12486,
+    "customers": 1926976.0
+   },
    {
     "period": "2026-08",
     "price": 14.82,
@@ -9401,16 +9408,16 @@
     "revenue": 208.09674,
     "sales": 1595.44239,
     "customers": 1863913.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.03,
-    "revenue": 302.43467,
-    "sales": 2320.57378,
-    "customers": 1861855.0
    }
   ],
   "OR": [
+   {
+    "period": "2026-09",
+    "price": 15.73,
+    "revenue": 192.68388,
+    "sales": 1225.29917,
+    "customers": 1905947.0
+   },
    {
     "period": "2026-08",
     "price": 15.92,
@@ -9655,16 +9662,16 @@
     "revenue": 184.08321,
     "sales": 1385.04143,
     "customers": 1849731.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.19,
-    "revenue": 169.59135,
-    "sales": 1285.31933,
-    "customers": 1846169.0
    }
   ],
   "PA": [
+   {
+    "period": "2026-09",
+    "price": 22.2,
+    "revenue": 970.78638,
+    "sales": 4372.66858,
+    "customers": 5545970.0
+   },
    {
     "period": "2026-08",
     "price": 21.77,
@@ -9909,16 +9916,16 @@
     "revenue": 651.25873,
     "sales": 3531.12142,
     "customers": 5527090.0
-   },
-   {
-    "period": "2023-09",
-    "price": 18.02,
-    "revenue": 775.27537,
-    "sales": 4301.69961,
-    "customers": 5518510.0
    }
   ],
   "RI": [
+   {
+    "period": "2026-09",
+    "price": 29.93,
+    "revenue": 73.75847,
+    "sales": 246.46415,
+    "customers": 470560.0
+   },
    {
     "period": "2026-08",
     "price": 28.18,
@@ -10163,16 +10170,16 @@
     "revenue": 65.78986,
     "sales": 218.69195,
     "customers": 457139.0
-   },
-   {
-    "period": "2023-09",
-    "price": 25.27,
-    "revenue": 73.72752,
-    "sales": 291.76449,
-    "customers": 454370.0
    }
   ],
   "SC": [
+   {
+    "period": "2026-09",
+    "price": 16.5,
+    "revenue": 543.66862,
+    "sales": 3294.60307,
+    "customers": 2670925.0
+   },
    {
     "period": "2026-08",
     "price": 15.76,
@@ -10417,16 +10424,16 @@
     "revenue": 287.42252,
     "sales": 2053.16417,
     "customers": 2523411.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.04,
-    "revenue": 393.14344,
-    "sales": 2800.47464,
-    "customers": 2534380.0
    }
   ],
   "SD": [
+   {
+    "period": "2026-09",
+    "price": 16.31,
+    "revenue": 65.69309,
+    "sales": 402.68118,
+    "customers": 450511.0
+   },
    {
     "period": "2026-08",
     "price": 15.15,
@@ -10671,16 +10678,16 @@
     "revenue": 44.96405,
     "sales": 344.65581,
     "customers": 429476.0
-   },
-   {
-    "period": "2023-09",
-    "price": 13.24,
-    "revenue": 50.7163,
-    "sales": 383.15541,
-    "customers": 428468.0
    }
   ],
   "TN": [
+   {
+    "period": "2026-09",
+    "price": 13.29,
+    "revenue": 646.1068,
+    "sales": 4863.14395,
+    "customers": 3159676.0
+   },
    {
     "period": "2026-08",
     "price": 13.42,
@@ -10925,16 +10932,16 @@
     "revenue": 360.07795,
     "sales": 2881.81985,
     "customers": 3131700.0
-   },
-   {
-    "period": "2023-09",
-    "price": 11.78,
-    "revenue": 473.97917,
-    "sales": 4024.17291,
-    "customers": 3129749.0
    }
   ],
   "TX": [
+   {
+    "period": "2026-09",
+    "price": 15.91,
+    "revenue": 3151.13406,
+    "sales": 19809.20338,
+    "customers": 12950697.0
+   },
    {
     "period": "2026-08",
     "price": 15.91,
@@ -11179,16 +11186,16 @@
     "revenue": 1950.10984,
     "sales": 13099.63473,
     "customers": 12347746.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.68,
-    "revenue": 2787.91319,
-    "sales": 18996.59289,
-    "customers": 12291779.0
    }
   ],
   "US": [
+   {
+    "period": "2026-09",
+    "price": 18.17,
+    "revenue": 26320.51636,
+    "sales": 144872.11072,
+    "customers": 145518622.0
+   },
    {
     "period": "2026-08",
     "price": 18.16,
@@ -11433,16 +11440,16 @@
     "revenue": 17021.91692,
     "sales": 103313.77418,
     "customers": 141873678.0
-   },
-   {
-    "period": "2023-09",
-    "price": 16.27,
-    "revenue": 21601.60419,
-    "sales": 132807.00629,
-    "customers": 141394603.0
    }
   ],
   "UT": [
+   {
+    "period": "2026-09",
+    "price": 13.41,
+    "revenue": 153.8123,
+    "sales": 1146.77213,
+    "customers": 1291002.0
+   },
    {
     "period": "2026-08",
     "price": 13.31,
@@ -11687,16 +11694,16 @@
     "revenue": 85.50212,
     "sales": 761.67179,
     "customers": 1251649.0
-   },
-   {
-    "period": "2023-09",
-    "price": 11.85,
-    "revenue": 109.621,
-    "sales": 924.82962,
-    "customers": 1248590.0
    }
   ],
   "VA": [
+   {
+    "period": "2026-09",
+    "price": 17.74,
+    "revenue": 676.27787,
+    "sales": 3812.10946,
+    "customers": 3725592.0
+   },
    {
     "period": "2026-08",
     "price": 17.64,
@@ -11941,16 +11948,16 @@
     "revenue": 395.17044,
     "sales": 2790.17774,
     "customers": 3633122.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.69,
-    "revenue": 516.16819,
-    "sales": 3513.69725,
-    "customers": 3615758.0
    }
   ],
   "VT": [
+   {
+    "period": "2026-09",
+    "price": 24.83,
+    "revenue": 38.48186,
+    "sales": 154.99609,
+    "customers": 314416.0
+   },
    {
     "period": "2026-08",
     "price": 23.84,
@@ -12195,16 +12202,16 @@
     "revenue": 35.21477,
     "sales": 159.24938,
     "customers": 323153.0
-   },
-   {
-    "period": "2023-09",
-    "price": 21.21,
-    "revenue": 35.56578,
-    "sales": 167.66813,
-    "customers": 323373.0
    }
   ],
   "WA": [
+   {
+    "period": "2026-09",
+    "price": 15.0,
+    "revenue": 368.19508,
+    "sales": 2455.38348,
+    "customers": 3442883.0
+   },
    {
     "period": "2026-08",
     "price": 14.63,
@@ -12449,16 +12456,16 @@
     "revenue": 301.44234,
     "sales": 2660.02245,
     "customers": 3337563.0
-   },
-   {
-    "period": "2023-09",
-    "price": 11.38,
-    "revenue": 273.26377,
-    "sales": 2402.14412,
-    "customers": 3322671.0
    }
   ],
   "WI": [
+   {
+    "period": "2026-09",
+    "price": 19.42,
+    "revenue": 355.78611,
+    "sales": 1831.74152,
+    "customers": 2900890.0
+   },
    {
     "period": "2026-08",
     "price": 19.41,
@@ -12703,16 +12710,16 @@
     "revenue": 270.9406,
     "sales": 1580.53876,
     "customers": 2816635.0
-   },
-   {
-    "period": "2023-09",
-    "price": 17.41,
-    "revenue": 298.96825,
-    "sales": 1716.74072,
-    "customers": 2823068.0
    }
   ],
   "WV": [
+   {
+    "period": "2026-09",
+    "price": 16.23,
+    "revenue": 131.29749,
+    "sales": 808.95156,
+    "customers": 868543.0
+   },
    {
     "period": "2026-08",
     "price": 16.31,
@@ -12957,16 +12964,16 @@
     "revenue": 99.00606,
     "sales": 657.92368,
     "customers": 864764.0
-   },
-   {
-    "period": "2023-09",
-    "price": 14.35,
-    "revenue": 101.35611,
-    "sales": 706.4575,
-    "customers": 864243.0
    }
   ],
   "WY": [
+   {
+    "period": "2026-09",
+    "price": 14.96,
+    "revenue": 30.05549,
+    "sales": 200.92095,
+    "customers": 293038.0
+   },
    {
     "period": "2026-08",
     "price": 14.43,
@@ -13211,13 +13218,6 @@
     "revenue": 24.59583,
     "sales": 196.87996,
     "customers": 284736.0
-   },
-   {
-    "period": "2023-09",
-    "price": 12.64,
-    "revenue": 22.59657,
-    "sales": 178.80744,
-    "customers": 284224.0
    }
   ]
  }
