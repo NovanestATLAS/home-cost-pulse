@@ -737,6 +737,10 @@ class Site:
             ("Which state has the lowest average electric bill?",
              f"{lo['name']}, at {fmt_money(lo['avg_bill'], 0)} a month {bw}. Homes there use about {fmt_int(lo['avg_kwh'])} kWh a month "
              f"and paid {fmt_cents(lo['price'])} per kWh in {m}."),
+            ("How much is the average power bill per month?",
+             f"The power bill, or light bill, is the electric bill. The U.S. average was {fmt_money(us['avg_bill'], 0)} a month {bw}, "
+             f"from {fmt_money(lo['avg_bill'], 0)} in {lo['name']} to {fmt_money(hi['avg_bill'], 0)} in {hi['name']}. "
+             "Open your state's page for its bill month by month."),
             ("How much is a 1,000 kWh electric bill?",
              f"At the U.S. average price of {fmt_cents(us['price'])} per kWh in {m}, 1,000 kWh costs about {fmt_money(us['price'] * 10, 0)} "
              f"before fixed monthly charges. By state it runs from about {fmt_money(cheapest['price'] * 10, 0)} in {cheapest['name']} "
@@ -746,7 +750,8 @@ class Site:
              "so it includes energy, delivery and the fixed charges utilities collect. Some local taxes may not be included."),
         ]
         body = (f'<h1>Average electric bill by state</h1><p class="lede">The average U.S. home paid <strong>{fmt_money(us["avg_bill"], 0)} a month</strong> '
-                f'for electricity {esc(bw)}. Here is every state and D.C., ranked by the average monthly bill, with usage and price, from official EIA data.</p>'
+                f'for electricity {esc(bw)}. Here is every state and D.C., ranked by the average monthly electric bill (the power bill, or light bill), '
+                'with usage and price, from official EIA data.</p>'
                 f'{facts}{self.ad("top")}<h2>Average monthly electric bill, all states</h2>'
                 '<p class="small muted">Select a column heading to sort. Open a state for its bill month by month.</p>'
                 f'{table}{self.ad("in_content")}'
