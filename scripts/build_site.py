@@ -35,6 +35,14 @@ EVERYDAY = [
     ("LED TV", 15, "100 W for 5 hours a day for 30 days"),
 ]
 
+# EV assumptions, the same ones as the "Electric car, 1,000 miles" row above and the EV calculator's defaults.
+EV_MI_PER_KWH, EV_LOSS = 3.5, 0.10
+EV_KWH_PER_100 = 100 / EV_MI_PER_KWH / (1 - EV_LOSS)
+GAS_MPG = 30   # the EV calculator's default gas car
+
+BILL_PAGE = "/average-electric-bill/"
+EV_PAGE = "/ev-charging-cost-by-state/"
+
 LOGO_SVG = ('<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2B3846"/>'
             '<path d="M7 21a9 9 0 0 1 18 0" fill="none" stroke="#F4C21B" stroke-width="3" stroke-linecap="round"/>'
             '<path d="M16 21l5-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'
@@ -66,6 +74,26 @@ def rank_phrase(rank, n):
     if rank <= (n + 1) // 2:
         return f"the {ordinal(rank)} lowest"
     return f"the {ordinal(n - rank + 1)} highest"
+
+
+def bill_rank_phrase(rank, n):
+    if rank == 1:
+        return "the lowest of the 50 states and D.C."
+    if rank == n:
+        return "the highest of the 50 states and D.C."
+    if rank <= (n + 1) // 2:
+        return f"the {ordinal(rank)} lowest of the 50 states and D.C."
+    return f"the {ordinal(n - rank + 1)} highest of the 50 states and D.C."
+
+
+def faq_html(items, heading) -> str:
+    return (f'<h2>{esc(heading)}</h2><dl class="faq">'
+            + "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in items) + "</dl>")
+
+
+def faq_ld(items) -> dict:
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
 
 def jsonld(obj) -> str:
@@ -146,6 +174,15 @@ class Site:
         self.content_date = str(cfg.get("content_updated") or self.build_date)
         self.pages_date = str(cfg.get("pages_updated") or self.content_date)
         self.choice = (load_json(DATA_DIR / "electric_choice.json", {}) or {}).get("states", {})
+        self.has_bill_page = self.has_ev_page = False   # set in main() once those pages are built
+
+    def compare_list(self, skip=None) -> str:
+        """Links to the all-state comparison pages that exist in this build."""
+        items = [(BILL_PAGE, self.has_bill_page, "Average electric bill by state", "Every state ranked by its monthly bill, with usage."),
+                 (EV_PAGE, self.has_ev_page, "Cost to charge an electric car by state", "Home charging cost per 100 miles, per month and per year."),
+                 ("/electricity-rates/", True, "Electricity rates by state", "All 50 states and D.C. ranked by price per kWh.")]
+        lis = "".join(f'<li><a href="{self.url(p)}">{esc(t)}</a><span>{esc(d)}</span></li>' for p, ok, t, d in items if ok and p != skip)
+        return f'<ul class="calc-list">{lis}</ul>' if lis else ""
 
     # urls
     def url(self, path: str) -> str:
@@ -412,8 +449,13 @@ class Site:
                             f'the result is <strong>{esc(ex["total"][1])}</strong> ({esc(ex["total"][0].lower())}). Change any number and the estimate updates as you type.</p>')
         states_block = ""
         if calc["group"] == "energy":
+            see = ""
+            if calc["id"] == "electric-bill" and self.has_bill_page:
+                see = f' To see how bills compare, open the <a href="{self.url(BILL_PAGE)}">average electric bill by state</a>.'
+            elif calc["id"] == "ev-charging-cost" and self.has_ev_page:
+                see = f' For every state side by side, see the <a href="{self.url(EV_PAGE)}">cost to charge an electric car by state</a>.'
             states_block = ('<h2>Prices by state</h2><p>Pick a state in the form above, or open its page for the full picture: '
-                            'price history, average bill and what everyday appliances cost there.</p>' + self.states_grid())
+                            f'price history, average bill and what everyday appliances cost there.{see}</p>' + self.states_grid())
         contractor_for = (self.cfg.get("partners", {}).get("contractor_quotes", {}) or {}).get("calculators") or \
             ["roofing", "flooring-tile", "drywall", "concrete", "paint"]
         partner = self.partner("solar_quotes") if calc["id"] == "solar-payback" else (
@@ -477,7 +519,7 @@ class Site:
                         f'<strong>{fmt_money(s["bill_now"])}</strong></p>'
                         f'<p class="note">Bills are revenue divided by customers, so they include the fixed charges and fees utilities collect.</p></div>')
         top = (f'<div class="state-top"><div><h1>{esc(s["name"])} electricity rates and average bill</h1>'
-               f'<p class="muted">Residential price, {esc(mname)}</p>{meter(s["price"])}'
+               f'<p class="muted">Residential price in {esc(s["name"])} ({esc(s["code"])}), {esc(mname)}</p>{meter(s["price"])}'
                f'<p>{first}{change}</p></div>{bill_box}</div>')
 
         chart = ""
@@ -539,10 +581,14 @@ class Site:
                    + f'<p><a href="{self.url("/methodology/")}">How we calculate</a>. Page updated {esc(self.build_date)}.</p></div>')
 
         choice = self.choice_block(s)
-        body = top + self.ad("top") + chart + choice + everyday + self.ad("in_content") + solar + mini_calc + tools + region + self.ad("bottom") + sources
-        desc = (f"{s['name']} homes paid {fmt_cents(s['price'])} per kWh in {mname}, {vs} the U.S. average. "
-                f"Average bill {fmt_money(s['avg_bill'], 0) if s['avg_bill'] else 'n/a'} a month. "
-                + ("Trend, appliance costs and how to choose a supplier." if choice else "Trend, appliance costs and solar output."))
+        by_month = self.bills_by_month(s, f'{s["name"]} electric bill by month', f'the average {s["name"]} bill')
+        faqs = self.state_faqs(s)
+        compare = f'<h2>Compare {esc(s["name"])} with other states</h2>{self.compare_list()}'
+        body = (top + self.ad("top") + chart + by_month + choice + everyday + self.ad("in_content") + solar + mini_calc + tools + region
+                + faq_html(faqs, f'{s["name"]} electricity: common questions') + compare + self.ad("bottom") + sources)
+        bill_txt = f"Average bill {fmt_money(s['avg_bill'], 0)} a month. " if s["avg_bill"] else ""
+        desc = (f"{s['name']} ({s['code']}) homes paid {fmt_cents(s['price'])} per kWh in {mname}, {vs} the U.S. average. {bill_txt}"
+                + ("Bills by month, EV costs and supplier choice." if choice else "Bills by month, EV costs and solar output."))
         trend_cov = f"{s['trend'][0][0]}/{s['trend'][-1][0]}" if s["trend"] else s["period"]
         ld = [{"@context": "https://schema.org", "@type": "Dataset",
                "name": f"{s['name']} residential electricity price and average bill",
@@ -552,13 +598,261 @@ class Site:
                "license": "https://www.eia.gov/about/copyrights_reuse.php",
                "spatialCoverage": {"@type": "Place", "name": f"{s['name']}, United States"},
                "temporalCoverage": trend_cov,
-               "variableMeasured": ["Average residential electricity price (cents per kWh)", "Average monthly usage (kWh)", "Average monthly bill (USD)"]}]
-        html = self.layout(path=path, title=f"{s['name']} Electricity Rates and Average Bill ({month_short(s['period'])})",
+               "variableMeasured": ["Average residential electricity price (cents per kWh)", "Average monthly usage (kWh)", "Average monthly bill (USD)"]},
+              faq_ld(faqs)]
+        # The numbers in the title are what searchers compare in the results page.
+        title = (f"{s['name']} Electricity Rates: {fmt_cents(s['price'])}/kWh, {fmt_money(s['avg_bill'], 0)} Average Bill ({month_short(s['period'])})"
+                 if s["avg_bill"] else f"{s['name']} Electricity Rates: {fmt_cents(s['price'])} per kWh ({month_short(s['period'])})")
+        html = self.layout(path=path, title=title,
                            description=desc, body=body,
                            crumbs=[("Home", "/"), ("Electricity rates", "/electricity-rates/"), (s["name"], None)],
                            ld=ld, og_key=f"state:{s['code']}", scripts=("calc-core.js", "site.js"), nav="/electricity-rates/",
                            og_type="article")
-        self.write(path, html, 0.9, lastmod=self.data_lastmod())
+        self.write(path, html, 0.9, lastmod=self.mixed_lastmod())
+
+    @staticmethod
+    def basis_words(b: str) -> str:
+        """'12 months to September 2026' -> 'over the 12 months to September 2026'; seed data -> '(2025 average)'."""
+        return f"over the {b}" if b.startswith("12 ") else f"({b})"
+
+    def bills_by_month(self, s, heading, who):
+        """Month-by-month average bill and usage (live data only)."""
+        m = s.get("monthly") or []
+        if len(m) < 9:
+            return ""
+        hi = max(m, key=lambda r: r["bill"])
+        lo = min(m, key=lambda r: r["bill"])
+        rows = "".join(
+            f'<tr><td>{month_short(r["period"])}</td><td class="r"><strong>{fmt_money(r["bill"], 0)}</strong></td>'
+            f'<td class="r">{fmt_int(r["kwh"])} kWh</td><td class="r">{fmt_cents(r["price"]) if r["price"] else "-"}</td></tr>'
+            for r in reversed(m))
+        return (f'<h2>{esc(heading)}</h2><p>Over the {len(m)} months to {month_name(m[-1]["period"])}, {esc(who)} ranged from '
+                f'<strong>{fmt_money(lo["bill"], 0)}</strong> in {month_name(lo["period"])} to <strong>{fmt_money(hi["bill"], 0)}</strong> '
+                f'in {month_name(hi["period"])}. Usage rises and falls with the seasons, and the bill follows it.</p>'
+                '<div class="table-wrap"><table class="data"><thead><tr><th>Month</th><th class="r">Bill</th><th class="r">Usage</th>'
+                f'<th class="r">Price</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                '<p class="small muted">Bill: the average for that month. Each month: residential revenue and kWh sold, divided by the number of residential customers (EIA).</p>')
+
+    def state_faqs(self, s):
+        """Questions people search for, answered only with this page's own numbers."""
+        S, us, n = self.S, self.S["us"], self.S["count"]
+        name, mname, price = s["name"], month_name(s["period"]), fmt_cents(s["price"])
+        out = []
+        if s["avg_bill"] and s["avg_kwh"]:
+            n_billed = sum(1 for x in S["states"] if x["avg_bill"])
+            rank = f", {bill_rank_phrase(s['rank_bill'], n)}" if (n_billed == n and s.get("rank_bill")) else ""
+            more = "more" if s["avg_bill"] > us["avg_bill"] else "less"
+            out.append((f"What is the average electric bill in {name}?",
+                        f"The average {name} home paid {fmt_money(s['avg_bill'], 0)} a month for electricity {self.basis_words(s['usage_basis'])}, "
+                        f"using about {fmt_int(s['avg_kwh'])} kWh a month. That is {more} than the U.S. average of {fmt_money(us['avg_bill'], 0)}{rank}"
+                        + ("" if rank.endswith(".") else ".") + " "
+                        "The figure is residential revenue divided by customers, so it includes the fixed charges utilities collect."))
+        out.append((f"How much is electricity per kWh in {name}?",
+                    f"Homes in {name} paid an average of {price} per kWh in {mname}, {pct_phrase(s['vs_us_pct'])} the U.S. average of "
+                    f"{fmt_cents(us['price'])}. That is {rank_phrase(s['rank'], n)} among the 50 states and D.C."))
+        m = s.get("monthly") or []
+        if len(m) >= 9:
+            hi = max(m, key=lambda r: r["bill"])
+            lo = min(m, key=lambda r: r["bill"])
+            out.append((f"Which month has the highest electric bills in {name}?",
+                        f"Over the {len(m)} months to {month_name(m[-1]['period'])}, the average {name} bill was highest in "
+                        f"{month_name(hi['period'])} ({fmt_money(hi['bill'], 0)} for {fmt_int(hi['kwh'])} kWh) and lowest in "
+                        f"{month_name(lo['period'])} ({fmt_money(lo['bill'], 0)} for {fmt_int(lo['kwh'])} kWh)."))
+        if s["change_pct"] is not None:
+            two = ""
+            if s.get("price_2y"):
+                two = f" and {change_phrase((s['price'] - s['price_2y']) / s['price_2y'] * 100)} vs {month_name(s['period_2y'])}"
+            out.append((f"Are electricity rates going up in {name}?",
+                        f"The {mname} price of {price} per kWh was {change_phrase(s['change_pct'])} {s['change_label']}{two}. "
+                        "Prices also move with the seasons, so compare the same month across years."))
+        p = s["price"] / 100
+        out.append((f"How much does it cost to charge an electric car in {name}?",
+                    f"At {price} per kWh, charging at home costs about {fmt_money(EV_KWH_PER_100 * p)} per 100 miles, or about "
+                    f"{fmt_money(EV_KWH_PER_100 * 10 * p, 0)} for 1,000 miles, for an EV that goes {EV_MI_PER_KWH:g} miles per kWh with "
+                    f"{EV_LOSS * 100:.0f}% charging losses. Public fast chargers usually cost more per kWh than charging at home."))
+        out.append((f"How much does 1,000 kWh of electricity cost in {name}?",
+                    f"About {fmt_money(1000 * p, 0)} at the {mname} average price of {price} per kWh, before any fixed monthly customer charge."
+                    + (f" The average {name} home uses about {fmt_int(s['avg_kwh'])} kWh a month." if s["avg_kwh"] else "")))
+        c = self.choice.get(s["code"])
+        if c:
+            first = (f"In most of {name}, yes: homes in areas open to competition must pick a retail electricity provider."
+                     if c["kind"] == "required" else
+                     f"Yes. Most {name} homes can buy the supply part of their electricity from a competing supplier, "
+                     "while the local utility still delivers it and sends the bill.")
+            out.append((f"Can you choose your electricity provider in {name}?",
+                        f"{first} Compare offers on {c['site']}, run by the {c['by']}."))
+        return out
+
+    def bill_page(self):
+        """Every state ranked by its average monthly bill."""
+        S, us = self.S, self.S["us"]
+        billed = sorted([s for s in S["states"] if s["avg_bill"] and s["avg_kwh"] and s["price"]], key=lambda s: s["avg_bill"])
+        if len(billed) < 50 or not us["avg_bill"]:
+            return False
+        lo, hi = billed[0], billed[-1]
+        m, basis = month_name(S["latest_period"]), us["usage_basis"]
+        bw = self.basis_words(basis)
+        facts = (f'<div class="facts"><div><strong>{fmt_money(us["avg_bill"], 0)}</strong><span>U.S. average monthly bill ({esc(basis)})</span></div>'
+                 f'<div><strong>{fmt_money(lo["avg_bill"], 0)}</strong><span>Lowest: {esc(lo["name"])}</span></div>'
+                 f'<div><strong>{fmt_money(hi["avg_bill"], 0)}</strong><span>Highest: {esc(hi["name"])}</span></div></div>')
+        rows = "".join(
+            f'<tr><td data-v="{esc(s["name"])}"><a href="{self.state_url(s)}">{esc(s["name"])}</a></td>'
+            f'<td class="r" data-v="{s["avg_bill"]:.2f}">{fmt_money(s["avg_bill"])}</td>'
+            f'<td class="r" data-v="{s["avg_kwh"]:.0f}">{fmt_int(s["avg_kwh"])} kWh</td>'
+            f'<td class="r" data-v="{s["price"]:.2f}">{fmt_cents(s["price"])}</td>'
+            f'<td class="r" data-v="{(s["avg_bill"] - us["avg_bill"]) / us["avg_bill"] * 100:.1f}">'
+            f'{"+" if s["avg_bill"] > us["avg_bill"] else ""}{(s["avg_bill"] - us["avg_bill"]) / us["avg_bill"] * 100:.0f}%</td></tr>'
+            for s in billed)
+        table = ('<div class="table-wrap"><table class="data" data-sortable><thead><tr>'
+                 '<th data-sort="text"><button type="button">State</button></th>'
+                 '<th class="r" data-sort="num" aria-sort="ascending"><button type="button">Average bill</button></th>'
+                 '<th class="r" data-sort="num"><button type="button">Usage</button></th>'
+                 f'<th class="r" data-sort="num"><button type="button">Price ({esc(month_short(S["latest_period"]))})</button></th>'
+                 '<th class="r" data-sort="num"><button type="button">vs U.S. bill</button></th>'
+                 f'</tr></thead><tbody>{rows}</tbody></table></div>')
+        # Why price and bill rank differently, with real examples from this month's data.
+        cheap_high = [s for s in billed if s["price"] < us["price"] and s["avg_bill"] > us["avg_bill"]]
+        dear_low = [s for s in billed if s["price"] > us["price"] and s["avg_bill"] < us["avg_bill"]]
+        why = ('<h2>Why a low price can still mean a high bill</h2><p>The bill is price times usage. Usage depends on climate, home size, '
+               'and whether homes heat, cool and cook with electricity, so it varies far more between states than most people expect.</p>')
+        if cheap_high:
+            a = max(cheap_high, key=lambda s: s["avg_bill"])
+            why += (f'<p><a href="{self.state_url(a)}">{esc(a["name"])}</a> paid {fmt_cents(a["price"])} per kWh in {esc(m)}, below the U.S. average of '
+                    f'{fmt_cents(us["price"])}, yet its average bill of {fmt_money(a["avg_bill"], 0)} is above the U.S. average of '
+                    f'{fmt_money(us["avg_bill"], 0)}, because homes there use about {fmt_int(a["avg_kwh"])} kWh a month against {fmt_int(us["avg_kwh"])} nationally.')
+            if dear_low:
+                b = min(dear_low, key=lambda s: s["avg_bill"])
+                why += (f' <a href="{self.state_url(b)}">{esc(b["name"])}</a> is the reverse: an above-average {fmt_cents(b["price"])} per kWh, '
+                        f'but a bill of {fmt_money(b["avg_bill"], 0)}, because homes use about {fmt_int(b["avg_kwh"])} kWh.')
+            why += "</p>"
+        cheapest = min(billed, key=lambda s: s["price"])
+        dearest = max(billed, key=lambda s: s["price"])
+        faqs = [
+            ("What is the average electric bill in the U.S.?",
+             f"The average U.S. home paid {fmt_money(us['avg_bill'], 0)} a month for electricity {bw} and used about "
+             f"{fmt_int(us['avg_kwh'])} kWh a month. In {m} the average residential price was {fmt_cents(us['price'])} per kWh."),
+            ("Which state has the highest average electric bill?",
+             f"{hi['name']}, at {fmt_money(hi['avg_bill'], 0)} a month {bw}. Homes there use about {fmt_int(hi['avg_kwh'])} kWh a month "
+             f"and paid {fmt_cents(hi['price'])} per kWh in {m}."),
+            ("Which state has the lowest average electric bill?",
+             f"{lo['name']}, at {fmt_money(lo['avg_bill'], 0)} a month {bw}. Homes there use about {fmt_int(lo['avg_kwh'])} kWh a month "
+             f"and paid {fmt_cents(lo['price'])} per kWh in {m}."),
+            ("How much is a 1,000 kWh electric bill?",
+             f"At the U.S. average price of {fmt_cents(us['price'])} per kWh in {m}, 1,000 kWh costs about {fmt_money(us['price'] * 10, 0)} "
+             f"before fixed monthly charges. By state it runs from about {fmt_money(cheapest['price'] * 10, 0)} in {cheapest['name']} "
+             f"to about {fmt_money(dearest['price'] * 10, 0)} in {dearest['name']}."),
+            ("What does the average bill include?",
+             "It is residential revenue divided by the number of residential customers, from U.S. Energy Information Administration data, "
+             "so it includes energy, delivery and the fixed charges utilities collect. Some local taxes may not be included."),
+        ]
+        body = (f'<h1>Average electric bill by state</h1><p class="lede">The average U.S. home paid <strong>{fmt_money(us["avg_bill"], 0)} a month</strong> '
+                f'for electricity {esc(bw)}. Here is every state and D.C., ranked by the average monthly bill, with usage and price, from official EIA data.</p>'
+                f'{facts}{self.ad("top")}<h2>Average monthly electric bill, all states</h2>'
+                '<p class="small muted">Select a column heading to sort. Open a state for its bill month by month.</p>'
+                f'{table}{self.ad("in_content")}'
+                + self.bills_by_month(us, "U.S. electric bill by month", "the average U.S. bill")
+                + why
+                + f'<h2>Estimate your own bill</h2><p>Your usage is on your bill, in kWh. The <a href="{self.url("/calculators/electric-bill/")}">electric bill calculator</a> '
+                  'turns it into a monthly and yearly cost at your state\'s latest price, plus any fixed charge you add.</p>'
+                + faq_html(faqs, "Common questions")
+                + f'<h2>More comparisons</h2><ul class="calc-list"><li><a href="{self.url(EV_PAGE)}">Cost to charge an electric car by state</a>'
+                  '<span>Home charging cost per 100 miles, per month and per year.</span></li>'
+                  f'<li><a href="{self.url("/electricity-rates/")}">Electricity rates by state</a><span>All 50 states and D.C. ranked by price per kWh.</span></li></ul>'
+                + self.ad("bottom")
+                + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Average bill and usage: {esc(basis)}, computed from EIA revenue, sales and customer counts. Public domain.</p>'
+                  f'<p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
+        ld = [self.dataset_ld(BILL_PAGE, f"Average residential electric bill by U.S. state, {basis}",
+                              f"Average monthly residential electric bill and usage for all 50 states and D.C., {basis}.", S["latest_period"]),
+              faq_ld(faqs)]
+        ld[0]["variableMeasured"] = ["Average monthly bill (USD)", "Average monthly usage (kWh)", "Average residential electricity price (cents per kWh)"]
+        html = self.layout(path=BILL_PAGE, title=f"Average Electric Bill by State ({S['latest_period'][:4]}): All 50 States Ranked",
+                           description=(f"The average U.S. home pays {fmt_money(us['avg_bill'], 0)} a month for electricity. Monthly bill, usage and price "
+                                        f"for every state, from {lo['name']} ({fmt_money(lo['avg_bill'], 0)}) to {hi['name']} ({fmt_money(hi['avg_bill'], 0)})."),
+                           body=body, crumbs=[("Home", "/"), ("Electricity rates", "/electricity-rates/"), ("Average electric bill by state", None)],
+                           ld=ld, og_key="rates", scripts=("site.js",), nav="/electricity-rates/", og_type="article")
+        self.write(BILL_PAGE, html, 0.9, lastmod=self.mixed_lastmod())
+        return True
+
+    def ev_page(self):
+        """Home EV charging cost in every state, with the same assumptions as the EV calculator."""
+        S, us = self.S, self.S["us"]
+        priced = sorted([s for s in S["states"] if s["price"]], key=lambda s: s["price"])
+        if len(priced) < 50:
+            return False
+
+        def per100(cents):
+            return EV_KWH_PER_100 * cents / 100
+
+        lo, hi = priced[0], priced[-1]
+        m, ms = month_name(S["latest_period"]), month_short(S["latest_period"])
+        us100 = per100(us["price"])
+        gal100 = 100 / GAS_MPG
+        facts = (f'<div class="facts"><div><strong>{fmt_money(us100)}</strong><span>U.S. average per 100 miles, {esc(m)}</span></div>'
+                 f'<div><strong>{fmt_money(per100(lo["price"]))}</strong><span>Lowest: {esc(lo["name"])}</span></div>'
+                 f'<div><strong>{fmt_money(per100(hi["price"]))}</strong><span>Highest: {esc(hi["name"])}</span></div></div>')
+        rows = "".join(
+            f'<tr><td data-v="{esc(s["name"])}"><a href="{self.state_url(s)}">{esc(s["name"])}</a></td>'
+            f'<td class="r" data-v="{s["price"]:.2f}">{fmt_cents(s["price"])}</td>'
+            f'<td class="r" data-v="{per100(s["price"]):.3f}">{fmt_money(per100(s["price"]))}</td>'
+            f'<td class="r" data-v="{per100(s["price"]) * 10:.2f}">{fmt_money(per100(s["price"]) * 10, 0)}</td>'
+            f'<td class="r" data-v="{per100(s["price"]) * 120:.2f}">{fmt_money(per100(s["price"]) * 120, 0)}</td></tr>'
+            for s in priced)
+        table = ('<div class="table-wrap"><table class="data" data-sortable><thead><tr>'
+                 '<th data-sort="text"><button type="button">State</button></th>'
+                 '<th class="r" data-sort="num"><button type="button">Price per kWh</button></th>'
+                 '<th class="r" data-sort="num" aria-sort="ascending"><button type="button">Per 100 miles</button></th>'
+                 '<th class="r" data-sort="num"><button type="button">1,000 miles</button></th>'
+                 '<th class="r" data-sort="num"><button type="button">12,000 miles</button></th>'
+                 f'</tr></thead><tbody>{rows}</tbody></table></div>')
+        calc = self.url("/calculators/ev-charging-cost/")
+        faqs = [
+            ("How much does it cost to charge an electric car at home?",
+             f"At the U.S. average residential price of {fmt_cents(us['price'])} per kWh in {m}, about {fmt_money(us100)} per 100 miles, "
+             f"{fmt_money(us100 * 10, 0)} for 1,000 miles and {fmt_money(us100 * 120, 0)} for 12,000 miles a year, for an EV that goes "
+             f"{EV_MI_PER_KWH:g} miles per kWh with {EV_LOSS * 100:.0f}% charging losses."),
+            ("Which state is cheapest for charging an EV at home?",
+             f"{lo['name']}, where electricity cost {fmt_cents(lo['price'])} per kWh in {m}: about {fmt_money(per100(lo['price']))} per 100 miles."),
+            ("Which state is the most expensive for charging an EV at home?",
+             f"{hi['name']}, where electricity cost {fmt_cents(hi['price'])} per kWh in {m}: about {fmt_money(per100(hi['price']))} per 100 miles."),
+            ("How many kWh does an electric car use per 100 miles?",
+             f"About {EV_KWH_PER_100:.1f} kWh from the outlet for a car that goes {EV_MI_PER_KWH:g} miles per kWh, once {EV_LOSS * 100:.0f}% charging "
+             f"losses are added. A more efficient car at 4 miles per kWh needs about {100 / 4 / (1 - EV_LOSS):.1f} kWh."),
+            ("Is charging an EV cheaper than buying gas?",
+             f"A {GAS_MPG} mpg gas car burns {gal100:.2f} gallons per 100 miles. At the U.S. average electricity price, home charging costs "
+             f"{fmt_money(us100)} per 100 miles, so it is cheaper whenever gas costs more than {fmt_money(us100 / gal100)} a gallon. "
+             f"In {hi['name']}, the most expensive state, the break-even is {fmt_money(per100(hi['price']) / gal100)} a gallon."),
+        ]
+        body = (f'<h1>Cost to charge an electric car at home, by state</h1><p class="lede">What home charging costs in every state and D.C. at the '
+                f'average residential electricity price for {esc(m)}, from official EIA data. The U.S. average is <strong>{fmt_money(us100)} per 100 miles</strong>.</p>'
+                f'{facts}{self.ad("top")}<h2>EV charging cost, all states</h2>'
+                f'<p class="small muted">Select a column heading to sort. 1,000 miles is roughly a month of driving; 12,000 miles, roughly a year.</p>'
+                f'{table}{self.ad("in_content")}'
+                '<h2>How the cost is worked out</h2>'
+                f'<p>Cost per 100 miles = 100 ÷ {EV_MI_PER_KWH:g} miles per kWh ÷ {1 - EV_LOSS:.2f} (for {EV_LOSS * 100:.0f}% charging losses) × the state\'s price. '
+                f'That is {EV_KWH_PER_100:.1f} kWh per 100 miles. Your own car\'s efficiency and your utility\'s rate change the answer: '
+                f'<a href="{calc}">use the EV charging cost calculator</a> with your numbers.</p>'
+                '<h2>EV or gas: the break-even gas price</h2>'
+                f'<p>A gas car that gets {GAS_MPG} mpg burns {gal100:.2f} gallons every 100 miles. Divide a state\'s EV cost per 100 miles by {gal100:.2f} '
+                f'and you get the gas price at which both cost the same: {fmt_money(us100 / gal100)} a gallon at the U.S. average electricity price, '
+                f'and {fmt_money(per100(hi["price"]) / gal100)} in {esc(hi["name"])}, the most expensive state.</p>'
+                '<h2>Paying less to charge</h2><p>Many utilities offer time-of-use or EV rates with cheaper electricity overnight, which is when most home '
+                'charging happens. Check your utility\'s rate options before you set a charging schedule. Public fast chargers usually cost more per kWh than charging at home.</p>'
+                + faq_html(faqs, "Common questions")
+                + f'<h2>More comparisons</h2>{self.compare_list(skip=EV_PAGE)}'
+                + self.ad("bottom")
+                + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Public domain. EV assumptions: {EV_MI_PER_KWH:g} miles per kWh, '
+                  f'{EV_LOSS * 100:.0f}% charging losses, home charging at the state\'s average residential price.</p>'
+                  f'<p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
+        ld = [self.dataset_ld(EV_PAGE, f"Home electric vehicle charging cost by U.S. state, {m}",
+                              f"Cost to charge an electric car at home per 100 miles in all 50 states and D.C., at the average residential electricity price for {m}.",
+                              S["latest_period"]), faq_ld(faqs)]
+        html = self.layout(path=EV_PAGE, title=f"Cost to Charge an Electric Car at Home by State ({ms})",
+                           description=(f"Home EV charging costs {fmt_money(us100)} per 100 miles at the U.S. average electricity price. "
+                                        f"Every state, from {lo['name']} ({fmt_money(per100(lo['price']))}) to {hi['name']} ({fmt_money(per100(hi['price']))}), and the gas break-even."),
+                           body=body, crumbs=[("Home", "/"), ("Electricity rates", "/electricity-rates/"), ("EV charging cost by state", None)],
+                           ld=ld, og_key="calc:ev-charging-cost", scripts=("site.js",), nav="/electricity-rates/", og_type="article")
+        self.write(EV_PAGE, html, 0.9, lastmod=self.mixed_lastmod())
+        return True
 
     def dataset_ld(self, path, name, description, coverage):
         return {"@context": "https://schema.org", "@type": "Dataset", "name": name, "description": description,
@@ -567,6 +861,10 @@ class Site:
                 "license": "https://www.eia.gov/about/copyrights_reuse.php",
                 "spatialCoverage": {"@type": "Place", "name": "United States"}, "temporalCoverage": coverage,
                 "variableMeasured": ["Average residential electricity price (cents per kWh)"]}
+
+    def mixed_lastmod(self):
+        """Pages built from both EIA data and hand-written text change when either does."""
+        return max(self.content_date, self.data_lastmod())
 
     def data_lastmod(self):
         fa = self.S.get("fetched_at")
@@ -618,7 +916,9 @@ class Site:
                 '<h2>Why prices differ so much</h2><p>The price per kWh mostly reflects how a state\'s power is generated and delivered: fuel costs, '
                 'grid and storm-hardening investment, and state policy. Bills also depend on how much electricity homes use, which climate and '
                 'the share of homes heating with electricity drive. That is why some lower-price Southern states still have higher average bills.</p>'
-                f'{choice_html}<div class="sources"><p>Source: {esc(S["source_note"])}. Public domain.</p><p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
+                f'{choice_html}'
+                + (f'<h2>More comparisons</h2>{self.compare_list(skip="/electricity-rates/")}' if (self.has_bill_page or self.has_ev_page) else "")
+                + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Public domain.</p><p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
         html = self.layout(path="/electricity-rates/", title=f"Electricity Rates by State ({month_short(S['latest_period'])}): All 50 States Ranked",
                            description=f"Average residential electricity price per kWh for every state in {m}, with average usage and monthly bills. U.S. average: {fmt_cents(us['price'])}.",
                            body=body, crumbs=[("Home", "/"), ("Electricity rates", None)], og_key="rates",
@@ -626,7 +926,7 @@ class Site:
                                                f"Average residential electricity price, usage and monthly bill for all 50 states and D.C. in {m}.",
                                                S["latest_period"])],
                            scripts=("site.js",), nav="/electricity-rates/")
-        self.write("/electricity-rates/", html, 1.0, lastmod=self.data_lastmod())
+        self.write("/electricity-rates/", html, 1.0, lastmod=self.mixed_lastmod())
 
     # ------------------------------------------------------------ monthly reports (live data only)
     def reports(self):
@@ -742,7 +1042,8 @@ class Site:
             f'<h2>Calculators</h2>{calc_lists}{self.ad("in_content")}'
             f'<h2>Every state</h2>{self.states_grid()}'
             f'<p><a href="{self.url("/electricity-rates/")}">Compare all states in one table</a>, with usage, bills and changes.</p>'
-            '<h2>Where the numbers come from</h2><p>Prices, usage and bills come from the U.S. Energy Information Administration, '
+            + (f'<h2>Compare costs across states</h2>{self.compare_list(skip="/electricity-rates/")}' if (self.has_bill_page or self.has_ev_page) else "")
+            + '<h2>Where the numbers come from</h2><p>Prices, usage and bills come from the U.S. Energy Information Administration, '
             'which collects them from utilities every month. Solar output comes from PVWatts, the model run by the National Laboratory of the Rockies. '
             f'Every formula is written out on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>')
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": self.cfg["site_name"], "url": self.abs("/")},
@@ -750,7 +1051,7 @@ class Site:
         html = self.layout(path="/", title=f"Electricity Rates by State and Cost Calculators | {self.cfg['site_name']}",
                            description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for appliances, EV charging, solar payback and home projects.",
                            body=body, ld=ld, og_key="home", scripts=("site.js",))
-        self.write("/", html, 1.0, lastmod=self.data_lastmod())
+        self.write("/", html, 1.0, lastmod=self.mixed_lastmod())
 
     def publisher_ld(self):
         """The publisher as a schema.org Organization (site.config.json), on the home and About pages."""
@@ -918,6 +1219,8 @@ def main() -> int:
         log("matplotlib not installed (or SKIP_IMAGES=1): building without share images.")
 
     reports = site.reports()
+    site.has_bill_page = site.bill_page()
+    site.has_ev_page = site.ev_page()
     site.home(reports)
     site.rates_index()
     for s in S["states"]:

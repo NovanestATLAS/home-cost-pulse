@@ -12,7 +12,7 @@
     "web3forms_access_key": "d5dd4775-3f49-4699-8e24-f912ad749d75"
   },
   "language": "en-US",
-  "content_updated": "2026-11-15",
+  "content_updated": "2026-12-03",
   "pages_updated": "2026-11-22",
   "_pages_updated_help": "Date of the last edit to the About, methodology, privacy, terms and contact pages: their sitemap date and the \"Last updated\" line. Defaults to content_updated.",
   "_content_updated_help": "Change this date when you edit texts or calculators. It becomes the sitemap date of pages that do not depend on EIA data.",

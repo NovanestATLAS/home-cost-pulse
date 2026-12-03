@@ -84,9 +84,17 @@ def build(meta: list[dict], eia: dict | None, seed: dict, solar: dict | None) ->
                 kwh, bill = seed["states"][code]["avg_kwh"], seed["states"][code]["bill_annual"]
                 use_basis = "2025 average"
             trend = [(r["period"], r["price"]) for r in sorted(rows, key=lambda r: r["period"]) if r["price"] is not None][-36:]
-            return dict(code=code, name=name, price=price, period=cur["period"] if cur else latest,
+            cur_p = cur["period"] if cur else latest
+            # Bill and usage for each of the last 12 months (revenue / customers, sales / customers).
+            monthly = [{"period": r["period"], "kwh": r["sales"] * 1e6 / r["customers"],
+                        "bill": r["revenue"] * 1e6 / r["customers"], "price": r["price"]}
+                       for r in sorted(_trailing(rows, cur_p), key=lambda r: r["period"])
+                       if r["customers"] and r["sales"] is not None and r["revenue"] is not None]
+            y2 = _row_for(rows, add_months(cur_p, -24)) if cur else None
+            return dict(code=code, name=name, price=price, period=cur_p,
                         prev_price=ya["price"] if ya else None, change_pct=yoy, change_label=f"vs {prev_label}",
-                        avg_kwh=kwh, avg_bill=bill, usage_basis=use_basis, trend=trend, **extra)
+                        avg_kwh=kwh, avg_bill=bill, usage_basis=use_basis, trend=trend, monthly=monthly,
+                        price_2y=y2["price"] if (y2 and y2["price"]) else None, period_2y=add_months(cur_p, -24), **extra)
 
         us = summarise("US", us_rows, "United States", {})
         for code, m in by_meta.items():
@@ -104,7 +112,7 @@ def build(meta: list[dict], eia: dict | None, seed: dict, solar: dict | None) ->
             change = (s["price_latest"] - s["price_annual"]) / s["price_annual"] * 100
             return dict(code=code, name=name, price=s["price_latest"], period=latest, prev_price=s["price_annual"],
                         change_pct=change, change_label="vs the 2025 average", avg_kwh=s["avg_kwh"],
-                        avg_bill=s["bill_annual"], usage_basis=basis, trend=[])
+                        avg_bill=s["bill_annual"], usage_basis=basis, trend=[], monthly=[], price_2y=None, period_2y=None)
 
         us = summarise_seed("US", "United States")
         for code, m in by_meta.items():

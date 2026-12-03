@@ -5,10 +5,10 @@
       "id": "electric-bill",
       "group": "energy",
       "slug": "electric-bill",
-      "title": "Electric Bill Calculator by State (Official EIA Rates)",
+      "title": "Electric Bill Calculator and Estimator by State (Official EIA Rates)",
       "h1": "Electric bill calculator",
       "short": "Estimate a monthly bill from your usage and your state's current rate.",
-      "description": "Estimate your monthly and yearly electric bill from your kWh usage and your state's latest average residential rate, using official EIA data.",
+      "description": "Free electric bill estimator: work out your monthly and yearly electric bill from your kWh usage and your state's latest average residential rate, using official EIA data.",
       "intro": "Pick your state to load its latest average residential price, then enter the kWh from your bill. Add your utility's fixed monthly charge if you know it.",
       "units": false,
       "fields": [

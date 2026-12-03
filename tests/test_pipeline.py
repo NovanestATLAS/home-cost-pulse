@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -159,7 +160,27 @@ class FullBuild(unittest.TestCase):
         self.assertIn("Rooftop solar in Texas", tx)
         self.assertIn("August 2026", tx)
         self.assertTrue((dist / "reports" / "2026-08" / "index.html").exists())
-        self.assertIn("https://example.test/electricity-rates/texas/", (dist / "sitemap.xml").read_text())
+        sitemap = (dist / "sitemap.xml").read_text()
+        self.assertIn("https://example.test/electricity-rates/texas/", sitemap)
+        # Search-facing extras: numbers in the title, abbreviation, bills by month, FAQ with valid schema.
+        self.assertRegex(tx, r"<title>Texas Electricity Rates: \d+\.\d\d¢/kWh, \$[\d,]+ Average Bill \(Aug 2026\)</title>")
+        self.assertIn("Residential price in Texas (TX)", tx)
+        self.assertIn("Texas electric bill by month", tx)
+        self.assertIn("What is the average electric bill in Texas?", tx)
+        self.assertIn("Can you choose your electricity provider in Texas?", tx)
+        for page in ("electricity-rates/texas", "average-electric-bill", "ev-charging-cost-by-state"):
+            html = (dist / page / "index.html").read_text()
+            blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+            types = [json.loads(b.replace("<\\/", "</"))["@type"] for b in blocks]
+            self.assertIn("FAQPage", types, page)
+            self.assertIn(f"https://example.test/{page}/", sitemap)
+        bills = (dist / "average-electric-bill" / "index.html").read_text()
+        self.assertIn("U.S. electric bill by month", bills)
+        self.assertEqual(bills.count('<tr><td data-v="'), 51)
+        ev = (dist / "ev-charging-cost-by-state" / "index.html").read_text()
+        self.assertEqual(ev.count('<tr><td data-v="'), 51)
+        self.assertIn("break-even", ev)
+        self.assertIn('href="/average-electric-bill/"', (dist / "index.html").read_text())
 
     def test_seed_build(self):
         dist = self.build(live=False)
@@ -168,6 +189,16 @@ class FullBuild(unittest.TestCase):
         self.assertIn("July 2026", home)
         self.assertNotIn("/reports/", home)
         self.assertTrue((dist / "calculators" / "solar-payback" / "index.html").exists())
+        # Seed data has no monthly rows: the comparison pages still build, without month-by-month tables.
+        self.assertTrue((dist / "average-electric-bill" / "index.html").exists())
+        self.assertTrue((dist / "ev-charging-cost-by-state" / "index.html").exists())
+        tx = (dist / "electricity-rates" / "texas" / "index.html").read_text()
+        self.assertNotIn("electric bill by month", tx)
+        self.assertIn("What is the average electric bill in Texas?", tx)
+
+    def test_ev_figures_match_the_calculator_assumptions(self):
+        import build_site
+        self.assertAlmostEqual(build_site.EV_KWH_PER_100 * 10, build_site.EVERYDAY[3][1], places=1)
 
     def test_supplier_choice_cost_fields_and_no_partner_buttons_by_default(self):
         dist = self.build(live=False)
@@ -186,7 +217,7 @@ class FullBuild(unittest.TestCase):
             self.assertNotIn('rel="sponsored', page)      # no affiliate button until a url is configured
         sitemap = (dist / "sitemap.xml").read_text()
         self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2026-11-22</lastmod>", sitemap)        # pages_updated
-        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-11-15</lastmod>", sitemap)  # content_updated
+        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-12-03</lastmod>", sitemap)  # content_updated
 
     def test_partner_buttons_appear_only_where_configured(self):
         dist = self.build(live=False, partners={
