@@ -86,6 +86,19 @@ def bill_rank_phrase(rank, n):
     return f"the {ordinal(n - rank + 1)} highest of the 50 states and D.C."
 
 
+def days_in(period: str) -> int:
+    """'2026-09' -> 30."""
+    import calendar
+    y, m = (int(x) for x in period.split("-")[:2])
+    return calendar.monthrange(y, m)[1]
+
+
+def kwh_day(kwh: float, monthly: bool = True) -> str:
+    """Average daily use, one decimal: a monthly figure is spread over 365/12 days."""
+    v = kwh * 12 / 365 if monthly else kwh
+    return f"{v:,.1f}"
+
+
 def faq_html(items, heading) -> str:
     return (f'<h2>{esc(heading)}</h2><dl class="faq">'
             + "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in items) + "</dl>")
@@ -513,6 +526,7 @@ class Site:
             bill_box = (f'<div class="receipt"><div class="receipt-head"><strong>The average {esc(s["name"])} home</strong>'
                         f'<span>{esc(s["usage_basis"])}</span></div><dl class="lines">'
                         f'<div class="line"><dt>Electricity used per month</dt><dd>{fmt_int(s["avg_kwh"])} kWh</dd></div>'
+                        f'<div class="line"><dt>Electricity used per day</dt><dd>{kwh_day(s["avg_kwh"])} kWh</dd></div>'
                         f'<div class="line"><dt>U.S. average home</dt><dd>{fmt_int(us["avg_kwh"])} kWh</dd></div>'
                         f'<div class="line"><dt>Average monthly bill</dt><dd>{fmt_money(s["avg_bill"])}</dd></div>'
                         f'</dl><p class="total"><span>Same usage at the {esc(month_short(s["period"]))} price</span>'
@@ -540,7 +554,7 @@ class Site:
                     f'<div class="table-wrap"><table class="data"><thead><tr><th>Item</th><th class="r">Energy</th><th class="r">Cost</th></tr></thead>'
                     f'<tbody>{ev_rows}</tbody></table></div>'
                     f'<p class="small muted">Thermostat-controlled appliances cycle on and off, so real use is often lower. '
-                    f'<a href="{self.url("/calculators/appliance-energy-cost/")}?state={s["code"]}">Price your own appliance</a>.</p>')
+                    f'<a href="{self.url("/calculators/appliance-energy-cost/")}#state={s["code"]}">Price your own appliance</a>.</p>')
 
         solar = ""
         if s["solar"]:
@@ -549,7 +563,7 @@ class Site:
                      f'<strong>{fmt_int(pk)} kWh a year</strong>, according to the NLR PVWatts model. At {esc(s["name"])}\'s average price that output is worth about '
                      f'{fmt_money(pk * p, 0)} a year per kW. A typical 7 kW system would make about {fmt_int(pk * 7)} kWh, worth about {fmt_money(pk * 7 * p, 0)} a year.</p>'
                      f'<p class="callout">The 30% federal tax credit for solar you buy (Section 25D) ended on December 31, 2025. '
-                     f'<a href="{self.url("/calculators/solar-payback/")}?state={s["code"]}">Work out payback with your own quote</a>.</p>'
+                     f'<a href="{self.url("/calculators/solar-payback/")}#state={s["code"]}">Work out payback with your own quote</a>.</p>'
                      + self.partner("solar_quotes", s))
 
         peers = sorted([x for x in S["states"] if x["region"] == s["region"] and x["price"]], key=lambda x: x["price"])
@@ -573,7 +587,7 @@ class Site:
                      f'<div data-receipt-for="electric-bill" aria-live="polite"><p class="note">Enter your usage to see the estimate.</p></div></div></div>')
 
         tools = ('<h2>Tools with ' + esc(s["name"]) + ' prices loaded</h2><ul class="calc-list">' + "".join(
-            f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}?state={s["code"]}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
+            f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}#state={s["code"]}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
             for c in self.calcs if c["group"] == "energy") + "</ul>")
         sources = (f'<div class="sources"><p>Source: {esc(S["source_note"])}. '
                    f'Average bill and usage: {esc(s["usage_basis"])}, computed from EIA revenue, sales and customer counts.</p>'
@@ -647,6 +661,17 @@ class Site:
                         f"using about {fmt_int(s['avg_kwh'])} kWh a month. That is {more} than the U.S. average of {fmt_money(us['avg_bill'], 0)}{rank}"
                         + ("" if rank.endswith(".") else ".") + " "
                         "The figure is residential revenue divided by customers, so it includes the fixed charges utilities collect."))
+            day = kwh_day(s["avg_kwh"])
+            peak = ""
+            if len(s.get("monthly") or []) >= 9:
+                hi = max(s["monthly"], key=lambda r: r["kwh"])
+                lo = min(s["monthly"], key=lambda r: r["kwh"])
+                peak = (f" Use changes with the seasons: about {kwh_day(hi['kwh'] / days_in(hi['period']), monthly=False)} kWh a day "
+                        f"in {month_name(hi['period'])} and about {kwh_day(lo['kwh'] / days_in(lo['period']), monthly=False)} kWh a day in {month_name(lo['period'])}.")
+            out.append((f"How many kWh does the average {name} home use per day?",
+                        f"About {day} kWh a day, or {fmt_int(s['avg_kwh'])} kWh a month, {self.basis_words(s['usage_basis'])}. "
+                        f"The U.S. average home uses about {kwh_day(us['avg_kwh'])} kWh a day.{peak} "
+                        f"At {fmt_cents(s['price'])} per kWh, {day} kWh costs about {fmt_money(float(day.replace(',', '')) * s['price'] / 100)} a day before fixed charges."))
         out.append((f"How much is electricity per kWh in {name}?",
                     f"Homes in {name} paid an average of {price} per kWh in {mname}, {pct_phrase(s['vs_us_pct'])} the U.S. average of "
                     f"{fmt_cents(us['price'])}. That is {rank_phrase(s['rank'], n)} among the 50 states and D.C."))

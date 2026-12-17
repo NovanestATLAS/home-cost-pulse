@@ -217,7 +217,15 @@ class FullBuild(unittest.TestCase):
             self.assertNotIn('rel="sponsored', page)      # no affiliate button until a url is configured
         sitemap = (dist / "sitemap.xml").read_text()
         self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2026-11-22</lastmod>", sitemap)        # pages_updated
-        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-12-03</lastmod>", sitemap)  # content_updated
+        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-12-17</lastmod>", sitemap)  # content_updated
+
+    def test_state_links_use_fragment_and_daily_usage(self):
+        dist = self.build(live=False)
+        ok = (dist / "electricity-rates" / "oklahoma" / "index.html").read_text()
+        self.assertNotIn("?state=", ok)          # one crawlable URL per calculator, not one per state
+        self.assertIn("/calculators/electric-bill/#state=OK", ok)
+        self.assertIn("Electricity used per day", ok)
+        self.assertIn("How many kWh does the average Oklahoma home use per day?", ok)
 
     def test_partner_buttons_appear_only_where_configured(self):
         dist = self.build(live=False, partners={

@@ -97,7 +97,10 @@
 
     var stateSel = form.querySelector('select[data-role="state"]');
     if (stateSel) {
-      var q = (params.get('state') || '').toUpperCase();
+      // State links use #state=XX so search engines don't crawl one copy of each calculator per state;
+      // old ?state=XX links keep working.
+      var hash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      var q = (hash.get('state') || params.get('state') || '').toUpperCase();
       if (q && DATA && DATA[q]) stateSel.value = q;
       applyState(form, stateSel.value);
       stateSel.addEventListener('change', function () { applyState(form, stateSel.value); });
