@@ -163,7 +163,8 @@ class FullBuild(unittest.TestCase):
         sitemap = (dist / "sitemap.xml").read_text()
         self.assertIn("https://example.test/electricity-rates/texas/", sitemap)
         # Search-facing extras: numbers in the title, abbreviation, bills by month, FAQ with valid schema.
-        self.assertRegex(tx, r"<title>Texas Electricity Rates: \d+\.\d\d¢/kWh, \$[\d,]+ Average Bill \(Aug 2026\)</title>")
+        self.assertRegex(tx, r"<title>Average Electric Bill in Texas: \$[\d,]+/mo · Rates \d+\.\d\d¢/kWh \(Aug 2026\)</title>")
+        self.assertRegex(tx, r'<meta name="description" content="The average Texas home pays \$[\d,]+ a month for electricity, using about \d+(\.\d)? kWh a day')
         self.assertIn("Residential price in Texas (TX)", tx)
         self.assertIn("Texas electric bill by month", tx)
         self.assertIn("What is the average electric bill in Texas?", tx)

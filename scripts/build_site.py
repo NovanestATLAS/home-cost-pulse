@@ -601,8 +601,15 @@ class Site:
         body = (top + self.ad("top") + chart + by_month + choice + everyday + self.ad("in_content") + solar + mini_calc + tools + region
                 + faq_html(faqs, f'{s["name"]} electricity: common questions') + compare + self.ad("bottom") + sources)
         bill_txt = f"Average bill {fmt_money(s['avg_bill'], 0)} a month. " if s["avg_bill"] else ""
-        desc = (f"{s['name']} ({s['code']}) homes paid {fmt_cents(s['price'])} per kWh in {mname}, {vs} the U.S. average. {bill_txt}"
-                + ("Bills by month, EV costs and supplier choice." if choice else "Bills by month, EV costs and solar output."))
+        # Most searches that show these pages ask for the average bill ("average electric bill in ..."),
+        # so the description answers that first, then the rate (Search Console, Dec 2026).
+        extra = "bills by month, EV charging costs and supplier choice" if choice else "bills by month, EV charging costs and solar output"
+        if s["avg_bill"] and s["avg_kwh"]:
+            desc = (f"The average {s['name']} home pays {fmt_money(s['avg_bill'], 0)} a month for electricity, using about "
+                    f"{kwh_day(s['avg_kwh'])} kWh a day at {fmt_cents(s['price'])} per kWh ({mname}, {vs} the U.S. average). See {extra}.")
+        else:
+            desc = (f"{s['name']} ({s['code']}) homes paid {fmt_cents(s['price'])} per kWh in {mname}, {vs} the U.S. average. {bill_txt}"
+                    f"See {extra}.")
         trend_cov = f"{s['trend'][0][0]}/{s['trend'][-1][0]}" if s["trend"] else s["period"]
         ld = [{"@context": "https://schema.org", "@type": "Dataset",
                "name": f"{s['name']} residential electricity price and average bill",
@@ -615,7 +622,7 @@ class Site:
                "variableMeasured": ["Average residential electricity price (cents per kWh)", "Average monthly usage (kWh)", "Average monthly bill (USD)"]},
               faq_ld(faqs)]
         # The numbers in the title are what searchers compare in the results page.
-        title = (f"{s['name']} Electricity Rates: {fmt_cents(s['price'])}/kWh, {fmt_money(s['avg_bill'], 0)} Average Bill ({month_short(s['period'])})"
+        title = (f"Average Electric Bill in {s['name']}: {fmt_money(s['avg_bill'], 0)}/mo · Rates {fmt_cents(s['price'])}/kWh ({month_short(s['period'])})"
                  if s["avg_bill"] else f"{s['name']} Electricity Rates: {fmt_cents(s['price'])} per kWh ({month_short(s['period'])})")
         html = self.layout(path=path, title=title,
                            description=desc, body=body,
