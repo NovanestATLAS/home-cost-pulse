@@ -605,8 +605,11 @@ class Site:
         # so the description answers that first, then the rate (Search Console, Dec 2026).
         extra = "bills by month, EV charging costs and supplier choice" if choice else "bills by month, EV charging costs and solar output"
         if s["avg_bill"] and s["avg_kwh"]:
+            # Generic searches ("kwh cost", "electric bill per month") also land on state pages, so the
+            # description gives the U.S. figures too (Search Console, Dec 21 2026).
             desc = (f"The average {s['name']} home pays {fmt_money(s['avg_bill'], 0)} a month for electricity, using about "
-                    f"{kwh_day(s['avg_kwh'])} kWh a day at {fmt_cents(s['price'])} per kWh ({mname}, {vs} the U.S. average). See {extra}.")
+                    f"{kwh_day(s['avg_kwh'])} kWh a day at {fmt_cents(s['price'])} per kWh ({mname}). "
+                    f"U.S. average: {fmt_money(us['avg_bill'], 0)} a month at {fmt_cents(us['price'])}.")
         else:
             desc = (f"{s['name']} ({s['code']}) homes paid {fmt_cents(s['price'])} per kWh in {mname}, {vs} the U.S. average. {bill_txt}"
                     f"See {extra}.")
@@ -802,7 +805,7 @@ class Site:
                               f"Average monthly residential electric bill and usage for all 50 states and D.C., {basis}.", S["latest_period"]),
               faq_ld(faqs)]
         ld[0]["variableMeasured"] = ["Average monthly bill (USD)", "Average monthly usage (kWh)", "Average residential electricity price (cents per kWh)"]
-        html = self.layout(path=BILL_PAGE, title=f"Average Electric Bill by State ({S['latest_period'][:4]}): All 50 States Ranked",
+        html = self.layout(path=BILL_PAGE, title=f"Average Electric Bill by State ({S['latest_period'][:4]}): U.S. Average {fmt_money(us['avg_bill'], 0)}/Month",
                            description=(f"The average U.S. home pays {fmt_money(us['avg_bill'], 0)} a month for electricity. Monthly bill, usage and price "
                                         f"for every state, from {lo['name']} ({fmt_money(lo['avg_bill'], 0)}) to {hi['name']} ({fmt_money(hi['avg_bill'], 0)})."),
                            body=body, crumbs=[("Home", "/"), ("Electricity rates", "/electricity-rates/"), ("Average electric bill by state", None)],
@@ -956,8 +959,9 @@ class Site:
                 f'{choice_html}'
                 + (f'<h2>More comparisons</h2>{self.compare_list(skip="/electricity-rates/")}' if (self.has_bill_page or self.has_ev_page) else "")
                 + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Public domain.</p><p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
-        html = self.layout(path="/electricity-rates/", title=f"Electricity Rates by State ({month_short(S['latest_period'])}): All 50 States Ranked",
-                           description=f"Average residential electricity price per kWh for every state in {m}, with average usage and monthly bills. U.S. average: {fmt_cents(us['price'])}.",
+        html = self.layout(path="/electricity-rates/", title=f"Electricity Rates by State ({month_short(S['latest_period'])}): Cost per kWh, All 50 Ranked",
+                           description=(f"The U.S. average electricity rate was {fmt_cents(us['price'])} per kWh in {m}, from {fmt_cents(lo['price'])} in {lo['name']} "
+                                        f"to {fmt_cents(hi['price'])} in {hi['name']}. Price per kWh, usage and monthly bill for every state."),
                            body=body, crumbs=[("Home", "/"), ("Electricity rates", None)], og_key="rates",
                            ld=[self.dataset_ld("/electricity-rates/", f"Residential electricity prices by U.S. state, {m}",
                                                f"Average residential electricity price, usage and monthly bill for all 50 states and D.C. in {m}.",
@@ -1085,7 +1089,7 @@ class Site:
             f'Every formula is written out on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>')
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": self.cfg["site_name"], "url": self.abs("/")},
               self.publisher_ld()]
-        html = self.layout(path="/", title=f"Electricity Rates by State and Cost Calculators | {self.cfg['site_name']}",
+        html = self.layout(path="/", title=f"Electric Bill Calculator and Electricity Rates by State | {self.cfg['site_name']}",
                            description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for appliances, EV charging, solar payback and home projects.",
                            body=body, ld=ld, og_key="home", scripts=("site.js",))
         self.write("/", html, 1.0, lastmod=self.mixed_lastmod())

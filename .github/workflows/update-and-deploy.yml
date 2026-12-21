@@ -43,13 +43,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch new data (EIA monthly, PVWatts yearly)
+      - name: Fetch new data (EIA monthly, PVWatts and EIA-861 yearly)
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           NLR_API_KEY: ${{ secrets.NLR_API_KEY }}
         run: |
           python scripts/fetch_eia.py || echo "::warning::EIA fetch failed. The previous data stays in place."
           python scripts/fetch_pvwatts.py ${{ inputs.force_solar && '--force' || '' }} || echo "::warning::PVWatts fetch failed. The previous data stays in place."
+          python scripts/fetch_eia861.py || echo "::warning::EIA-861 utility fetch failed. The previous data stays in place."
 
       - name: Check the data (the run stops here if anything looks wrong)
         run: python scripts/validate_data.py
