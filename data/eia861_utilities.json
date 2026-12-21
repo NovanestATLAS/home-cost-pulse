@@ -2,8 +2,9 @@
  "source": "U.S. Energy Information Administration, Form EIA-861, Sales to Ultimate Customers",
  "source_url": "https://www.eia.gov/electricity/data/eia861/",
  "license": "Public domain",
+ "version": 2,
  "year": 2025,
- "fetched_at": "2026-12-21T22:46:57+00:00",
+ "fetched_at": "2026-12-21T22:51:47+00:00",
  "note": "Full-service (bundled) residential customers only. Price = revenue / kWh sold; bill = revenue / customers / 12.",
  "states": {
   "AK": [
@@ -268,13 +269,6 @@
     "avg_bill": 125.42
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 359783,
-    "price": 31.17,
-    "avg_kwh": 604,
-    "avg_bill": 188.19
-   },
-   {
     "name": "San Diego Gas & Electric Co",
     "customers": 284416,
     "price": 45.77,
@@ -282,18 +276,25 @@
     "avg_bill": 167.87
    },
    {
-    "name": "Tesla Inc.",
-    "customers": 146091,
-    "price": 18.91,
-    "avg_kwh": 555,
-    "avg_bill": 104.92
-   },
-   {
     "name": "Imperial Irrigation District",
     "customers": 142916,
     "price": 18.69,
     "avg_kwh": 1083,
     "avg_bill": 202.3
+   },
+   {
+    "name": "City of Anaheim - (CA)",
+    "customers": 107148,
+    "price": 19.37,
+    "avg_kwh": 476,
+    "avg_bill": 92.09
+   },
+   {
+    "name": "Modesto Irrigation District",
+    "customers": 104671,
+    "price": 23.03,
+    "avg_kwh": 751,
+    "avg_bill": 173.07
    }
   ],
   "CO": [
@@ -377,13 +378,6 @@
     "avg_bill": 151.51
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 19341,
-    "price": 28.71,
-    "avg_kwh": 579,
-    "avg_bill": 166.18
-   },
-   {
     "name": "City of Norwich - (CT)",
     "customers": 18967,
     "price": 23.35,
@@ -398,18 +392,11 @@
     "avg_bill": 133.62
    },
    {
-    "name": "Tesla Inc.",
-    "customers": 8394,
-    "price": 17.44,
-    "avg_kwh": 524,
-    "avg_bill": 91.41
-   },
-   {
-    "name": "SunPower Capital, LLC",
-    "customers": 3658,
-    "price": 19.14,
-    "avg_kwh": 852,
-    "avg_bill": 163.04
+    "name": "Bozrah Light & Power Company",
+    "customers": 2440,
+    "price": 19.75,
+    "avg_kwh": 857,
+    "avg_bill": 169.33
    }
   ],
   "DC": [
@@ -463,13 +450,6 @@
     "price": 15.86,
     "avg_kwh": 926,
     "avg_bill": 146.96
-   },
-   {
-    "name": "Tesla Inc.",
-    "customers": 3296,
-    "price": 16.71,
-    "avg_kwh": 678,
-    "avg_bill": 113.25
    }
   ],
   "FL": [
@@ -616,27 +596,6 @@
     "price": 38.43,
     "avg_kwh": 553,
     "avg_bill": 212.58
-   },
-   {
-    "name": "Sunrun Inc.",
-    "customers": 17565,
-    "price": 32.2,
-    "avg_kwh": 660,
-    "avg_bill": 212.55
-   },
-   {
-    "name": "Tesla Inc.",
-    "customers": 2367,
-    "price": 17.74,
-    "avg_kwh": 712,
-    "avg_bill": 126.35
-   },
-   {
-    "name": "SunPower Capital, LLC",
-    "customers": 1082,
-    "price": 62.58,
-    "avg_kwh": 297,
-    "avg_bill": 185.98
    }
   ],
   "IA": [
@@ -792,13 +751,6 @@
     "avg_bill": 112.32
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 38135,
-    "price": 17.02,
-    "avg_kwh": 661,
-    "avg_bill": 112.45
-   },
-   {
     "name": "Corn Belt Energy Corporation",
     "customers": 34952,
     "price": 15.59,
@@ -811,6 +763,13 @@
     "price": 15.37,
     "avg_kwh": 1160,
     "avg_bill": 178.24
+   },
+   {
+    "name": "Southeastern IL Elec Coop, Inc",
+    "customers": 22607,
+    "price": 14.8,
+    "avg_kwh": 1222,
+    "avg_bill": 180.79
    }
   ],
   "IN": [
@@ -1061,13 +1020,6 @@
     "avg_bill": 101.86
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 65770,
-    "price": 28.97,
-    "avg_kwh": 558,
-    "avg_bill": 161.71
-   },
-   {
     "name": "City of Taunton - (MA)",
     "customers": 34952,
     "price": 18.81,
@@ -1096,11 +1048,18 @@
     "avg_bill": 120.87
    },
    {
-    "name": "Tesla Inc.",
-    "customers": 19076,
-    "price": 16.71,
-    "avg_kwh": 541,
-    "avg_bill": 90.44
+    "name": "City of Westfield - (MA)",
+    "customers": 16386,
+    "price": 18.46,
+    "avg_kwh": 678,
+    "avg_bill": 125.17
+   },
+   {
+    "name": "Town of Shrewsbury - (MA)",
+    "customers": 15206,
+    "price": 15.53,
+    "avg_kwh": 770,
+    "avg_bill": 119.61
    }
   ],
   "MD": [
@@ -1147,18 +1106,18 @@
     "avg_bill": 199.93
    },
    {
-    "name": "Tesla Inc.",
-    "customers": 26777,
-    "price": 16.1,
-    "avg_kwh": 623,
-    "avg_bill": 100.36
+    "name": "Hagerstown Light Department",
+    "customers": 14878,
+    "price": 11.23,
+    "avg_kwh": 947,
+    "avg_bill": 106.41
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 25906,
-    "price": 19.5,
-    "avg_kwh": 556,
-    "avg_bill": 108.44
+    "name": "Easton Utilities Comm",
+    "customers": 8884,
+    "price": 15.18,
+    "avg_kwh": 1046,
+    "avg_bill": 158.76
    }
   ],
   "ME": [
@@ -1203,13 +1162,6 @@
     "price": 15.01,
     "avg_kwh": 710,
     "avg_bill": 106.49
-   },
-   {
-    "name": "EverBright, LLC",
-    "customers": 1670,
-    "price": 24.59,
-    "avg_kwh": 615,
-    "avg_bill": 151.32
    }
   ],
   "MI": [
@@ -1704,20 +1656,6 @@
     "price": 22.59,
     "avg_kwh": 709,
     "avg_bill": 160.06
-   },
-   {
-    "name": "Sunrun Inc.",
-    "customers": 4209,
-    "price": 30.89,
-    "avg_kwh": 673,
-    "avg_bill": 208.02
-   },
-   {
-    "name": "Tesla Inc.",
-    "customers": 1197,
-    "price": 18.1,
-    "avg_kwh": 557,
-    "avg_bill": 100.87
    }
   ],
   "NJ": [
@@ -1750,32 +1688,11 @@
     "avg_bill": 209.37
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 48497,
-    "price": 20.51,
-    "avg_kwh": 577,
-    "avg_bill": 118.26
-   },
-   {
     "name": "City of Vineland - (NJ)",
     "customers": 22866,
     "price": 18.55,
     "avg_kwh": 746,
     "avg_bill": 138.35
-   },
-   {
-    "name": "Spruce Finance",
-    "customers": 14507,
-    "price": 12.25,
-    "avg_kwh": 809,
-    "avg_bill": 99.16
-   },
-   {
-    "name": "Tesla Inc.",
-    "customers": 9939,
-    "price": 18.24,
-    "avg_kwh": 554,
-    "avg_bill": 101.0
    }
   ],
   "NM": [
@@ -1852,13 +1769,6 @@
     "avg_bill": 90.55
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 24985,
-    "price": 16.67,
-    "avg_kwh": 906,
-    "avg_bill": 151.01
-   },
-   {
     "name": "Valley Electric Assn, Inc",
     "customers": 22728,
     "price": 15.33,
@@ -1873,13 +1783,6 @@
     "avg_bill": 142.49
    },
    {
-    "name": "Tesla Inc.",
-    "customers": 12391,
-    "price": 12.54,
-    "avg_kwh": 758,
-    "avg_bill": 95.01
-   },
-   {
     "name": "City of Boulder City - (NV)",
     "customers": 7157,
     "price": 10.67,
@@ -1892,6 +1795,20 @@
     "price": 9.42,
     "avg_kwh": 1286,
     "avg_bill": 121.13
+   },
+   {
+    "name": "Wells Rural Electric Co",
+    "customers": 4653,
+    "price": 10.22,
+    "avg_kwh": 1035,
+    "avg_bill": 105.87
+   },
+   {
+    "name": "Raft Rural Elec Coop Inc",
+    "customers": 1568,
+    "price": 11.28,
+    "avg_kwh": 854,
+    "avg_bill": 96.35
    }
   ],
   "NY": [
@@ -1945,11 +1862,11 @@
     "avg_bill": 181.87
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 42658,
-    "price": 24.81,
-    "avg_kwh": 551,
-    "avg_bill": 136.64
+    "name": "Village of Fairport - (NY)",
+    "customers": 16414,
+    "price": 7.8,
+    "avg_kwh": 1247,
+    "avg_bill": 97.26
    }
   ],
   "OH": [
@@ -2200,13 +2117,6 @@
     "avg_bill": 132.29
    },
    {
-    "name": "Sunrun Inc.",
-    "customers": 3605,
-    "price": 28.9,
-    "avg_kwh": 562,
-    "avg_bill": 162.51
-   },
-   {
     "name": "Block Island Utility District",
     "customers": 1637,
     "price": 38.67,
@@ -2258,18 +2168,18 @@
     "avg_bill": 148.23
    },
    {
-    "name": "Palmetto Electric Coop Inc",
-    "customers": 69848,
-    "price": 14.39,
-    "avg_kwh": 1210,
-    "avg_bill": 174.22
-   },
-   {
     "name": "Blue Ridge Electric Coop Inc - (SC)",
     "customers": 68647,
     "price": 19.82,
     "avg_kwh": 999,
     "avg_bill": 197.98
+   },
+   {
+    "name": "York Electric Coop Inc",
+    "customers": 66369,
+    "price": 13.68,
+    "avg_kwh": 1084,
+    "avg_bill": 148.29
    }
   ],
   "SD": [
@@ -2583,20 +2493,6 @@
     "price": 19.8,
     "avg_kwh": 428,
     "avg_bill": 84.81
-   },
-   {
-    "name": "Sunrun Inc.",
-    "customers": 2561,
-    "price": 29.48,
-    "avg_kwh": 520,
-    "avg_bill": 153.36
-   },
-   {
-    "name": "Tesla Inc.",
-    "customers": 1578,
-    "price": 20.62,
-    "avg_kwh": 437,
-    "avg_bill": 90.14
    }
   ],
   "WA": [
