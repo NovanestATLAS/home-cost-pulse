@@ -117,29 +117,38 @@ def find_columns(rows: list[list[str]]):
                     res = i
         if res is None:
             raise ValueError("no RESIDENTIAL heading above the header row")
-        names = [low[i] if i < len(low) else "" for i in (res, res + 1, res + 2)]
-        if not ("revenue" in names[0] and "sales" in names[1] and "customer" in names[2]):
+        # Labels ("Revenues", "Sales", "Customers") and units ("Thousand Dollars", "Megawatthours", "Count")
+        # may sit on the header row or the row under it.
+        below = [c.lower() for c in rows[r + 1]] if r + 1 < len(rows) else []
+        names = [" ".join(x[i] if i < len(x) else "" for x in (low, below)) for i in (res, res + 1, res + 2)]
+        ok = (("revenue" in names[0] or "dollar" in names[0]) and ("sales" in names[1] or "megawatt" in names[1])
+              and ("customer" in names[2] or "count" in names[2]))
+        if not ok:
             raise ValueError(f"unexpected residential columns: {names}")
-        return r, cols, res
+        start = r + 2 if any(("dollar" in c or "megawatt" in c) for c in below) else r + 1
+        return start, cols, res
     raise ValueError("no header row with 'Utility Name' and 'State'")
 
 
 def parse(sheets: dict[str, list[list[str]]], codes: set[str]) -> tuple[dict, int | None]:
-    best = None
+    best, why = None, []
     for name, rows in sheets.items():
         try:
             best = (name, rows, *find_columns(rows))
             if name.lower().startswith("state"):
                 break
-        except ValueError:
+        except ValueError as e:
+            why.append(f"{name}: {e}")
+            for i, row in enumerate(rows[:4]):
+                log(f"  {name} row {i + 1}: {row[:16]}")
             continue
     if not best:
-        raise ValueError("no sheet with residential sales by utility")
+        raise ValueError("no sheet with residential sales by utility (" + "; ".join(why) + ")")
     sheet, rows, hdr, cols, res = best
-    log(f"Reading sheet {sheet!r}, header row {hdr + 1}, residential columns from {res + 1}")
+    log(f"Reading sheet {sheet!r}, data from row {hdr + 1}, residential columns from {res + 1}")
     by_state: dict[str, dict[str, dict]] = {}
     year = None
-    for row in rows[hdr + 1:]:
+    for row in rows[hdr:]:
         get = lambda i: row[i] if i < len(row) else ""  # noqa: E731
         st, name = get(cols["state"]).upper(), get(cols["name"])
         if st not in codes or not name or name.lower().startswith(("total", "adjustment")):
@@ -215,6 +224,7 @@ def main() -> int:
             zdata = download(y)
             if zdata:
                 year = y
+                log(f"Downloaded EIA-861 {y}: {len(zdata):,} bytes")
                 break
         if not zdata:
             log("No EIA-861 file downloaded. The existing data stays in place.")
