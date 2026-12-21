@@ -1,0 +1,2814 @@
+{
+ "source": "U.S. Energy Information Administration, Form EIA-861, Sales to Ultimate Customers",
+ "source_url": "https://www.eia.gov/electricity/data/eia861/",
+ "license": "Public domain",
+ "year": 2025,
+ "fetched_at": "2026-12-21T22:46:57+00:00",
+ "note": "Full-service (bundled) residential customers only. Price = revenue / kWh sold; bill = revenue / customers / 12.",
+ "states": {
+  "AK": [
+   {
+    "name": "Chugach Electric Assn Inc",
+    "customers": 97742,
+    "price": 22.97,
+    "avg_kwh": 491,
+    "avg_bill": 112.81
+   },
+   {
+    "name": "Matanuska Electric Assn Inc",
+    "customers": 65371,
+    "price": 24.54,
+    "avg_kwh": 589,
+    "avg_bill": 144.43
+   },
+   {
+    "name": "Golden Valley Elec Assn Inc",
+    "customers": 40931,
+    "price": 31.47,
+    "avg_kwh": 567,
+    "avg_bill": 178.48
+   },
+   {
+    "name": "Homer Electric Assn Inc",
+    "customers": 30143,
+    "price": 31.51,
+    "avg_kwh": 474,
+    "avg_bill": 149.43
+   },
+   {
+    "name": "Alaska Electric Light & Power Co.",
+    "customers": 15516,
+    "price": 13.73,
+    "avg_kwh": 907,
+    "avg_bill": 124.58
+   },
+   {
+    "name": "Alaska Village Elec Coop, Inc",
+    "customers": 7853,
+    "price": 65.93,
+    "avg_kwh": 484,
+    "avg_bill": 318.94
+   },
+   {
+    "name": "Ketchikan Public Utilities",
+    "customers": 6608,
+    "price": 13.88,
+    "avg_kwh": 993,
+    "avg_bill": 137.82
+   },
+   {
+    "name": "Alaska Power and Telephone Co",
+    "customers": 5798,
+    "price": 41.78,
+    "avg_kwh": 412,
+    "avg_bill": 171.93
+   }
+  ],
+  "AL": [
+   {
+    "name": "Alabama Power Co",
+    "customers": 1342827,
+    "price": 17.91,
+    "avg_kwh": 1129,
+    "avg_bill": 202.13
+   },
+   {
+    "name": "City of Huntsville - (AL)",
+    "customers": 201803,
+    "price": 12.51,
+    "avg_kwh": 1148,
+    "avg_bill": 143.69
+   },
+   {
+    "name": "Baldwin County El Member Corp",
+    "customers": 85081,
+    "price": 14.17,
+    "avg_kwh": 1131,
+    "avg_bill": 160.35
+   },
+   {
+    "name": "Foley Board of Utilities",
+    "customers": 53818,
+    "price": 13.97,
+    "avg_kwh": 1178,
+    "avg_bill": 164.57
+   },
+   {
+    "name": "City of Athens - (AL)",
+    "customers": 52200,
+    "price": 11.58,
+    "avg_kwh": 1312,
+    "avg_bill": 152.01
+   },
+   {
+    "name": "Central Alabama Electric Coop",
+    "customers": 45580,
+    "price": 17.21,
+    "avg_kwh": 1157,
+    "avg_bill": 199.14
+   },
+   {
+    "name": "City of Florence - (AL)",
+    "customers": 41690,
+    "price": 12.39,
+    "avg_kwh": 1278,
+    "avg_bill": 158.32
+   },
+   {
+    "name": "Cullman Electric Coop, Inc",
+    "customers": 40027,
+    "price": 14.59,
+    "avg_kwh": 1258,
+    "avg_bill": 183.62
+   }
+  ],
+  "AR": [
+   {
+    "name": "Entergy Arkansas LLC",
+    "customers": 612254,
+    "price": 13.36,
+    "avg_kwh": 1085,
+    "avg_bill": 144.92
+   },
+   {
+    "name": "Southwestern Electric Power Co",
+    "customers": 109777,
+    "price": 12.14,
+    "avg_kwh": 890,
+    "avg_bill": 108.1
+   },
+   {
+    "name": "Carroll Electric Coop Corp - (AR)",
+    "customers": 104579,
+    "price": 13.4,
+    "avg_kwh": 1085,
+    "avg_bill": 145.32
+   },
+   {
+    "name": "First Electric Coop Corp",
+    "customers": 96685,
+    "price": 12.93,
+    "avg_kwh": 1202,
+    "avg_bill": 155.38
+   },
+   {
+    "name": "Ozarks Electric Coop Corp - (AR)",
+    "customers": 74247,
+    "price": 13.73,
+    "avg_kwh": 1020,
+    "avg_bill": 139.95
+   },
+   {
+    "name": "Oklahoma Gas & Electric Co",
+    "customers": 58569,
+    "price": 11.65,
+    "avg_kwh": 1037,
+    "avg_bill": 120.79
+   },
+   {
+    "name": "Arkansas Valley Elec Coop Corp",
+    "customers": 55000,
+    "price": 14.11,
+    "avg_kwh": 1103,
+    "avg_bill": 155.62
+   },
+   {
+    "name": "North Arkansas Elec Coop, Inc",
+    "customers": 36595,
+    "price": 14.17,
+    "avg_kwh": 1011,
+    "avg_bill": 143.25
+   }
+  ],
+  "AZ": [
+   {
+    "name": "Arizona Public Service Co",
+    "customers": 1287097,
+    "price": 17.03,
+    "avg_kwh": 966,
+    "avg_bill": 164.54
+   },
+   {
+    "name": "Salt River Project",
+    "customers": 1074095,
+    "price": 13.98,
+    "avg_kwh": 1143,
+    "avg_bill": 159.71
+   },
+   {
+    "name": "Tucson Electric Power Co",
+    "customers": 416268,
+    "price": 14.88,
+    "avg_kwh": 784,
+    "avg_bill": 116.62
+   },
+   {
+    "name": "UNS Electric, Inc",
+    "customers": 95288,
+    "price": 16.99,
+    "avg_kwh": 849,
+    "avg_bill": 144.18
+   },
+   {
+    "name": "Trico Electric Cooperative Inc",
+    "customers": 53721,
+    "price": 14.26,
+    "avg_kwh": 922,
+    "avg_bill": 131.4
+   },
+   {
+    "name": "Sulphur Springs Valley E C Inc",
+    "customers": 46398,
+    "price": 14.61,
+    "avg_kwh": 733,
+    "avg_bill": 107.04
+   },
+   {
+    "name": "Mohave Electric Cooperative, Inc.",
+    "customers": 41741,
+    "price": 11.27,
+    "avg_kwh": 913,
+    "avg_bill": 102.87
+   },
+   {
+    "name": "Navopache Electric Coop, Inc",
+    "customers": 40795,
+    "price": 13.48,
+    "avg_kwh": 599,
+    "avg_bill": 80.75
+   }
+  ],
+  "CA": [
+   {
+    "name": "Southern California Edison Co",
+    "customers": 3262177,
+    "price": 31.48,
+    "avg_kwh": 474,
+    "avg_bill": 149.07
+   },
+   {
+    "name": "Pacific Gas & Electric Co.",
+    "customers": 1738444,
+    "price": 37.52,
+    "avg_kwh": 464,
+    "avg_bill": 173.95
+   },
+   {
+    "name": "Los Angeles Department of Water & Power",
+    "customers": 1415602,
+    "price": 26.48,
+    "avg_kwh": 469,
+    "avg_bill": 124.2
+   },
+   {
+    "name": "Sacramento Municipal Util Dist",
+    "customers": 601275,
+    "price": 18.93,
+    "avg_kwh": 663,
+    "avg_bill": 125.42
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 359783,
+    "price": 31.17,
+    "avg_kwh": 604,
+    "avg_bill": 188.19
+   },
+   {
+    "name": "San Diego Gas & Electric Co",
+    "customers": 284416,
+    "price": 45.77,
+    "avg_kwh": 367,
+    "avg_bill": 167.87
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 146091,
+    "price": 18.91,
+    "avg_kwh": 555,
+    "avg_bill": 104.92
+   },
+   {
+    "name": "Imperial Irrigation District",
+    "customers": 142916,
+    "price": 18.69,
+    "avg_kwh": 1083,
+    "avg_bill": 202.3
+   }
+  ],
+  "CO": [
+   {
+    "name": "Public Service Co of Colorado",
+    "customers": 1379910,
+    "price": 15.9,
+    "avg_kwh": 584,
+    "avg_bill": 92.91
+   },
+   {
+    "name": "City of Colorado Springs - (CO)",
+    "customers": 220059,
+    "price": 15.43,
+    "avg_kwh": 602,
+    "avg_bill": 92.91
+   },
+   {
+    "name": "CORE Electric Cooperative",
+    "customers": 168587,
+    "price": 15.62,
+    "avg_kwh": 843,
+    "avg_bill": 131.72
+   },
+   {
+    "name": "United Power, Inc",
+    "customers": 103104,
+    "price": 16.5,
+    "avg_kwh": 797,
+    "avg_bill": 131.45
+   },
+   {
+    "name": "Black Hills Colorado Electric, LLC",
+    "customers": 97888,
+    "price": 18.71,
+    "avg_kwh": 506,
+    "avg_bill": 94.77
+   },
+   {
+    "name": "City of Fort Collins - (CO)",
+    "customers": 71804,
+    "price": 14.34,
+    "avg_kwh": 610,
+    "avg_bill": 87.43
+   },
+   {
+    "name": "Mountain View Elec Assn, Inc",
+    "customers": 61343,
+    "price": 15.65,
+    "avg_kwh": 877,
+    "avg_bill": 137.24
+   },
+   {
+    "name": "Poudre Valley REA, Inc",
+    "customers": 50933,
+    "price": 12.47,
+    "avg_kwh": 875,
+    "avg_bill": 109.05
+   }
+  ],
+  "CT": [
+   {
+    "name": "Connecticut Light & Power Co",
+    "customers": 995130,
+    "price": 28.88,
+    "avg_kwh": 677,
+    "avg_bill": 195.35
+   },
+   {
+    "name": "United Illuminating Co",
+    "customers": 261151,
+    "price": 35.4,
+    "avg_kwh": 516,
+    "avg_bill": 182.78
+   },
+   {
+    "name": "Town of Wallingford - (CT)",
+    "customers": 21426,
+    "price": 17.78,
+    "avg_kwh": 852,
+    "avg_bill": 151.51
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 19341,
+    "price": 28.71,
+    "avg_kwh": 579,
+    "avg_bill": 166.18
+   },
+   {
+    "name": "City of Norwich - (CT)",
+    "customers": 18967,
+    "price": 23.35,
+    "avg_kwh": 633,
+    "avg_bill": 147.77
+   },
+   {
+    "name": "Groton Dept of Utilities - (CT)",
+    "customers": 12596,
+    "price": 18.05,
+    "avg_kwh": 740,
+    "avg_bill": 133.62
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 8394,
+    "price": 17.44,
+    "avg_kwh": 524,
+    "avg_bill": 91.41
+   },
+   {
+    "name": "SunPower Capital, LLC",
+    "customers": 3658,
+    "price": 19.14,
+    "avg_kwh": 852,
+    "avg_bill": 163.04
+   }
+  ],
+  "DC": [
+   {
+    "name": "Potomac Electric Power Co",
+    "customers": 291516,
+    "price": 20.77,
+    "avg_kwh": 593,
+    "avg_bill": 123.11
+   }
+  ],
+  "DE": [
+   {
+    "name": "Delmarva Power",
+    "customers": 278793,
+    "price": 18.16,
+    "avg_kwh": 890,
+    "avg_bill": 161.72
+   },
+   {
+    "name": "Delaware Electric Cooperative",
+    "customers": 108801,
+    "price": 13.89,
+    "avg_kwh": 1054,
+    "avg_bill": 146.37
+   },
+   {
+    "name": "City of Dover - (DE)",
+    "customers": 21793,
+    "price": 16.16,
+    "avg_kwh": 813,
+    "avg_bill": 131.42
+   },
+   {
+    "name": "City of Newark - (DE)",
+    "customers": 11925,
+    "price": 19.75,
+    "avg_kwh": 686,
+    "avg_bill": 135.43
+   },
+   {
+    "name": "Town of Middletown - (DE)",
+    "customers": 9193,
+    "price": 16.64,
+    "avg_kwh": 912,
+    "avg_bill": 151.82
+   },
+   {
+    "name": "City of Milford - (DE)",
+    "customers": 7504,
+    "price": 15.86,
+    "avg_kwh": 926,
+    "avg_bill": 146.96
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 3296,
+    "price": 16.71,
+    "avg_kwh": 678,
+    "avg_bill": 113.25
+   }
+  ],
+  "FL": [
+   {
+    "name": "Florida Power & Light Co",
+    "customers": 5337118,
+    "price": 14.62,
+    "avg_kwh": 1111,
+    "avg_bill": 162.38
+   },
+   {
+    "name": "Duke Energy Florida, LLC",
+    "customers": 1819962,
+    "price": 18.36,
+    "avg_kwh": 1009,
+    "avg_bill": 185.26
+   },
+   {
+    "name": "Tampa Electric Co",
+    "customers": 768806,
+    "price": 17.32,
+    "avg_kwh": 1117,
+    "avg_bill": 193.55
+   },
+   {
+    "name": "JEA",
+    "customers": 479288,
+    "price": 13.84,
+    "avg_kwh": 1057,
+    "avg_bill": 146.38
+   },
+   {
+    "name": "Orlando Utilities Comm",
+    "customers": 254552,
+    "price": 13.22,
+    "avg_kwh": 974,
+    "avg_bill": 128.69
+   },
+   {
+    "name": "Sumter Electric Coop, Inc",
+    "customers": 240241,
+    "price": 14.98,
+    "avg_kwh": 1010,
+    "avg_bill": 151.31
+   },
+   {
+    "name": "Lee County Electric Coop, Inc - (FL)",
+    "customers": 236578,
+    "price": 14.2,
+    "avg_kwh": 1176,
+    "avg_bill": 166.98
+   },
+   {
+    "name": "Withlacoochee River Elec Coop",
+    "customers": 231677,
+    "price": 13.7,
+    "avg_kwh": 1248,
+    "avg_bill": 170.89
+   }
+  ],
+  "GA": [
+   {
+    "name": "Georgia Power Co",
+    "customers": 2480484,
+    "price": 16.28,
+    "avg_kwh": 990,
+    "avg_bill": 161.13
+   },
+   {
+    "name": "Jackson Electric Member Corp - (GA)",
+    "customers": 245849,
+    "price": 11.87,
+    "avg_kwh": 1211,
+    "avg_bill": 143.77
+   },
+   {
+    "name": "Cobb Electric Membership Corp",
+    "customers": 203131,
+    "price": 11.55,
+    "avg_kwh": 1115,
+    "avg_bill": 128.8
+   },
+   {
+    "name": "Sawnee Electric Membership Corporation",
+    "customers": 182849,
+    "price": 12.82,
+    "avg_kwh": 1191,
+    "avg_bill": 152.73
+   },
+   {
+    "name": "GreyStone Power Corporation",
+    "customers": 142841,
+    "price": 12.55,
+    "avg_kwh": 1189,
+    "avg_bill": 149.26
+   },
+   {
+    "name": "Walton Electric Member Corp",
+    "customers": 133581,
+    "price": 14.1,
+    "avg_kwh": 1240,
+    "avg_bill": 174.78
+   },
+   {
+    "name": "Snapping Shoals El Member Corp",
+    "customers": 106304,
+    "price": 12.99,
+    "avg_kwh": 1287,
+    "avg_bill": 167.24
+   },
+   {
+    "name": "North Georgia Elec Member Corp",
+    "customers": 90932,
+    "price": 12.93,
+    "avg_kwh": 1364,
+    "avg_bill": 176.35
+   }
+  ],
+  "HI": [
+   {
+    "name": "Hawaiian Electric Co Inc",
+    "customers": 276853,
+    "price": 40.54,
+    "avg_kwh": 468,
+    "avg_bill": 189.9
+   },
+   {
+    "name": "Hawaii Electric Light Co Inc",
+    "customers": 79318,
+    "price": 45.8,
+    "avg_kwh": 450,
+    "avg_bill": 206.09
+   },
+   {
+    "name": "Maui Electric Co Ltd",
+    "customers": 61877,
+    "price": 41.97,
+    "avg_kwh": 502,
+    "avg_bill": 210.81
+   },
+   {
+    "name": "Kauai Island Utility Cooperative",
+    "customers": 30335,
+    "price": 38.43,
+    "avg_kwh": 553,
+    "avg_bill": 212.58
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 17565,
+    "price": 32.2,
+    "avg_kwh": 660,
+    "avg_bill": 212.55
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 2367,
+    "price": 17.74,
+    "avg_kwh": 712,
+    "avg_bill": 126.35
+   },
+   {
+    "name": "SunPower Capital, LLC",
+    "customers": 1082,
+    "price": 62.58,
+    "avg_kwh": 297,
+    "avg_bill": 185.98
+   }
+  ],
+  "IA": [
+   {
+    "name": "MidAmerican Energy Co",
+    "customers": 639558,
+    "price": 11.21,
+    "avg_kwh": 828,
+    "avg_bill": 92.85
+   },
+   {
+    "name": "Interstate Power and Light Co",
+    "customers": 419451,
+    "price": 17.77,
+    "avg_kwh": 739,
+    "avg_bill": 131.38
+   },
+   {
+    "name": "Corridor Energy Cooperative",
+    "customers": 30992,
+    "price": 14.18,
+    "avg_kwh": 887,
+    "avg_bill": 125.74
+   },
+   {
+    "name": "City of Ames - (IA)",
+    "customers": 25123,
+    "price": 12.12,
+    "avg_kwh": 597,
+    "avg_bill": 72.36
+   },
+   {
+    "name": "Eastern Iowa Light & Power Coop",
+    "customers": 20472,
+    "price": 14.81,
+    "avg_kwh": 1197,
+    "avg_bill": 177.31
+   },
+   {
+    "name": "Cedar Falls Utilities",
+    "customers": 17746,
+    "price": 11.56,
+    "avg_kwh": 836,
+    "avg_bill": 96.58
+   },
+   {
+    "name": "Midland Power Coop",
+    "customers": 12083,
+    "price": 13.66,
+    "avg_kwh": 1479,
+    "avg_bill": 202.01
+   },
+   {
+    "name": "Maquoketa Valley Rrl Elec Coop",
+    "customers": 11161,
+    "price": 13.8,
+    "avg_kwh": 1112,
+    "avg_bill": 153.48
+   }
+  ],
+  "ID": [
+   {
+    "name": "Idaho Power Co",
+    "customers": 540032,
+    "price": 11.78,
+    "avg_kwh": 899,
+    "avg_bill": 105.89
+   },
+   {
+    "name": "Avista Corp",
+    "customers": 129181,
+    "price": 11.84,
+    "avg_kwh": 900,
+    "avg_bill": 106.63
+   },
+   {
+    "name": "PacifiCorp",
+    "customers": 75599,
+    "price": 13.53,
+    "avg_kwh": 889,
+    "avg_bill": 120.34
+   },
+   {
+    "name": "Kootenai Electric Cooperative",
+    "customers": 31004,
+    "price": 13.44,
+    "avg_kwh": 1120,
+    "avg_bill": 150.46
+   },
+   {
+    "name": "City of Idaho Falls - (ID)",
+    "customers": 29403,
+    "price": 9.6,
+    "avg_kwh": 925,
+    "avg_bill": 88.86
+   },
+   {
+    "name": "Northern Lights, Inc",
+    "customers": 18172,
+    "price": 12.17,
+    "avg_kwh": 1116,
+    "avg_bill": 135.76
+   },
+   {
+    "name": "Fall River Rural Elec Coop Inc",
+    "customers": 15952,
+    "price": 11.11,
+    "avg_kwh": 1172,
+    "avg_bill": 130.11
+   },
+   {
+    "name": "United Electric Co-op, Inc - (ID)",
+    "customers": 5169,
+    "price": 8.5,
+    "avg_kwh": 1580,
+    "avg_bill": 134.24
+   }
+  ],
+  "IL": [
+   {
+    "name": "Commonwealth Edison Co",
+    "customers": 3020130,
+    "price": 17.71,
+    "avg_kwh": 606,
+    "avg_bill": 107.32
+   },
+   {
+    "name": "Ameren Illinois Company",
+    "customers": 587659,
+    "price": 16.7,
+    "avg_kwh": 888,
+    "avg_bill": 148.32
+   },
+   {
+    "name": "MidAmerican Energy Co",
+    "customers": 73481,
+    "price": 9.99,
+    "avg_kwh": 744,
+    "avg_bill": 74.33
+   },
+   {
+    "name": "City of Springfield - (IL)",
+    "customers": 59366,
+    "price": 13.09,
+    "avg_kwh": 864,
+    "avg_bill": 113.16
+   },
+   {
+    "name": "City of Naperville - (IL)",
+    "customers": 57225,
+    "price": 14.61,
+    "avg_kwh": 769,
+    "avg_bill": 112.32
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 38135,
+    "price": 17.02,
+    "avg_kwh": 661,
+    "avg_bill": 112.45
+   },
+   {
+    "name": "Corn Belt Energy Corporation",
+    "customers": 34952,
+    "price": 15.59,
+    "avg_kwh": 949,
+    "avg_bill": 147.98
+   },
+   {
+    "name": "Southwestern Electric Coop Inc - (IL)",
+    "customers": 24414,
+    "price": 15.37,
+    "avg_kwh": 1160,
+    "avg_bill": 178.24
+   }
+  ],
+  "IN": [
+   {
+    "name": "Duke Energy Indiana, LLC",
+    "customers": 808572,
+    "price": 14.98,
+    "avg_kwh": 992,
+    "avg_bill": 148.57
+   },
+   {
+    "name": "AES Indiana",
+    "customers": 469634,
+    "price": 14.69,
+    "avg_kwh": 941,
+    "avg_bill": 138.29
+   },
+   {
+    "name": "Northern Indiana Pub Serv Co",
+    "customers": 433889,
+    "price": 22.05,
+    "avg_kwh": 672,
+    "avg_bill": 148.15
+   },
+   {
+    "name": "Indiana Michigan Power Co",
+    "customers": 425007,
+    "price": 17.16,
+    "avg_kwh": 853,
+    "avg_bill": 146.33
+   },
+   {
+    "name": "Southern Indiana Gas & Elec Co",
+    "customers": 134700,
+    "price": 19.78,
+    "avg_kwh": 895,
+    "avg_bill": 176.99
+   },
+   {
+    "name": "Hendricks County Rural E M C",
+    "customers": 38554,
+    "price": 13.68,
+    "avg_kwh": 1211,
+    "avg_bill": 165.6
+   },
+   {
+    "name": "South Central Indiana REMC",
+    "customers": 35216,
+    "price": 17.54,
+    "avg_kwh": 1133,
+    "avg_bill": 198.64
+   },
+   {
+    "name": "Northeastern Rural E M C",
+    "customers": 31034,
+    "price": 15.43,
+    "avg_kwh": 1026,
+    "avg_bill": 158.22
+   }
+  ],
+  "KS": [
+   {
+    "name": "Evergy Kansas Central, Inc",
+    "customers": 343712,
+    "price": 14.56,
+    "avg_kwh": 850,
+    "avg_bill": 123.78
+   },
+   {
+    "name": "Evergy Kansas South, Inc",
+    "customers": 305665,
+    "price": 14.54,
+    "avg_kwh": 858,
+    "avg_bill": 124.79
+   },
+   {
+    "name": "Evergy Metro",
+    "customers": 247426,
+    "price": 13.21,
+    "avg_kwh": 977,
+    "avg_bill": 129.0
+   },
+   {
+    "name": "City of Kansas City - (KS)",
+    "customers": 62103,
+    "price": 14.93,
+    "avg_kwh": 803,
+    "avg_bill": 119.94
+   },
+   {
+    "name": "Midwest Energy Inc - (KS)",
+    "customers": 29779,
+    "price": 12.01,
+    "avg_kwh": 894,
+    "avg_bill": 107.41
+   },
+   {
+    "name": "Wheatland Electric Coop, Inc",
+    "customers": 20109,
+    "price": 15.01,
+    "avg_kwh": 870,
+    "avg_bill": 130.48
+   },
+   {
+    "name": "FreeState Electric Coop",
+    "customers": 17654,
+    "price": 17.84,
+    "avg_kwh": 1088,
+    "avg_bill": 194.15
+   },
+   {
+    "name": "Victory Electric Coop Assn Inc",
+    "customers": 14374,
+    "price": 12.35,
+    "avg_kwh": 838,
+    "avg_bill": 103.55
+   }
+  ],
+  "KY": [
+   {
+    "name": "Kentucky Utilities Co",
+    "customers": 454021,
+    "price": 11.9,
+    "avg_kwh": 1164,
+    "avg_bill": 138.47
+   },
+   {
+    "name": "Louisville Gas & Electric Co",
+    "customers": 388146,
+    "price": 12.42,
+    "avg_kwh": 937,
+    "avg_bill": 116.37
+   },
+   {
+    "name": "Duke Energy Kentucky",
+    "customers": 140950,
+    "price": 13.86,
+    "avg_kwh": 926,
+    "avg_bill": 128.35
+   },
+   {
+    "name": "Kentucky Power Co",
+    "customers": 130322,
+    "price": 15.95,
+    "avg_kwh": 1235,
+    "avg_bill": 196.99
+   },
+   {
+    "name": "South Kentucky Rural E C C",
+    "customers": 65346,
+    "price": 13.55,
+    "avg_kwh": 1058,
+    "avg_bill": 143.35
+   },
+   {
+    "name": "Owen Electric Coop Inc",
+    "customers": 65069,
+    "price": 12.59,
+    "avg_kwh": 1149,
+    "avg_bill": 144.68
+   },
+   {
+    "name": "Blue Grass Energy Coop Corp",
+    "customers": 61870,
+    "price": 12.61,
+    "avg_kwh": 1244,
+    "avg_bill": 156.88
+   },
+   {
+    "name": "Warren Rural Elec Coop Corp",
+    "customers": 61500,
+    "price": 12.67,
+    "avg_kwh": 1319,
+    "avg_bill": 167.1
+   }
+  ],
+  "LA": [
+   {
+    "name": "Entergy Louisiana LLC",
+    "customers": 961871,
+    "price": 11.9,
+    "avg_kwh": 1233,
+    "avg_bill": 146.76
+   },
+   {
+    "name": "Cleco Power LLC",
+    "customers": 252816,
+    "price": 14.26,
+    "avg_kwh": 1245,
+    "avg_bill": 177.57
+   },
+   {
+    "name": "Southwestern Electric Power Co",
+    "customers": 206984,
+    "price": 13.85,
+    "avg_kwh": 1175,
+    "avg_bill": 162.77
+   },
+   {
+    "name": "Entergy New Orleans, LLC",
+    "customers": 188385,
+    "price": 13.2,
+    "avg_kwh": 1047,
+    "avg_bill": 138.23
+   },
+   {
+    "name": "Dixie Electric Membership Corp - (LA)",
+    "customers": 111329,
+    "price": 13.53,
+    "avg_kwh": 1331,
+    "avg_bill": 180.07
+   },
+   {
+    "name": "Southwest Louisiana E M C",
+    "customers": 109628,
+    "price": 11.57,
+    "avg_kwh": 1404,
+    "avg_bill": 162.4
+   },
+   {
+    "name": "City of Lafayette - (LA)",
+    "customers": 60634,
+    "price": 11.51,
+    "avg_kwh": 1208,
+    "avg_bill": 138.97
+   },
+   {
+    "name": "Washington-St Tammany E C, Inc",
+    "customers": 51187,
+    "price": 11.04,
+    "avg_kwh": 1323,
+    "avg_bill": 146.02
+   }
+  ],
+  "MA": [
+   {
+    "name": "Massachusetts Electric Co",
+    "customers": 438150,
+    "price": 33.66,
+    "avg_kwh": 487,
+    "avg_bill": 163.79
+   },
+   {
+    "name": "NSTAR Electric Company",
+    "customers": 306795,
+    "price": 21.49,
+    "avg_kwh": 474,
+    "avg_bill": 101.86
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 65770,
+    "price": 28.97,
+    "avg_kwh": 558,
+    "avg_bill": 161.71
+   },
+   {
+    "name": "City of Taunton - (MA)",
+    "customers": 34952,
+    "price": 18.81,
+    "avg_kwh": 693,
+    "avg_bill": 130.41
+   },
+   {
+    "name": "Town of Reading - (MA)",
+    "customers": 26573,
+    "price": 19.95,
+    "avg_kwh": 826,
+    "avg_bill": 164.67
+   },
+   {
+    "name": "City of Chicopee - (MA)",
+    "customers": 23231,
+    "price": 16.21,
+    "avg_kwh": 726,
+    "avg_bill": 117.66
+   },
+   {
+    "name": "City of Peabody - (MA)",
+    "customers": 22697,
+    "price": 16.88,
+    "avg_kwh": 716,
+    "avg_bill": 120.87
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 19076,
+    "price": 16.71,
+    "avg_kwh": 541,
+    "avg_bill": 90.44
+   }
+  ],
+  "MD": [
+   {
+    "name": "Baltimore Gas & Electric Co",
+    "customers": 1143710,
+    "price": 20.19,
+    "avg_kwh": 878,
+    "avg_bill": 177.19
+   },
+   {
+    "name": "Potomac Electric Power Co",
+    "customers": 531090,
+    "price": 21.74,
+    "avg_kwh": 835,
+    "avg_bill": 181.58
+   },
+   {
+    "name": "The Potomac Edison Company",
+    "customers": 252583,
+    "price": 15.44,
+    "avg_kwh": 1114,
+    "avg_bill": 172.04
+   },
+   {
+    "name": "Delmarva Power",
+    "customers": 181839,
+    "price": 21.81,
+    "avg_kwh": 981,
+    "avg_bill": 214.05
+   },
+   {
+    "name": "Southern Maryland Elec Coop Inc",
+    "customers": 162860,
+    "price": 16.43,
+    "avg_kwh": 1171,
+    "avg_bill": 192.34
+   },
+   {
+    "name": "Choptank Electric Cooperative, Inc",
+    "customers": 50981,
+    "price": 17.11,
+    "avg_kwh": 1169,
+    "avg_bill": 199.93
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 26777,
+    "price": 16.1,
+    "avg_kwh": 623,
+    "avg_bill": 100.36
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 25906,
+    "price": 19.5,
+    "avg_kwh": 556,
+    "avg_bill": 108.44
+   }
+  ],
+  "ME": [
+   {
+    "name": "Central Maine Power Co",
+    "customers": 537632,
+    "price": 27.41,
+    "avg_kwh": 538,
+    "avg_bill": 147.32
+   },
+   {
+    "name": "Versant Power",
+    "customers": 131540,
+    "price": 30.15,
+    "avg_kwh": 496,
+    "avg_bill": 149.54
+   },
+   {
+    "name": "Eastern Maine Electric Coop",
+    "customers": 10808,
+    "price": 19.36,
+    "avg_kwh": 520,
+    "avg_bill": 100.74
+   },
+   {
+    "name": "Kennebunk Light & Power Dist",
+    "customers": 6723,
+    "price": 13.46,
+    "avg_kwh": 764,
+    "avg_bill": 102.75
+   },
+   {
+    "name": "Houlton Water Company",
+    "customers": 3907,
+    "price": 14.16,
+    "avg_kwh": 772,
+    "avg_bill": 109.33
+   },
+   {
+    "name": "Town of Madison - (ME)",
+    "customers": 2447,
+    "price": 15.01,
+    "avg_kwh": 710,
+    "avg_bill": 106.49
+   },
+   {
+    "name": "EverBright, LLC",
+    "customers": 1670,
+    "price": 24.59,
+    "avg_kwh": 615,
+    "avg_bill": 151.32
+   }
+  ],
+  "MI": [
+   {
+    "name": "DTE Electric Company",
+    "customers": 2078315,
+    "price": 20.25,
+    "avg_kwh": 623,
+    "avg_bill": 126.06
+   },
+   {
+    "name": "Consumers Energy Co - (MI)",
+    "customers": 1662741,
+    "price": 20.66,
+    "avg_kwh": 649,
+    "avg_bill": 134.01
+   },
+   {
+    "name": "Great Lakes Energy Coop",
+    "customers": 123277,
+    "price": 20.32,
+    "avg_kwh": 632,
+    "avg_bill": 128.38
+   },
+   {
+    "name": "Indiana Michigan Power Co",
+    "customers": 112973,
+    "price": 17.19,
+    "avg_kwh": 830,
+    "avg_bill": 142.67
+   },
+   {
+    "name": "City of Lansing - (MI)",
+    "customers": 87026,
+    "price": 19.44,
+    "avg_kwh": 537,
+    "avg_bill": 104.44
+   },
+   {
+    "name": "Upper Peninsula Power Company",
+    "customers": 47805,
+    "price": 27.98,
+    "avg_kwh": 447,
+    "avg_bill": 124.96
+   },
+   {
+    "name": "Cloverland Electric Co-op",
+    "customers": 36144,
+    "price": 14.27,
+    "avg_kwh": 705,
+    "avg_bill": 100.59
+   },
+   {
+    "name": "Cherryland Electric Coop Inc",
+    "customers": 35548,
+    "price": 17.29,
+    "avg_kwh": 706,
+    "avg_bill": 122.18
+   }
+  ],
+  "MN": [
+   {
+    "name": "Northern States Power Co - Minnesota",
+    "customers": 1243236,
+    "price": 17.07,
+    "avg_kwh": 615,
+    "avg_bill": 104.99
+   },
+   {
+    "name": "Connexus Energy",
+    "customers": 136082,
+    "price": 14.11,
+    "avg_kwh": 802,
+    "avg_bill": 113.11
+   },
+   {
+    "name": "ALLETE, Inc.",
+    "customers": 126520,
+    "price": 15.86,
+    "avg_kwh": 673,
+    "avg_bill": 106.8
+   },
+   {
+    "name": "Dakota Electric Association",
+    "customers": 109148,
+    "price": 15.63,
+    "avg_kwh": 745,
+    "avg_bill": 116.41
+   },
+   {
+    "name": "East Central Energy",
+    "customers": 55839,
+    "price": 17.63,
+    "avg_kwh": 857,
+    "avg_bill": 151.16
+   },
+   {
+    "name": "Rochester Public Utilities",
+    "customers": 55728,
+    "price": 18.58,
+    "avg_kwh": 581,
+    "avg_bill": 107.89
+   },
+   {
+    "name": "Wright-Hennepin Coop Elec Assn",
+    "customers": 54582,
+    "price": 15.0,
+    "avg_kwh": 936,
+    "avg_bill": 140.42
+   },
+   {
+    "name": "Otter Tail Power Co",
+    "customers": 50219,
+    "price": 11.27,
+    "avg_kwh": 904,
+    "avg_bill": 101.91
+   }
+  ],
+  "MO": [
+   {
+    "name": "Union Electric Co - (MO)",
+    "customers": 1100654,
+    "price": 13.26,
+    "avg_kwh": 1032,
+    "avg_bill": 136.92
+   },
+   {
+    "name": "Evergy Missouri West",
+    "customers": 308573,
+    "price": 12.1,
+    "avg_kwh": 996,
+    "avg_bill": 120.51
+   },
+   {
+    "name": "Evergy Metro",
+    "customers": 276162,
+    "price": 13.63,
+    "avg_kwh": 818,
+    "avg_bill": 111.44
+   },
+   {
+    "name": "Empire District Electric Co",
+    "customers": 144059,
+    "price": 14.77,
+    "avg_kwh": 1044,
+    "avg_bill": 154.21
+   },
+   {
+    "name": "City Utilities of Springfield - (MO)",
+    "customers": 105859,
+    "price": 11.65,
+    "avg_kwh": 866,
+    "avg_bill": 100.8
+   },
+   {
+    "name": "Cuivre River Electric Coop Inc",
+    "customers": 74261,
+    "price": 11.36,
+    "avg_kwh": 1318,
+    "avg_bill": 149.77
+   },
+   {
+    "name": "City of Independence - (MO)",
+    "customers": 54199,
+    "price": 16.54,
+    "avg_kwh": 811,
+    "avg_bill": 134.11
+   },
+   {
+    "name": "City of Columbia - (MO)",
+    "customers": 45899,
+    "price": 15.5,
+    "avg_kwh": 800,
+    "avg_bill": 124.0
+   }
+  ],
+  "MS": [
+   {
+    "name": "Entergy Mississippi LLC",
+    "customers": 384493,
+    "price": 13.86,
+    "avg_kwh": 1210,
+    "avg_bill": 167.8
+   },
+   {
+    "name": "Mississippi Power Co",
+    "customers": 158206,
+    "price": 15.69,
+    "avg_kwh": 1139,
+    "avg_bill": 178.65
+   },
+   {
+    "name": "Coast Electric Power Assn - (MS)",
+    "customers": 84194,
+    "price": 14.01,
+    "avg_kwh": 1232,
+    "avg_bill": 172.66
+   },
+   {
+    "name": "Singing River Elec Cooperative",
+    "customers": 73398,
+    "price": 13.54,
+    "avg_kwh": 1212,
+    "avg_bill": 164.11
+   },
+   {
+    "name": "Southern Pine Electric Cooperative",
+    "customers": 65580,
+    "price": 14.47,
+    "avg_kwh": 1165,
+    "avg_bill": 168.66
+   },
+   {
+    "name": "Pearl River Valley El Pwr Assn",
+    "customers": 52557,
+    "price": 15.58,
+    "avg_kwh": 1199,
+    "avg_bill": 186.86
+   },
+   {
+    "name": "4-County Electric Power Assn",
+    "customers": 41491,
+    "price": 13.68,
+    "avg_kwh": 1209,
+    "avg_bill": 165.43
+   },
+   {
+    "name": "Dixie Electric Power Assn - (MS)",
+    "customers": 37963,
+    "price": 13.9,
+    "avg_kwh": 1211,
+    "avg_bill": 168.35
+   }
+  ],
+  "MT": [
+   {
+    "name": "NorthWestern Energy LLC - (MT)",
+    "customers": 333711,
+    "price": 14.42,
+    "avg_kwh": 707,
+    "avg_bill": 101.97
+   },
+   {
+    "name": "Flathead Electric Coop Inc",
+    "customers": 64334,
+    "price": 10.04,
+    "avg_kwh": 1184,
+    "avg_bill": 118.87
+   },
+   {
+    "name": "Yellowstone Valley Elec Co-op",
+    "customers": 21471,
+    "price": 14.22,
+    "avg_kwh": 893,
+    "avg_bill": 126.96
+   },
+   {
+    "name": "Montana-Dakota Utilities Co",
+    "customers": 19626,
+    "price": 12.33,
+    "avg_kwh": 773,
+    "avg_bill": 95.31
+   },
+   {
+    "name": "USBIA-Mission Valley Power",
+    "customers": 16353,
+    "price": 9.39,
+    "avg_kwh": 1274,
+    "avg_bill": 119.71
+   },
+   {
+    "name": "Missoula Electric Coop, Inc",
+    "customers": 14867,
+    "price": 10.93,
+    "avg_kwh": 1068,
+    "avg_bill": 116.71
+   },
+   {
+    "name": "Fergus Electric Coop, Inc",
+    "customers": 6855,
+    "price": 15.91,
+    "avg_kwh": 896,
+    "avg_bill": 142.55
+   },
+   {
+    "name": "Northern Lights, Inc",
+    "customers": 4700,
+    "price": 13.06,
+    "avg_kwh": 905,
+    "avg_bill": 118.17
+   }
+  ],
+  "NC": [
+   {
+    "name": "Duke Energy Carolinas, LLC",
+    "customers": 1961108,
+    "price": 13.41,
+    "avg_kwh": 996,
+    "avg_bill": 133.63
+   },
+   {
+    "name": "Duke Energy Progress - (NC)",
+    "customers": 1383941,
+    "price": 15.19,
+    "avg_kwh": 1046,
+    "avg_bill": 158.9
+   },
+   {
+    "name": "EnergyUnited Elec Member Corp",
+    "customers": 124446,
+    "price": 11.61,
+    "avg_kwh": 1215,
+    "avg_bill": 141.14
+   },
+   {
+    "name": "Virginia Electric & Power Co",
+    "customers": 109057,
+    "price": 12.74,
+    "avg_kwh": 1285,
+    "avg_bill": 163.67
+   },
+   {
+    "name": "Brunswick Electric Member Corp",
+    "customers": 108087,
+    "price": 13.34,
+    "avg_kwh": 1081,
+    "avg_bill": 144.13
+   },
+   {
+    "name": "Union Electric Membership Corp - (NC)",
+    "customers": 86852,
+    "price": 13.92,
+    "avg_kwh": 1220,
+    "avg_bill": 169.85
+   },
+   {
+    "name": "Jones-Onslow Elec Member Corp",
+    "customers": 81070,
+    "price": 13.39,
+    "avg_kwh": 1131,
+    "avg_bill": 151.43
+   },
+   {
+    "name": "Fayetteville Public Works Commission",
+    "customers": 75618,
+    "price": 12.14,
+    "avg_kwh": 1004,
+    "avg_bill": 121.9
+   }
+  ],
+  "ND": [
+   {
+    "name": "Northern States Power Co - Minnesota",
+    "customers": 83434,
+    "price": 13.54,
+    "avg_kwh": 767,
+    "avg_bill": 103.92
+   },
+   {
+    "name": "Montana-Dakota Utilities Co",
+    "customers": 79711,
+    "price": 11.06,
+    "avg_kwh": 828,
+    "avg_bill": 91.6
+   },
+   {
+    "name": "Cass County Elec Coop Inc",
+    "customers": 52785,
+    "price": 12.66,
+    "avg_kwh": 1034,
+    "avg_bill": 130.85
+   },
+   {
+    "name": "Otter Tail Power Co",
+    "customers": 45437,
+    "price": 11.07,
+    "avg_kwh": 1084,
+    "avg_bill": 120.04
+   },
+   {
+    "name": "Nodak Electric Coop Inc",
+    "customers": 20715,
+    "price": 12.69,
+    "avg_kwh": 1538,
+    "avg_bill": 195.2
+   },
+   {
+    "name": "Capital Electric Coop, Inc",
+    "customers": 19650,
+    "price": 13.53,
+    "avg_kwh": 1032,
+    "avg_bill": 139.59
+   },
+   {
+    "name": "Verendrye Electric Coop Inc",
+    "customers": 14357,
+    "price": 11.19,
+    "avg_kwh": 1337,
+    "avg_bill": 149.51
+   },
+   {
+    "name": "Mountrail-Williams Elec Coop",
+    "customers": 11485,
+    "price": 7.25,
+    "avg_kwh": 1493,
+    "avg_bill": 108.23
+   }
+  ],
+  "NE": [
+   {
+    "name": "Omaha Public Power District",
+    "customers": 368728,
+    "price": 13.29,
+    "avg_kwh": 909,
+    "avg_bill": 120.78
+   },
+   {
+    "name": "Lincoln Electric System",
+    "customers": 136859,
+    "price": 11.15,
+    "avg_kwh": 839,
+    "avg_bill": 93.59
+   },
+   {
+    "name": "Nebraska Public Power District",
+    "customers": 74220,
+    "price": 10.95,
+    "avg_kwh": 954,
+    "avg_bill": 104.49
+   },
+   {
+    "name": "City of Grand Island - (NE)",
+    "customers": 22563,
+    "price": 10.32,
+    "avg_kwh": 855,
+    "avg_bill": 88.27
+   },
+   {
+    "name": "Norris Public Power District",
+    "customers": 19395,
+    "price": 9.54,
+    "avg_kwh": 1550,
+    "avg_bill": 147.86
+   },
+   {
+    "name": "Loup River Public Power Dist",
+    "customers": 16449,
+    "price": 10.82,
+    "avg_kwh": 1279,
+    "avg_bill": 138.37
+   },
+   {
+    "name": "Dawson Power District",
+    "customers": 16116,
+    "price": 11.32,
+    "avg_kwh": 1308,
+    "avg_bill": 148.03
+   },
+   {
+    "name": "Southern Public Power District",
+    "customers": 15389,
+    "price": 9.1,
+    "avg_kwh": 1343,
+    "avg_bill": 122.2
+   }
+  ],
+  "NH": [
+   {
+    "name": "Public Service Co of NH",
+    "customers": 263458,
+    "price": 24.17,
+    "avg_kwh": 620,
+    "avg_bill": 149.82
+   },
+   {
+    "name": "New Hampshire Elec Coop Inc",
+    "customers": 70173,
+    "price": 24.7,
+    "avg_kwh": 610,
+    "avg_bill": 150.58
+   },
+   {
+    "name": "Unitil Energy Systems",
+    "customers": 24452,
+    "price": 21.72,
+    "avg_kwh": 601,
+    "avg_bill": 130.56
+   },
+   {
+    "name": "Liberty Utilities (Granite State Electri",
+    "customers": 23432,
+    "price": 22.59,
+    "avg_kwh": 709,
+    "avg_bill": 160.06
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 4209,
+    "price": 30.89,
+    "avg_kwh": 673,
+    "avg_bill": 208.02
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 1197,
+    "price": 18.1,
+    "avg_kwh": 557,
+    "avg_bill": 100.87
+   }
+  ],
+  "NJ": [
+   {
+    "name": "Public Service Elec & Gas Co",
+    "customers": 1978222,
+    "price": 25.03,
+    "avg_kwh": 561,
+    "avg_bill": 140.45
+   },
+   {
+    "name": "Jersey Central Power & Lt Co",
+    "customers": 955852,
+    "price": 18.39,
+    "avg_kwh": 788,
+    "avg_bill": 144.81
+   },
+   {
+    "name": "Atlantic City Electric Co",
+    "customers": 473195,
+    "price": 25.84,
+    "avg_kwh": 636,
+    "avg_bill": 164.27
+   },
+   {
+    "name": "Rockland Electric Co",
+    "customers": 64101,
+    "price": 23.24,
+    "avg_kwh": 901,
+    "avg_bill": 209.37
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 48497,
+    "price": 20.51,
+    "avg_kwh": 577,
+    "avg_bill": 118.26
+   },
+   {
+    "name": "City of Vineland - (NJ)",
+    "customers": 22866,
+    "price": 18.55,
+    "avg_kwh": 746,
+    "avg_bill": 138.35
+   },
+   {
+    "name": "Spruce Finance",
+    "customers": 14507,
+    "price": 12.25,
+    "avg_kwh": 809,
+    "avg_bill": 99.16
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 9939,
+    "price": 18.24,
+    "avg_kwh": 554,
+    "avg_bill": 101.0
+   }
+  ],
+  "NM": [
+   {
+    "name": "Public Service Co of NM",
+    "customers": 496914,
+    "price": 16.35,
+    "avg_kwh": 555,
+    "avg_bill": 90.82
+   },
+   {
+    "name": "Southwestern Public Service Co",
+    "customers": 101203,
+    "price": 12.86,
+    "avg_kwh": 973,
+    "avg_bill": 125.11
+   },
+   {
+    "name": "El Paso Electric Co",
+    "customers": 97258,
+    "price": 10.34,
+    "avg_kwh": 718,
+    "avg_bill": 74.3
+   },
+   {
+    "name": "City of Farmington - (NM)",
+    "customers": 36031,
+    "price": 12.95,
+    "avg_kwh": 651,
+    "avg_bill": 84.33
+   },
+   {
+    "name": "Jemez Mountains Elec Coop, Inc",
+    "customers": 28185,
+    "price": 15.76,
+    "avg_kwh": 570,
+    "avg_bill": 89.84
+   },
+   {
+    "name": "Kit Carson Electric Coop, Inc",
+    "customers": 26286,
+    "price": 15.68,
+    "avg_kwh": 495,
+    "avg_bill": 77.55
+   },
+   {
+    "name": "Continental Divide El Coop Inc",
+    "customers": 20474,
+    "price": 16.87,
+    "avg_kwh": 592,
+    "avg_bill": 99.89
+   },
+   {
+    "name": "Central New Mexico El Coop, Inc",
+    "customers": 19323,
+    "price": 17.39,
+    "avg_kwh": 580,
+    "avg_bill": 100.83
+   }
+  ],
+  "NV": [
+   {
+    "name": "Nevada Power Co",
+    "customers": 933357,
+    "price": 13.08,
+    "avg_kwh": 878,
+    "avg_bill": 114.92
+   },
+   {
+    "name": "Sierra Pacific Power Co",
+    "customers": 334961,
+    "price": 13.65,
+    "avg_kwh": 663,
+    "avg_bill": 90.55
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 24985,
+    "price": 16.67,
+    "avg_kwh": 906,
+    "avg_bill": 151.01
+   },
+   {
+    "name": "Valley Electric Assn, Inc",
+    "customers": 22728,
+    "price": 15.33,
+    "avg_kwh": 1130,
+    "avg_bill": 173.15
+   },
+   {
+    "name": "Overton Power District No 5",
+    "customers": 15852,
+    "price": 12.46,
+    "avg_kwh": 1143,
+    "avg_bill": 142.49
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 12391,
+    "price": 12.54,
+    "avg_kwh": 758,
+    "avg_bill": 95.01
+   },
+   {
+    "name": "City of Boulder City - (NV)",
+    "customers": 7157,
+    "price": 10.67,
+    "avg_kwh": 1115,
+    "avg_bill": 118.99
+   },
+   {
+    "name": "Mt Wheeler Power, Inc",
+    "customers": 5175,
+    "price": 9.42,
+    "avg_kwh": 1286,
+    "avg_bill": 121.13
+   }
+  ],
+  "NY": [
+   {
+    "name": "Consolidated Edison Co-NY Inc",
+    "customers": 2777072,
+    "price": 36.74,
+    "avg_kwh": 373,
+    "avg_bill": 137.1
+   },
+   {
+    "name": "Niagara Mohawk Power Corp.",
+    "customers": 1449428,
+    "price": 19.89,
+    "avg_kwh": 652,
+    "avg_bill": 129.73
+   },
+   {
+    "name": "Long Island Power Authority",
+    "customers": 1032471,
+    "price": 26.17,
+    "avg_kwh": 744,
+    "avg_bill": 194.75
+   },
+   {
+    "name": "New York State Elec & Gas Corp",
+    "customers": 747709,
+    "price": 22.59,
+    "avg_kwh": 744,
+    "avg_bill": 168.05
+   },
+   {
+    "name": "Rochester Gas & Electric Corp",
+    "customers": 302692,
+    "price": 22.01,
+    "avg_kwh": 699,
+    "avg_bill": 153.76
+   },
+   {
+    "name": "Central Hudson Gas & Elec Corp",
+    "customers": 246232,
+    "price": 27.67,
+    "avg_kwh": 696,
+    "avg_bill": 192.6
+   },
+   {
+    "name": "Orange & Rockland Utils Inc",
+    "customers": 193698,
+    "price": 26.21,
+    "avg_kwh": 694,
+    "avg_bill": 181.87
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 42658,
+    "price": 24.81,
+    "avg_kwh": 551,
+    "avg_bill": 136.64
+   }
+  ],
+  "OH": [
+   {
+    "name": "Ohio Power Co",
+    "customers": 537711,
+    "price": 18.97,
+    "avg_kwh": 944,
+    "avg_bill": 179.1
+   },
+   {
+    "name": "Duke Energy Ohio Inc",
+    "customers": 277897,
+    "price": 16.83,
+    "avg_kwh": 915,
+    "avg_bill": 154.05
+   },
+   {
+    "name": "Ohio Edison Co",
+    "customers": 265391,
+    "price": 16.01,
+    "avg_kwh": 821,
+    "avg_bill": 131.45
+   },
+   {
+    "name": "Dayton Power & Light Co",
+    "customers": 142651,
+    "price": 16.12,
+    "avg_kwh": 980,
+    "avg_bill": 158.08
+   },
+   {
+    "name": "Cleveland Electric Illum Co",
+    "customers": 137419,
+    "price": 16.22,
+    "avg_kwh": 636,
+    "avg_bill": 103.09
+   },
+   {
+    "name": "South Central Power Company",
+    "customers": 118458,
+    "price": 15.39,
+    "avg_kwh": 1123,
+    "avg_bill": 172.78
+   },
+   {
+    "name": "The Toledo Edison Co",
+    "customers": 85959,
+    "price": 16.49,
+    "avg_kwh": 771,
+    "avg_bill": 127.14
+   },
+   {
+    "name": "City of Cleveland - (OH)",
+    "customers": 64905,
+    "price": 16.36,
+    "avg_kwh": 511,
+    "avg_bill": 83.58
+   }
+  ],
+  "OK": [
+   {
+    "name": "Oklahoma Gas & Electric Co",
+    "customers": 716295,
+    "price": 12.49,
+    "avg_kwh": 1046,
+    "avg_bill": 130.71
+   },
+   {
+    "name": "Public Service Co of Oklahoma",
+    "customers": 506245,
+    "price": 14.23,
+    "avg_kwh": 1020,
+    "avg_bill": 145.2
+   },
+   {
+    "name": "Oklahoma Electric Coop Inc",
+    "customers": 59539,
+    "price": 12.87,
+    "avg_kwh": 1256,
+    "avg_bill": 161.69
+   },
+   {
+    "name": "City of Edmond - (OK)",
+    "customers": 39944,
+    "price": 10.73,
+    "avg_kwh": 1130,
+    "avg_bill": 121.31
+   },
+   {
+    "name": "Northeast Oklahoma Electric Co",
+    "customers": 38163,
+    "price": 13.79,
+    "avg_kwh": 1131,
+    "avg_bill": 156.01
+   },
+   {
+    "name": "Verdigris Valley Elec Coop Inc",
+    "customers": 35514,
+    "price": 12.4,
+    "avg_kwh": 1384,
+    "avg_bill": 171.57
+   },
+   {
+    "name": "East Central Oklahoma Elec Coop Inc",
+    "customers": 33788,
+    "price": 13.59,
+    "avg_kwh": 1141,
+    "avg_bill": 155.04
+   },
+   {
+    "name": "Lake Region Electric Coop, Inc - (OK)",
+    "customers": 25042,
+    "price": 13.03,
+    "avg_kwh": 1183,
+    "avg_bill": 154.23
+   }
+  ],
+  "OR": [
+   {
+    "name": "Portland General Electric Co",
+    "customers": 840457,
+    "price": 18.79,
+    "avg_kwh": 753,
+    "avg_bill": 141.56
+   },
+   {
+    "name": "PacifiCorp",
+    "customers": 552756,
+    "price": 15.18,
+    "avg_kwh": 877,
+    "avg_bill": 133.04
+   },
+   {
+    "name": "City of Eugene - (OR)",
+    "customers": 90395,
+    "price": 14.24,
+    "avg_kwh": 871,
+    "avg_bill": 124.01
+   },
+   {
+    "name": "Central Lincoln People's Ut Dt",
+    "customers": 36113,
+    "price": 11.39,
+    "avg_kwh": 975,
+    "avg_bill": 111.12
+   },
+   {
+    "name": "Central Electric Coop Inc - (OR)",
+    "customers": 35385,
+    "price": 10.49,
+    "avg_kwh": 1296,
+    "avg_bill": 135.94
+   },
+   {
+    "name": "City of Springfield - (OR)",
+    "customers": 30212,
+    "price": 8.39,
+    "avg_kwh": 1019,
+    "avg_bill": 85.48
+   },
+   {
+    "name": "Oregon Trail El Cons Coop, Inc",
+    "customers": 25995,
+    "price": 10.97,
+    "avg_kwh": 1001,
+    "avg_bill": 109.83
+   },
+   {
+    "name": "Tillamook Peoples Utility Dist",
+    "customers": 20263,
+    "price": 12.66,
+    "avg_kwh": 1007,
+    "avg_bill": 127.6
+   }
+  ],
+  "PA": [
+   {
+    "name": "FirstEnergy Pennsylvania Electric Co",
+    "customers": 1471463,
+    "price": 18.77,
+    "avg_kwh": 884,
+    "avg_bill": 165.99
+   },
+   {
+    "name": "PECO Energy Co",
+    "customers": 1225334,
+    "price": 18.02,
+    "avg_kwh": 755,
+    "avg_bill": 136.07
+   },
+   {
+    "name": "PPL Electric Utilities Corp",
+    "customers": 836316,
+    "price": 18.6,
+    "avg_kwh": 880,
+    "avg_bill": 163.72
+   },
+   {
+    "name": "Duquesne Light Co",
+    "customers": 437551,
+    "price": 23.47,
+    "avg_kwh": 611,
+    "avg_bill": 143.33
+   },
+   {
+    "name": "UGI Utilities, Inc",
+    "customers": 54721,
+    "price": 19.77,
+    "avg_kwh": 855,
+    "avg_bill": 169.01
+   },
+   {
+    "name": "Adams Electric Cooperative Inc",
+    "customers": 32580,
+    "price": 15.41,
+    "avg_kwh": 1183,
+    "avg_bill": 182.28
+   },
+   {
+    "name": "Central Electric Coop, Inc - (PA)",
+    "customers": 23675,
+    "price": 16.9,
+    "avg_kwh": 791,
+    "avg_bill": 133.77
+   },
+   {
+    "name": "REA Energy Coop Inc",
+    "customers": 20951,
+    "price": 16.14,
+    "avg_kwh": 966,
+    "avg_bill": 155.96
+   }
+  ],
+  "RI": [
+   {
+    "name": "The Narragansett Electric Co",
+    "customers": 338735,
+    "price": 29.45,
+    "avg_kwh": 563,
+    "avg_bill": 165.83
+   },
+   {
+    "name": "Clear River Electric and Water District",
+    "customers": 4388,
+    "price": 19.06,
+    "avg_kwh": 694,
+    "avg_bill": 132.29
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 3605,
+    "price": 28.9,
+    "avg_kwh": 562,
+    "avg_bill": 162.51
+   },
+   {
+    "name": "Block Island Utility District",
+    "customers": 1637,
+    "price": 38.67,
+    "avg_kwh": 390,
+    "avg_bill": 150.89
+   }
+  ],
+  "SC": [
+   {
+    "name": "Dominion Energy South Carolina, Inc",
+    "customers": 712679,
+    "price": 16.41,
+    "avg_kwh": 1032,
+    "avg_bill": 169.35
+   },
+   {
+    "name": "Duke Energy Carolinas, LLC",
+    "customers": 582062,
+    "price": 13.47,
+    "avg_kwh": 1051,
+    "avg_bill": 141.55
+   },
+   {
+    "name": "South Carolina Public Service Authority",
+    "customers": 188962,
+    "price": 12.91,
+    "avg_kwh": 959,
+    "avg_bill": 123.85
+   },
+   {
+    "name": "Duke Energy Progress - (NC)",
+    "customers": 143884,
+    "price": 14.09,
+    "avg_kwh": 1206,
+    "avg_bill": 169.91
+   },
+   {
+    "name": "Berkeley Electric Coop Inc",
+    "customers": 119545,
+    "price": 16.32,
+    "avg_kwh": 1149,
+    "avg_bill": 187.48
+   },
+   {
+    "name": "Horry Electric Coop Inc",
+    "customers": 91545,
+    "price": 13.83,
+    "avg_kwh": 1072,
+    "avg_bill": 148.23
+   },
+   {
+    "name": "Palmetto Electric Coop Inc",
+    "customers": 69848,
+    "price": 14.39,
+    "avg_kwh": 1210,
+    "avg_bill": 174.22
+   },
+   {
+    "name": "Blue Ridge Electric Coop Inc - (SC)",
+    "customers": 68647,
+    "price": 19.82,
+    "avg_kwh": 999,
+    "avg_bill": 197.98
+   }
+  ],
+  "SD": [
+   {
+    "name": "Northern States Power Co - Minnesota",
+    "customers": 94137,
+    "price": 13.13,
+    "avg_kwh": 771,
+    "avg_bill": 101.24
+   },
+   {
+    "name": "Black Hills Power, Inc.",
+    "customers": 67608,
+    "price": 15.12,
+    "avg_kwh": 700,
+    "avg_bill": 105.88
+   },
+   {
+    "name": "NorthWestern Energy - (SD)",
+    "customers": 51787,
+    "price": 13.35,
+    "avg_kwh": 939,
+    "avg_bill": 125.34
+   },
+   {
+    "name": "Sioux Valley SW Elec Coop",
+    "customers": 22989,
+    "price": 13.94,
+    "avg_kwh": 1265,
+    "avg_bill": 176.42
+   },
+   {
+    "name": "Southeastern Electric Coop Inc - (SD)",
+    "customers": 20959,
+    "price": 12.98,
+    "avg_kwh": 1167,
+    "avg_bill": 151.37
+   },
+   {
+    "name": "West River Electric Assn Inc",
+    "customers": 18975,
+    "price": 15.16,
+    "avg_kwh": 896,
+    "avg_bill": 135.78
+   },
+   {
+    "name": "Watertown Municipal Utilities",
+    "customers": 11775,
+    "price": 9.29,
+    "avg_kwh": 886,
+    "avg_bill": 82.26
+   },
+   {
+    "name": "City of Brookings - (SD)",
+    "customers": 10769,
+    "price": 10.69,
+    "avg_kwh": 880,
+    "avg_bill": 94.09
+   }
+  ],
+  "TN": [
+   {
+    "name": "Nashville Electric Service",
+    "customers": 424808,
+    "price": 14.04,
+    "avg_kwh": 1040,
+    "avg_bill": 146.0
+   },
+   {
+    "name": "City of Memphis - (TN)",
+    "customers": 385015,
+    "price": 13.24,
+    "avg_kwh": 1142,
+    "avg_bill": 151.19
+   },
+   {
+    "name": "Middle Tennessee E M C",
+    "customers": 311520,
+    "price": 12.47,
+    "avg_kwh": 1295,
+    "avg_bill": 161.57
+   },
+   {
+    "name": "Knoxville Utilities Board",
+    "customers": 196674,
+    "price": 13.83,
+    "avg_kwh": 1109,
+    "avg_bill": 153.38
+   },
+   {
+    "name": "City of Chattanooga - (TN)",
+    "customers": 164914,
+    "price": 12.89,
+    "avg_kwh": 1121,
+    "avg_bill": 144.47
+   },
+   {
+    "name": "Volunteer Electric Coop",
+    "customers": 105248,
+    "price": 13.08,
+    "avg_kwh": 1210,
+    "avg_bill": 158.32
+   },
+   {
+    "name": "Cumberland Elec Member Corp",
+    "customers": 101734,
+    "price": 13.76,
+    "avg_kwh": 1437,
+    "avg_bill": 197.71
+   },
+   {
+    "name": "City of Clarksville - (TN)",
+    "customers": 77509,
+    "price": 13.67,
+    "avg_kwh": 1166,
+    "avg_bill": 159.41
+   }
+  ],
+  "TX": [
+   {
+    "name": "Reliant Energy Retail Services",
+    "customers": 1545510,
+    "price": 18.38,
+    "avg_kwh": 1038,
+    "avg_bill": 190.67
+   },
+   {
+    "name": "TXU Energy Retail Co, LLC",
+    "customers": 1442516,
+    "price": 19.36,
+    "avg_kwh": 1088,
+    "avg_bill": 210.7
+   },
+   {
+    "name": "City of San Antonio - (TX)",
+    "customers": 888946,
+    "price": 12.4,
+    "avg_kwh": 1075,
+    "avg_bill": 133.34
+   },
+   {
+    "name": "Austin Energy",
+    "customers": 522446,
+    "price": 13.14,
+    "avg_kwh": 835,
+    "avg_bill": 109.73
+   },
+   {
+    "name": "Entergy Texas Inc.",
+    "customers": 469094,
+    "price": 13.89,
+    "avg_kwh": 1237,
+    "avg_bill": 171.83
+   },
+   {
+    "name": "Just Energy",
+    "customers": 437966,
+    "price": 16.92,
+    "avg_kwh": 1160,
+    "avg_bill": 196.28
+   },
+   {
+    "name": "Pedernales Electric Coop, Inc",
+    "customers": 420753,
+    "price": 12.75,
+    "avg_kwh": 1202,
+    "avg_bill": 153.24
+   },
+   {
+    "name": "US Retailers, LLC",
+    "customers": 416504,
+    "price": 15.77,
+    "avg_kwh": 1313,
+    "avg_bill": 207.11
+   }
+  ],
+  "UT": [
+   {
+    "name": "PacifiCorp",
+    "customers": 969037,
+    "price": 13.52,
+    "avg_kwh": 746,
+    "avg_bill": 100.84
+   },
+   {
+    "name": "Provo City Corp",
+    "customers": 36032,
+    "price": 11.38,
+    "avg_kwh": 619,
+    "avg_bill": 70.42
+   },
+   {
+    "name": "City of St George - (UT)",
+    "customers": 28681,
+    "price": 11.71,
+    "avg_kwh": 927,
+    "avg_bill": 108.62
+   },
+   {
+    "name": "Dixie Escalante R E A, Inc",
+    "customers": 28410,
+    "price": 9.17,
+    "avg_kwh": 1337,
+    "avg_bill": 122.54
+   },
+   {
+    "name": "Lehi City Corporation",
+    "customers": 28051,
+    "price": 10.05,
+    "avg_kwh": 831,
+    "avg_bill": 83.59
+   },
+   {
+    "name": "City of Logan - (UT)",
+    "customers": 19879,
+    "price": 12.99,
+    "avg_kwh": 504,
+    "avg_bill": 65.48
+   },
+   {
+    "name": "City of Murray - (UT)",
+    "customers": 17724,
+    "price": 12.45,
+    "avg_kwh": 597,
+    "avg_bill": 74.29
+   },
+   {
+    "name": "Spanish Fork City Corporation",
+    "customers": 16588,
+    "price": 10.39,
+    "avg_kwh": 694,
+    "avg_bill": 72.08
+   }
+  ],
+  "VA": [
+   {
+    "name": "Virginia Electric & Power Co",
+    "customers": 2408901,
+    "price": 15.2,
+    "avg_kwh": 1038,
+    "avg_bill": 157.75
+   },
+   {
+    "name": "Appalachian Power Co",
+    "customers": 467581,
+    "price": 17.16,
+    "avg_kwh": 1084,
+    "avg_bill": 186.0
+   },
+   {
+    "name": "Rappahannock Electric Coop",
+    "customers": 172883,
+    "price": 15.49,
+    "avg_kwh": 1195,
+    "avg_bill": 185.19
+   },
+   {
+    "name": "Northern Virginia Elec Coop",
+    "customers": 169027,
+    "price": 12.6,
+    "avg_kwh": 1142,
+    "avg_bill": 143.9
+   },
+   {
+    "name": "Shenandoah Valley Elec Coop",
+    "customers": 86656,
+    "price": 14.49,
+    "avg_kwh": 1200,
+    "avg_bill": 173.9
+   },
+   {
+    "name": "Southside Electric Coop, Inc",
+    "customers": 57305,
+    "price": 15.48,
+    "avg_kwh": 1162,
+    "avg_bill": 179.82
+   },
+   {
+    "name": "City of Danville - (VA)",
+    "customers": 38226,
+    "price": 15.81,
+    "avg_kwh": 1025,
+    "avg_bill": 161.96
+   },
+   {
+    "name": "Central Virginia Electric Coop",
+    "customers": 35353,
+    "price": 16.16,
+    "avg_kwh": 1238,
+    "avg_bill": 200.06
+   }
+  ],
+  "VT": [
+   {
+    "name": "Green Mountain Power Corp",
+    "customers": 227727,
+    "price": 23.29,
+    "avg_kwh": 601,
+    "avg_bill": 139.9
+   },
+   {
+    "name": "Vermont Electric Cooperative, Inc",
+    "customers": 36019,
+    "price": 24.33,
+    "avg_kwh": 567,
+    "avg_bill": 138.02
+   },
+   {
+    "name": "City of Burlington Electric - (VT)",
+    "customers": 17974,
+    "price": 19.8,
+    "avg_kwh": 428,
+    "avg_bill": 84.81
+   },
+   {
+    "name": "Sunrun Inc.",
+    "customers": 2561,
+    "price": 29.48,
+    "avg_kwh": 520,
+    "avg_bill": 153.36
+   },
+   {
+    "name": "Tesla Inc.",
+    "customers": 1578,
+    "price": 20.62,
+    "avg_kwh": 437,
+    "avg_bill": 90.14
+   }
+  ],
+  "WA": [
+   {
+    "name": "Puget Sound Energy Inc",
+    "customers": 1104338,
+    "price": 17.01,
+    "avg_kwh": 863,
+    "avg_bill": 146.74
+   },
+   {
+    "name": "City of Seattle - (WA)",
+    "customers": 472309,
+    "price": 14.74,
+    "avg_kwh": 594,
+    "avg_bill": 87.48
+   },
+   {
+    "name": "PUD No 1 of Snohomish County - (WA)",
+    "customers": 349905,
+    "price": 12.08,
+    "avg_kwh": 937,
+    "avg_bill": 113.29
+   },
+   {
+    "name": "Avista Corp",
+    "customers": 247159,
+    "price": 14.16,
+    "avg_kwh": 916,
+    "avg_bill": 129.76
+   },
+   {
+    "name": "PUD No 1 of Clark County - (WA)",
+    "customers": 223119,
+    "price": 10.63,
+    "avg_kwh": 983,
+    "avg_bill": 104.5
+   },
+   {
+    "name": "City of Tacoma - (WA)",
+    "customers": 177554,
+    "price": 11.45,
+    "avg_kwh": 919,
+    "avg_bill": 105.14
+   },
+   {
+    "name": "PacifiCorp",
+    "customers": 114998,
+    "price": 14.33,
+    "avg_kwh": 1164,
+    "avg_bill": 166.84
+   },
+   {
+    "name": "PUD No 1 of Benton County",
+    "customers": 50835,
+    "price": 9.13,
+    "avg_kwh": 1195,
+    "avg_bill": 109.11
+   }
+  ],
+  "WI": [
+   {
+    "name": "Wisconsin Electric Power Co",
+    "customers": 1056086,
+    "price": 20.53,
+    "avg_kwh": 640,
+    "avg_bill": 131.37
+   },
+   {
+    "name": "Wisconsin Power & Light Co",
+    "customers": 440746,
+    "price": 18.47,
+    "avg_kwh": 694,
+    "avg_bill": 128.22
+   },
+   {
+    "name": "Wisconsin Public Service Corp",
+    "customers": 415643,
+    "price": 17.2,
+    "avg_kwh": 616,
+    "avg_bill": 105.93
+   },
+   {
+    "name": "Northern States Power Co",
+    "customers": 222746,
+    "price": 15.56,
+    "avg_kwh": 726,
+    "avg_bill": 112.86
+   },
+   {
+    "name": "Madison Gas & Electric Co",
+    "customers": 148482,
+    "price": 21.11,
+    "avg_kwh": 505,
+    "avg_bill": 106.58
+   },
+   {
+    "name": "Adams-Columbia Electric Coop",
+    "customers": 36159,
+    "price": 18.98,
+    "avg_kwh": 643,
+    "avg_bill": 122.04
+   },
+   {
+    "name": "Polk-Burnett Electric Coop",
+    "customers": 20584,
+    "price": 15.96,
+    "avg_kwh": 797,
+    "avg_bill": 127.26
+   },
+   {
+    "name": "Barron Electric Coop",
+    "customers": 19395,
+    "price": 16.02,
+    "avg_kwh": 883,
+    "avg_bill": 141.5
+   }
+  ],
+  "WV": [
+   {
+    "name": "Appalachian Power Co",
+    "customers": 347654,
+    "price": 16.97,
+    "avg_kwh": 1157,
+    "avg_bill": 196.4
+   },
+   {
+    "name": "Monongahela Power Co",
+    "customers": 334336,
+    "price": 14.31,
+    "avg_kwh": 932,
+    "avg_bill": 133.32
+   },
+   {
+    "name": "The Potomac Edison Company",
+    "customers": 138070,
+    "price": 13.1,
+    "avg_kwh": 1256,
+    "avg_bill": 164.57
+   },
+   {
+    "name": "Wheeling Power Co",
+    "customers": 34202,
+    "price": 17.61,
+    "avg_kwh": 940,
+    "avg_bill": 165.54
+   },
+   {
+    "name": "Black Diamond Power Co",
+    "customers": 3243,
+    "price": 20.1,
+    "avg_kwh": 855,
+    "avg_bill": 171.85
+   }
+  ],
+  "WY": [
+   {
+    "name": "PacifiCorp",
+    "customers": 118517,
+    "price": 15.13,
+    "avg_kwh": 710,
+    "avg_bill": 107.47
+   },
+   {
+    "name": "Cheyenne Light Fuel & Power",
+    "customers": 44072,
+    "price": 17.32,
+    "avg_kwh": 526,
+    "avg_bill": 91.16
+   },
+   {
+    "name": "Lower Valley Energy Inc",
+    "customers": 23172,
+    "price": 6.99,
+    "avg_kwh": 1914,
+    "avg_bill": 133.87
+   },
+   {
+    "name": "Powder River Energy Corp",
+    "customers": 15548,
+    "price": 12.2,
+    "avg_kwh": 1156,
+    "avg_bill": 141.07
+   },
+   {
+    "name": "Montana-Dakota Utilities Co",
+    "customers": 14993,
+    "price": 11.96,
+    "avg_kwh": 845,
+    "avg_bill": 101.04
+   },
+   {
+    "name": "City of Gillette - (WY)",
+    "customers": 14134,
+    "price": 12.9,
+    "avg_kwh": 891,
+    "avg_bill": 114.89
+   },
+   {
+    "name": "High Plains Power Inc",
+    "customers": 12868,
+    "price": 14.24,
+    "avg_kwh": 947,
+    "avg_bill": 134.87
+   },
+   {
+    "name": "High West Energy, Inc",
+    "customers": 5692,
+    "price": 14.72,
+    "avg_kwh": 982,
+    "avg_bill": 144.48
+   }
+  ]
+ }
+}
