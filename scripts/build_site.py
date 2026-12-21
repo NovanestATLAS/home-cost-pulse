@@ -187,6 +187,7 @@ class Site:
         self.content_date = str(cfg.get("content_updated") or self.build_date)
         self.pages_date = str(cfg.get("pages_updated") or self.content_date)
         self.choice = (load_json(DATA_DIR / "electric_choice.json", {}) or {}).get("states", {})
+        self.utils = load_json(DATA_DIR / "eia861_utilities.json", {}) or {}
         self.has_bill_page = self.has_ev_page = False   # set in main() once those pages are built
 
     def compare_list(self, skip=None) -> str:
@@ -598,7 +599,7 @@ class Site:
         by_month = self.bills_by_month(s, f'{s["name"]} electric bill by month', f'the average {s["name"]} bill')
         faqs = self.state_faqs(s)
         compare = f'<h2>Compare {esc(s["name"])} with other states</h2>{self.compare_list()}'
-        body = (top + self.ad("top") + chart + by_month + choice + everyday + self.ad("in_content") + solar + mini_calc + tools + region
+        body = (top + self.ad("top") + chart + by_month + self.utility_block(s) + choice + everyday + self.ad("in_content") + solar + mini_calc + tools + region
                 + faq_html(faqs, f'{s["name"]} electricity: common questions') + compare + self.ad("bottom") + sources)
         bill_txt = f"Average bill {fmt_money(s['avg_bill'], 0)} a month. " if s["avg_bill"] else ""
         # Most searches that show these pages ask for the average bill ("average electric bill in ..."),
@@ -633,6 +634,42 @@ class Site:
                            ld=ld, og_key=f"state:{s['code']}", scripts=("calc-core.js", "site.js"), nav="/electricity-rates/",
                            og_type="article")
         self.write(path, html, 0.9, lastmod=self.mixed_lastmod())
+
+    def utility_rows(self, s):
+        return (self.utils.get("states") or {}).get(s["code"]) or []
+
+    def utility_block(self, s) -> str:
+        """Largest utilities in the state with their average residential price and bill (EIA-861, yearly).
+        Many searches that show the state pages name a utility ("pso kwh rate", "georgia power price per kwh")."""
+        rows = self.utility_rows(s)
+        if not rows:
+            return ""
+        year = self.utils.get("year")
+        trs = "".join(
+            f'<tr><td>{esc(u["name"])}</td><td class="r">{fmt_cents(u["price"])}</td><td class="r">{fmt_money(u["avg_bill"], 0)}</td>'
+            f'<td class="r">{fmt_int(u["avg_kwh"])} kWh</td><td class="r">{fmt_int(u["customers"])}</td></tr>' for u in rows)
+        lo = min(rows, key=lambda u: u["price"])
+        hi = max(rows, key=lambda u: u["price"])
+        spread = ""
+        if len(rows) > 1 and hi["price"] - lo["price"] >= 0.5:
+            spread = (f' Among them, {esc(lo["name"])} had the lowest average price ({fmt_cents(lo["price"])}) and '
+                      f'{esc(hi["name"])} the highest ({fmt_cents(hi["price"])}).')
+        c = self.choice.get(s["code"])
+        required = bool(c and c.get("kind") == "required")
+        word, words = ("provider", "electricity providers") if required else ("utility", "utilities")
+        choice = ""
+        if c:
+            choice = (" Where homes can choose a supplier, the local utility still delivers the power; "
+                      "companies that only deliver it are not listed.")
+        return (f'<h2>Electric rates by {word} in {esc(s["name"])}</h2>'
+                f'<p>What residential customers of {esc(s["name"])}\'s largest {words} paid on average in {year}, '
+                f'for customers who buy both their power and its delivery from one company.{spread}</p>'
+                f'<div class="table-wrap"><table class="data"><thead><tr><th>{word.capitalize()}</th><th class="r">Price per kWh</th>'
+                '<th class="r">Average bill</th><th class="r">Usage per month</th><th class="r">Customers</th></tr></thead>'
+                f'<tbody>{trs}</tbody></table></div>'
+                f'<p class="small muted">Yearly averages from EIA Form 861 ({year}): residential revenue divided by kWh sold and by customers, '
+                f'so they include fixed charges and differ from the monthly state figures above.{choice} '
+                'Your own bill or plan has your exact rates.</p>')
 
     @staticmethod
     def basis_words(b: str) -> str:
@@ -685,6 +722,16 @@ class Site:
         out.append((f"How much is electricity per kWh in {name}?",
                     f"Homes in {name} paid an average of {price} per kWh in {mname}, {pct_phrase(s['vs_us_pct'])} the U.S. average of "
                     f"{fmt_cents(us['price'])}. That is {rank_phrase(s['rank'], n)} among the 50 states and D.C."))
+        urows = self.utility_rows(s)
+        if urows:
+            yr = self.utils.get("year")
+            parts = "; ".join(f"{u['name']}, {fmt_cents(u['price'])} per kWh and {fmt_money(u['avg_bill'], 0)} a month"
+                              for u in urows[:3])
+            c = self.choice.get(s["code"])
+            words = "electricity providers" if (c and c.get("kind") == "required") else "utilities"
+            out.append((f"What do the main {words} in {name} charge per kWh?",
+                        f"On average in {yr}, residential customers who bought both power and delivery from one company paid: {parts} (EIA Form 861). "
+                        "These are all-in averages, including fixed charges, so check your utility's tariff for your exact rate."))
         m = s.get("monthly") or []
         if len(m) >= 9:
             hi = max(m, key=lambda r: r["bill"])

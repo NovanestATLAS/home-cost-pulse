@@ -37,6 +37,11 @@ REL_NS = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}i
 TOP_N = 8                 # utilities listed per state
 MIN_CUSTOMERS = 1000      # skip tiny utilities and odd rows
 PRICE_RANGE = (3.0, 90.0)  # cents per kWh that can be real
+VERSION = 2               # bump to refetch the same year after a parsing change
+# Rooftop-solar companies that sell their panels' output to homes report on EIA-861 as "Behind the Meter".
+# They are not utilities, so they stay out of the table. The names are a fallback if the column changes.
+NOT_UTILITIES = ("behind the meter",)
+SOLAR_SELLERS = ("sunrun", "tesla inc", "sunpower", "sunnova", "vivint", "solarcity", "palmetto")
 
 
 # ------------------------------------------------------------------ minimal xlsx reader
@@ -106,7 +111,7 @@ def find_columns(rows: list[list[str]]):
         if "utility name" not in low or "state" not in low:
             continue
         cols = {"name": low.index("utility name"), "state": low.index("state")}
-        for key, label in (("service", "service type"), ("number", "utility number"), ("year", "data year")):
+        for key, label in (("service", "service type"), ("number", "utility number"), ("year", "data year"), ("owner", "ownership")):
             if label in low:
                 cols[key] = low.index(label)
         # "RESIDENTIAL" sits above its three columns (merged cell, value in the first one).
@@ -154,6 +159,10 @@ def parse(sheets: dict[str, list[list[str]]], codes: set[str]) -> tuple[dict, in
         if st not in codes or not name or name.lower().startswith(("total", "adjustment")):
             continue
         if "service" in cols and get(cols["service"]).lower() not in ("bundled", ""):
+            continue
+        if "owner" in cols and get(cols["owner"]).lower() in NOT_UTILITIES:
+            continue
+        if name.lower().startswith(SOLAR_SELLERS):
             continue
         rev, mwh, cust = num(get(res)), num(get(res + 1)), num(get(res + 2))
         if not rev or not mwh or not cust:
@@ -218,7 +227,7 @@ def main() -> int:
         zdata, year = None, None
         years = [args.year] if args.year else [today().year - 1, today().year - 2]
         for y in years:
-            if old.get("year") and y <= old["year"] and not args.year:
+            if old.get("year") and y <= old["year"] and not args.year and old.get("version", 1) >= VERSION:
                 log(f"Already have {old['year']}; nothing newer than {y} to fetch.")
                 return 0
             zdata = download(y)
@@ -241,7 +250,7 @@ def main() -> int:
     year = file_year or year
     save_json(OUT_FILE, {
         "source": "U.S. Energy Information Administration, Form EIA-861, Sales to Ultimate Customers",
-        "source_url": PAGE_URL, "license": "Public domain", "year": year, "fetched_at": utc_now_iso(),
+        "source_url": PAGE_URL, "license": "Public domain", "version": VERSION, "year": year, "fetched_at": utc_now_iso(),
         "note": "Full-service (bundled) residential customers only. Price = revenue / kWh sold; bill = revenue / customers / 12.",
         "states": dict(sorted(states.items())),
     })
