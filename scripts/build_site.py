@@ -1118,7 +1118,7 @@ class Site:
                 for c in self.calcs if c["group"] == g) + "</ul>"
         body = (
             '<section class="hero"><div><h1>What does electricity cost where you live?</h1>'
-            f'<p class="lede">Official prices for all 50 states and D.C., refreshed when the U.S. Energy Information Administration publishes a new month. '
+            f'<p class="lede">{esc(self.cfg["site_name"])} shows official electricity prices for all 50 states and D.C., refreshed when the U.S. Energy Information Administration publishes a new month. '
             'Plus calculators for your bill, appliances, EV charging, solar and home projects.</p>'
             f'<form class="picker" id="state-picker" action="{self.url("/electricity-rates/")}"><label for="pick">Choose your state</label>'
             f'<select id="pick" name="s"><option value="">Select a state</option>{options}</select><button type="submit">Show prices</button></form></div>'
@@ -1134,9 +1134,15 @@ class Site:
             + '<h2>Where the numbers come from</h2><p>Prices, usage and bills come from the U.S. Energy Information Administration, '
             'which collects them from utilities every month. Solar output comes from PVWatts, the model run by the National Laboratory of the Rockies. '
             f'Every formula is written out on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>')
-        ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": self.cfg["site_name"], "url": self.abs("/")},
+        # Site name for Google: searches for "home cost pulse" showed other "Home Pulse" brands first (Dec 2026).
+        # WebSite name + alternateName on the home page is how Google picks a site name.
+        name = self.cfg["site_name"]
+        ld = [{"@context": "https://schema.org", "@type": "WebSite", "@id": self.abs("/#website"), "name": name,
+               "alternateName": [name.replace(" ", ""), "homecostpulse.com"], "url": self.abs("/"),
+               "description": self.cfg.get("tagline", ""), "inLanguage": self.cfg.get("language", "en-US"),
+               "publisher": {"@id": self.abs("/#publisher")}},
               self.publisher_ld()]
-        html = self.layout(path="/", title=f"Electric Bill Calculator and Electricity Rates by State | {self.cfg['site_name']}",
+        html = self.layout(path="/", title=f"{self.cfg['site_name']}: Electricity Rates by State & Bill Calculator",
                            description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for appliances, EV charging, solar payback and home projects.",
                            body=body, ld=ld, og_key="home", scripts=("site.js",))
         self.write("/", html, 1.0, lastmod=self.mixed_lastmod())
