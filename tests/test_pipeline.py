@@ -169,6 +169,17 @@ class FullBuild(unittest.TestCase):
         self.assertIn("Texas electric bill by month", tx)
         self.assertIn("What is the average electric bill in Texas?", tx)
         self.assertIn("Can you choose your electricity provider in Texas?", tx)
+        # Texas notes (content/state_notes.json): the average is not an offer, how a bill is built, Power to Choose.
+        self.assertIn("is an average, not a price you can sign up for", tx)
+        self.assertIn('id="tx-bill"', tx)
+        self.assertIn("Electricity Facts Label", tx)
+        self.assertIn("Can I get the average Texas electricity rate of", tx)
+        self.assertIn("What are TDU delivery charges in Texas?", tx)
+        self.assertEqual(tx.count("Can you choose your electricity provider in Texas?"), 2)   # FAQ list + JSON-LD, replaced not duplicated
+        self.assertNotIn("{", re.sub(r"<script.*?</script>", "", tx, flags=re.S).split("<main", 1)[1])
+        ca = (dist / "electricity-rates" / "california" / "index.html").read_text()
+        self.assertNotIn("not a price you can sign up for", ca)
+        self.assertNotIn("Electricity Facts Label", ca)
         for page in ("electricity-rates/texas", "average-electric-bill", "ev-charging-cost-by-state"):
             html = (dist / page / "index.html").read_text()
             blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)

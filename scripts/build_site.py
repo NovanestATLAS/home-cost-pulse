@@ -188,6 +188,8 @@ class Site:
         self.pages_date = str(cfg.get("pages_updated") or self.content_date)
         self.choice = (load_json(DATA_DIR / "electric_choice.json", {}) or {}).get("states", {})
         self.utils = load_json(DATA_DIR / "eia861_utilities.json", {}) or {}
+        # Hand-written additions for single state pages (content/state_notes.json), e.g. Texas retail choice.
+        self.notes = (load_json(CONTENT_DIR / "state_notes.json", {}) or {}).get("states", {})
         self.has_bill_page = self.has_ev_page = False   # set in main() once those pages are built
 
     def compare_list(self, skip=None) -> str:
@@ -258,10 +260,32 @@ class Site:
                 return True
         return False
 
+    def note_vars(self, s) -> dict:
+        """Values the state notes can use. Escaped, since most notes are HTML."""
+        return {"name": esc(s["name"]), "price": fmt_cents(s["price"]), "month": month_name(s["period"]),
+                "avg_kwh": fmt_int(s["avg_kwh"]) if s["avg_kwh"] else "", "usage_basis": esc(self.basis_words(s["usage_basis"])),
+                "year": str(self.utils.get("year") or ""), "us_price": fmt_cents(self.S["us"]["price"])}
+
+    def note(self, s, key, default=None):
+        return (self.notes.get(s["code"]) or {}).get(key, default)
+
+    def fill(self, s, text: str) -> str:
+        return text.format_map(self.note_vars(s))
+
+    def note_sections(self, s) -> str:
+        """State-specific sections; when the note says so they replace the generic supplier-choice block."""
+        out = []
+        for sec in self.note(s, "sections", []) or []:
+            sid = f' id="{esc(sec["id"])}"' if sec.get("id") else ""
+            out.append(f'<h2{sid}>{self.fill(s, sec["h2"])}</h2>{self.fill(s, sec["html"])}')
+        if out and self.note(s, "replace_choice") and s["code"] in self.choice:
+            out.append(self.partner("electricity_plans", s))
+        return "".join(out)
+
     def choice_block(self, s) -> str:
         """States where homes can pick their electricity supplier: what that means and the regulator's own site."""
         c = self.choice.get(s["code"])
-        if not c:
+        if not c or self.note(s, "replace_choice"):
             return ""
         name, price = esc(s["name"]), fmt_cents(s["price"])
         link = f'<a href="{esc(c["url"])}" rel="noopener">{esc(c["site"])}</a>'
@@ -533,9 +557,10 @@ class Site:
                         f'</dl><p class="total"><span>Same usage at the {esc(month_short(s["period"]))} price</span>'
                         f'<strong>{fmt_money(s["bill_now"])}</strong></p>'
                         f'<p class="note">Bills are revenue divided by customers, so they include the fixed charges and fees utilities collect.</p></div>')
+        price_note = f'<p class="callout">{self.fill(s, self.note(s, "price_note"))}</p>' if self.note(s, "price_note") else ""
         top = (f'<div class="state-top"><div><h1>{esc(s["name"])} electricity rates and average bill</h1>'
                f'<p class="muted">Residential price in {esc(s["name"])} ({esc(s["code"])}), {esc(mname)}</p>{meter(s["price"])}'
-               f'<p>{first}{change}</p></div>{bill_box}</div>')
+               f'<p>{first}{change}</p>{price_note}</div>{bill_box}</div>')
 
         chart = ""
         if len(s["trend"]) >= 6:
@@ -593,13 +618,15 @@ class Site:
         sources = (f'<div class="sources"><p>Source: {esc(S["source_note"])}. '
                    f'Average bill and usage: {esc(s["usage_basis"])}, computed from EIA revenue, sales and customer counts.</p>'
                    + (f'<p>Solar: PVWatts v8 by the National Laboratory of the Rockies, 1 kW fixed roof system, 20° tilt, facing south, 14% losses.</p>' if s["solar"] else "")
+                   + "".join(f'<p>{esc(x["label"])}: <a href="{esc(x["url"])}" rel="noopener">{esc(x["url"].split("//", 1)[-1].rstrip("/"))}</a></p>'
+                             for x in (self.note(s, "sources", []) or []) if x.get("url", "").startswith("https://"))
                    + f'<p><a href="{self.url("/methodology/")}">How we calculate</a>. Page updated {esc(self.build_date)}.</p></div>')
 
         choice = self.choice_block(s)
         by_month = self.bills_by_month(s, f'{s["name"]} electric bill by month', f'the average {s["name"]} bill')
         faqs = self.state_faqs(s)
         compare = f'<h2>Compare {esc(s["name"])} with other states</h2>{self.compare_list()}'
-        body = (top + self.ad("top") + chart + by_month + self.utility_block(s) + choice + everyday + self.ad("in_content") + solar + mini_calc + tools + region
+        body = (top + self.ad("top") + chart + by_month + self.utility_block(s) + choice + self.note_sections(s) + everyday + self.ad("in_content") + solar + mini_calc + tools + region
                 + faq_html(faqs, f'{s["name"]} electricity: common questions') + compare + self.ad("bottom") + sources)
         bill_txt = f"Average bill {fmt_money(s['avg_bill'], 0)} a month. " if s["avg_bill"] else ""
         # Most searches that show these pages ask for the average bill ("average electric bill in ..."),
@@ -669,7 +696,8 @@ class Site:
                 f'<tbody>{trs}</tbody></table></div>'
                 f'<p class="small muted">Yearly averages from EIA Form 861 ({year}): residential revenue divided by kWh sold and by customers, '
                 f'so they include fixed charges and differ from the monthly state figures above.{choice} '
-                'Your own bill or plan has your exact rates.</p>')
+                + (f'{self.fill(s, self.note(s, "utility_note"))} ' if self.note(s, "utility_note") else "")
+                + 'Your own bill or plan has your exact rates.</p>')
 
     @staticmethod
     def basis_words(b: str) -> str:
@@ -763,6 +791,17 @@ class Site:
                      "while the local utility still delivers it and sends the bill.")
             out.append((f"Can you choose your electricity provider in {name}?",
                         f"{first} Compare offers on {c['site']}, run by the {c['by']}."))
+        # Hand-written questions: same question replaces the generated answer, new ones go at the end.
+        # FAQ text is plain (escaped on output), so fill placeholders with unescaped values.
+        plain = {**self.note_vars(s), "name": name}
+        for f in self.note(s, "faqs", []) or []:
+            q, a = f["q"].format_map(plain), f["a"].format_map(plain)
+            for i, (oq, _) in enumerate(out):
+                if oq == q:
+                    out[i] = (q, a)
+                    break
+            else:
+                out.append((q, a))
         return out
 
     def bill_page(self):

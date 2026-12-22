@@ -1,0 +1,45 @@
+{
+  "_about": "Hand-written additions for single state pages. Keys are state codes. Placeholders in braces are filled by build_site.py: {name} {price} {month} {avg_kwh} {usage_basis} {year} {us_price}. 'price_note' and 'sections' are trusted HTML; 'faqs' are plain text. A FAQ whose question matches a generated one replaces it. 'replace_choice' swaps the generic supplier-choice section for these sections. Facts checked against the sources listed, December 2026; review once a year.",
+  "states": {
+    "TX": {
+      "price_note": "<strong>The {price} figure is an average, not a price you can sign up for.</strong> It blends what all Texas homes paid in {month}: customers of retail electricity providers on plans signed at different times, and customers of city-owned utilities and electric cooperatives that set their own rates. In the parts of Texas open to competition, your price depends on the plan you choose. <a href=\"#tx-bill\">What really sets a Texas bill</a>.",
+      "replace_choice": true,
+      "sections": [
+        {
+          "id": "tx-choice",
+          "h2": "Can you choose your electricity supplier in {name}?",
+          "html": "<p>In most of {name}, you have to. In the areas open to retail competition, on the grid run by ERCOT (the Electric Reliability Council of Texas), you buy electricity from a retail electric provider that you pick. Your local wires company delivers it, reads the meter and restores power after outages, and you cannot change it: it depends on your address. The main wires companies in those areas are Oncor, CenterPoint Energy, AEP Texas and Texas-New Mexico Power (TNMP). Lubbock Power &amp; Light and Nueces Electric Cooperative have also opened their areas to competition.</p><p>Other areas have one seller. City-owned utilities, such as CPS Energy in San Antonio and Austin Energy, and electric cooperatives, such as Pedernales Electric Cooperative, sell and deliver the power themselves. A city council or a co-op board sets their rates, and they choose whether to open to competition; most have not. Retail competition has also not started in the areas served by El Paso Electric, Entergy Texas, Southwestern Electric Power Company (SWEPCO) and Southwestern Public Service (Xcel Energy). If you are not sure which applies to you, your bill names your provider, and <a href=\"https://www.powertochoose.org/\" rel=\"noopener\">Power to Choose</a> shows plans only for ZIP codes where you can choose.</p>"
+        },
+        {
+          "id": "tx-bill",
+          "h2": "What really sets a {name} electricity bill",
+          "html": "<p>Where you can choose, one bill from your provider covers several parts:</p><ul><li><strong>Energy charge:</strong> the price per kWh in your plan. This is the part providers compete on.</li><li><strong>Delivery charges:</strong> the wires company's fees, with a fixed monthly part and a part per kWh, approved by the Public Utility Commission of Texas. They are the same for every home in that wires company's area, whichever provider you pick. Providers pass them on, either listed separately or folded into one price per kWh. Parts of them are adjusted during the year, and a change can reach you even on a fixed-rate plan.</li><li><strong>Base charge:</strong> some plans add a flat monthly fee that you pay however little you use.</li><li><strong>Usage credits and minimum-usage fees:</strong> some plans give a credit, or charge a fee, only when your usage is above or below a set level. The same plan can then be cheap one month and expensive the next.</li><li><strong>Taxes:</strong> local sales tax where it applies, and in incorporated towns of more than 1,000 people a reimbursement for the state's gross receipts tax.</li></ul><p>Every plan has an <strong>Electricity Facts Label</strong>. It gives the average price per kWh at 500, 1,000 and 2,000 kWh a month, including delivery and every other recurring charge but not taxes, and it lists all the plan's fees. Read the column closest to your own usage. The average {name} home used about {avg_kwh} kWh a month {usage_basis}, but your past bills show what yours is, month by month. A plan advertised by its 1,000 kWh price can cost much more per kWh in a month when you use less, if it has a usage credit or a base charge. Also check whether the price is fixed or variable, the contract length and the early termination fee.</p><p>Your provider has to tell you at least 30 days before a contract ends. If you do nothing, it moves you to a month-to-month plan, so it pays to compare again before the end date. To see real plans for your address, enter your ZIP code on <a href=\"https://www.powertochoose.org/\" rel=\"noopener\">Power to Choose</a>, the official comparison site run by the Public Utility Commission of Texas. This page shows no offers and earns nothing from providers.</p>"
+        }
+      ],
+      "utility_note": "For Texas retail providers, the figure averages every plan their customers were on during the year, old contracts and month-to-month plans included, so it is not a rate anyone can sign up for.",
+      "faqs": [
+        {
+          "q": "Can you choose your electricity provider in {name}?",
+          "a": "In most of {name}, yes, and you have to: homes in areas open to competition must pick a retail electric provider, while the local wires company (such as Oncor, CenterPoint Energy, AEP Texas or TNMP) still delivers the power. Homes served by city-owned utilities such as Austin Energy and CPS Energy, by most electric cooperatives, and by El Paso Electric, Entergy Texas, SWEPCO and Southwestern Public Service have a single provider. Compare offers on Power to Choose, run by the Public Utility Commission of Texas."
+        },
+        {
+          "q": "Can I get the average {name} electricity rate of {price}?",
+          "a": "No. The {price} figure is the average of what all {name} homes paid in {month}, across every provider, plan, city-owned utility and cooperative. It is useful for comparing states and following the trend, but no provider sells it as a plan. Where you can choose, compare the price on each plan's Electricity Facts Label at the usage closest to yours."
+        },
+        {
+          "q": "What are TDU delivery charges in {name}?",
+          "a": "They are the fees of the wires company (the transmission and distribution utility, or TDU) that delivers your power, such as Oncor or CenterPoint Energy. They have a fixed monthly part and a part per kWh, are approved by the Public Utility Commission of Texas, and are the same in that area whichever retail provider you choose. Providers pass them on, listed separately or folded into their price, and a change in them can reach you even on a fixed-rate plan."
+        },
+        {
+          "q": "What do the 500, 1,000 and 2,000 kWh prices on a {name} Electricity Facts Label mean?",
+          "a": "They are the plan's average price per kWh if you used exactly that much in a month, including delivery charges and every other recurring charge but not taxes. Plans with usage credits, minimum-usage fees or base charges can look very different at each level, so use the one closest to your own monthly usage, which your past bills show."
+        }
+      ],
+      "sources": [
+        {"label": "Public Utility Commission of Texas, Electricity Facts Label rule (16 TAC §25.475)", "url": "https://www.law.cornell.edu/regulations/texas/16-Tex-Admin-Code-SS-25-475"},
+        {"label": "Public Utility Commission of Texas, municipal utilities and cooperatives", "url": "https://puc.texas.gov/consumer/facts/faq/muni"},
+        {"label": "Power to Choose, official plan comparison", "url": "https://www.powertochoose.org/"}
+      ]
+    }
+  }
+}
