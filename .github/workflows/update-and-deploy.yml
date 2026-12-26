@@ -12,7 +12,9 @@ name: Update data and deploy
 
 on:
   schedule:
-    - cron: "23 7 * * 1"   # Mondays 07:23 UTC. EIA publishes each month's data around the 4th week of a later month.
+    - cron: "23 7 * * 1"      # Mondays 07:23 UTC.
+    - cron: "23 7 22-31 * *"  # Daily from the 22nd: EIA releases each month's data around the 23rd-26th, about two months later.
+                              # A check with no new data saves nothing and pings no search engine.
   workflow_dispatch:
     inputs:
       force_solar:
