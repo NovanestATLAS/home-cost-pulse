@@ -221,15 +221,17 @@ class FullBuild(unittest.TestCase):
         self.assertIn("https://www.powertochoose.org/", tx)
         self.assertIn("https://energychoice.ohio.gov/", oh)
         self.assertNotIn("choose your electricity supplier", fl)
-        concrete = (dist / "calculators" / "concrete" / "index.html").read_text()
-        self.assertIn('name="price_yard"', concrete)
-        self.assertIn('placeholder="optional"', concrete)
-        self.assertIn('data-only="us"', concrete)
-        for page in (tx, concrete, (dist / "calculators" / "solar-payback" / "index.html").read_text()):
+        # Home-project calculators were removed: their old addresses forward to the list and stay out of the sitemap.
+        moved = (dist / "calculators" / "concrete" / "index.html").read_text()
+        self.assertIn('http-equiv="refresh" content="0; url=https://example.test/calculators/"', moved)
+        self.assertIn('name="robots" content="noindex"', moved)
+        self.assertNotIn("/calculators/concrete/", (dist / "sitemap.xml").read_text())
+        self.assertNotIn("/calculators/roofing/", (dist / "calculators" / "index.html").read_text())
+        for page in (tx, (dist / "calculators" / "solar-payback" / "index.html").read_text()):
             self.assertNotIn('rel="sponsored', page)      # no affiliate button until a url is configured
         sitemap = (dist / "sitemap.xml").read_text()
         self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2026-11-22</lastmod>", sitemap)        # pages_updated
-        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-12-17</lastmod>", sitemap)  # content_updated
+        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-12-27</lastmod>", sitemap)  # content_updated
 
     def test_state_links_use_fragment_and_daily_usage(self):
         dist = self.build(live=False)
@@ -243,8 +245,7 @@ class FullBuild(unittest.TestCase):
         dist = self.build(live=False, partners={
             "disclosure": "Partner link test.",
             "solar_quotes": {"url": "https://partner.test/solar", "label": "Compare solar quotes"},
-            "electricity_plans": {"url": "", "label": "Compare plans in {state}", "state_urls": {"TX": "https://partner.test/tx"}},
-            "contractor_quotes": {"url": "http://not-https.test", "label": "Get quotes"}})
+            "electricity_plans": {"url": "", "label": "Compare plans in {state}", "state_urls": {"TX": "https://partner.test/tx"}}})
         solar = (dist / "calculators" / "solar-payback" / "index.html").read_text()
         self.assertIn('href="https://partner.test/solar" target="_blank" rel="sponsored nofollow noopener"', solar)
         self.assertIn("Partner link test.", solar)
@@ -252,7 +253,6 @@ class FullBuild(unittest.TestCase):
         self.assertIn("https://partner.test/tx", tx)
         self.assertIn("Compare plans in Texas", tx)
         self.assertNotIn("partner.test", (dist / "electricity-rates" / "ohio" / "index.html").read_text())
-        self.assertNotIn("not-https.test", (dist / "calculators" / "roofing" / "index.html").read_text())
         self.assertIn("partner links", (dist / "about" / "index.html").read_text())
 
 

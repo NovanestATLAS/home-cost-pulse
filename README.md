@@ -111,7 +111,6 @@ The buttons are built in and stay hidden until you paste a link into `partners` 
 * `solar_quotes`: under the solar payback result and in each state's solar section.
 * `electricity_plans`: in the supplier-choice section of the 14 state pages. `state_urls` sets a different link
   for one state, for example `{"TX": "https://..."}`.
-* `contractor_quotes`: under the result of the roofing, flooring, drywall, concrete and paint calculators.
 
 Every button is marked `rel="sponsored nofollow"` and shows the disclosure line, and the About page then says the
 site uses partner links. Apply to a program first (most want a live site with real content, which you now have),

@@ -494,10 +494,7 @@ class Site:
                 see = f' For every state side by side, see the <a href="{self.url(EV_PAGE)}">cost to charge an electric car by state</a>.'
             states_block = ('<h2>Prices by state</h2><p>Pick a state in the form above, or open its page for the full picture: '
                             f'price history, average bill and what everyday appliances cost there.{see}</p>' + self.states_grid())
-        contractor_for = (self.cfg.get("partners", {}).get("contractor_quotes", {}) or {}).get("calculators") or \
-            ["roofing", "flooring-tile", "drywall", "concrete", "paint"]
-        partner = self.partner("solar_quotes") if calc["id"] == "solar-payback" else (
-            self.partner("contractor_quotes") if calc["id"] in contractor_for else "")
+        partner = self.partner("solar_quotes") if calc["id"] == "solar-payback" else ""
         body = (f'<h1>{esc(calc["h1"])}</h1><p class="lede">{esc(calc["intro"])}</p>'
                 f'<div class="calc-layout"><form class="calc" data-calc="{calc["id"]}" novalidate>{units}{fields}'
                 '<noscript><p class="note">This calculator needs JavaScript. The result on the right is a worked example with the starting values.</p></noscript></form>'
@@ -515,6 +512,18 @@ class Site:
         # Energy calculators load the newest rates, so they change when the data does.
         self.write(path, html, 0.8, lastmod=max(self.content_date, self.data_lastmod()) if calc["group"] == "energy" else self.content_date)
 
+    # Home-project calculators removed on 2026-12-27; their old addresses forward to the calculators list.
+    REMOVED_CALCS = ("concrete", "gravel-mulch", "paint", "drywall", "flooring-tile", "roofing")
+
+    def removed_calc_pages(self):
+        target = self.abs("/calculators/")
+        for slug in self.REMOVED_CALCS:
+            html = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moved</title>'
+                    f'<meta name="robots" content="noindex"><link rel="canonical" href="{esc(target)}">'
+                    f'<meta http-equiv="refresh" content="0; url={esc(target)}"></head>'
+                    f'<body><p>This calculator has moved. <a href="{esc(target)}">See the electricity cost calculators</a>.</p></body></html>')
+            self.write(f"/calculators/{slug}/", html, sitemap=False)
+
     def states_grid(self):
         return '<ul class="states-grid">' + "".join(
             f'<li><a href="{self.state_url(s)}">{esc(s["name"])}</a><span class="num">{fmt_cents(s["price"])}</span></li>'
@@ -525,11 +534,11 @@ class Site:
             return '<ul class="calc-list">' + "".join(
                 f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
                 for c in self.calcs if c["group"] == g) + "</ul>"
-        body = ('<h1>Home cost calculators</h1><p class="lede">Free calculators for running a home and planning projects. '
-                'The energy tools load each state\'s latest official electricity price; the project tools work in feet or meters and turn quantities into a cost at your local price.</p>'
-                f'<h2>Energy and bills</h2>{group("energy")}<h2>Home projects</h2>{group("projects")}')
-        html = self.layout(path="/calculators/", title="Home Cost Calculators: Energy Bills and Project Materials",
-                           description="Free calculators for electric bills, appliance running costs, EV charging, solar payback, and the quantity and cost of concrete, gravel, paint, drywall, flooring and roofing.",
+        body = ('<h1>Electricity cost calculators</h1><p class="lede">Free calculators for what electricity costs your home. '
+                'Each one loads your state\'s latest official electricity price, and you can type your own rate instead.</p>'
+                f'{group("energy")}')
+        html = self.layout(path="/calculators/", title="Electricity Cost Calculators: Bill, Appliances, EV Charging and Solar",
+                           description="Free calculators for your electric bill, appliance running costs, EV charging and solar payback, using each state's latest official electricity price.",
                            body=body, crumbs=[("Home", "/"), ("Calculators", None)], nav="/calculators/")
         self.write("/calculators/", html, 0.8, lastmod=self.content_date)
 
@@ -1150,15 +1159,13 @@ class Site:
         m = month_name(S["latest_period"])
         report_link = (f'<p><a href="{self.url("/reports/" + reports[0] + "/")}">Read the {esc(month_name(reports[0]))} report</a>: '
                        'biggest increases, biggest decreases and the full ranking.</p>') if reports else ""
-        calc_lists = ""
-        for g, title in (("energy", "Energy and bills"), ("projects", "Home projects")):
-            calc_lists += f"<h3>{title}</h3>" + '<ul class="calc-list">' + "".join(
-                f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
-                for c in self.calcs if c["group"] == g) + "</ul>"
+        calc_lists = '<ul class="calc-list">' + "".join(
+            f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
+            for c in self.calcs if c["group"] == "energy") + "</ul>"
         body = (
             '<section class="hero"><div><h1>What does electricity cost where you live?</h1>'
             f'<p class="lede">{esc(self.cfg["site_name"])} shows official electricity prices for all 50 states and D.C., refreshed when the U.S. Energy Information Administration publishes a new month. '
-            'Plus calculators for your bill, appliances, EV charging, solar and home projects.</p>'
+            'Plus calculators for your bill, appliances, EV charging and solar.</p>'
             f'<form class="picker" id="state-picker" action="{self.url("/electricity-rates/")}"><label for="pick">Choose your state</label>'
             f'<select id="pick" name="s"><option value="">Select a state</option>{options}</select><button type="submit">Show prices</button></form></div>'
             f'<div class="reading"><p class="muted">U.S. average, {esc(m)}</p>{meter(us["price"])}'
@@ -1182,7 +1189,7 @@ class Site:
                "publisher": {"@id": self.abs("/#publisher")}},
               self.publisher_ld()]
         html = self.layout(path="/", title=f"{self.cfg['site_name']}: Electricity Rates by State & Bill Calculator",
-                           description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for appliances, EV charging, solar payback and home projects.",
+                           description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for your bill, appliances, EV charging and solar payback.",
                            body=body, ld=ld, og_key="home", scripts=("site.js",))
         self.write("/", html, 1.0, lastmod=self.mixed_lastmod())
 
@@ -1255,9 +1262,9 @@ class Site:
 <li>Change is the price compared with the same month a year earlier.</li></ul>
 <p>Monthly figures are preliminary and EIA revises them; when it does, the site picks up the revision on the next weekly check.</p>
 <h2>Solar output</h2><p>Source: PVWatts v8 by the National Laboratory of the Rockies (formerly NREL), for one large city per state, using a fixed roof-mounted system facing south ({esc(sol.get("azimuth", 180))}° azimuth) at a {esc(sol.get("tilt", 20))}° tilt with {esc(sol.get("losses", 14))}% system losses and standard modules. Your roof's direction, shading and tilt change the result.</p>
-<h2>Calculators</h2><p>Each calculator page explains its own formula. The math runs in your browser; nothing you type is sent anywhere. Project calculators only show a cost when you type a price yourself: the site does not guess material prices.</p>
+<h2>Calculators</h2><p>Each calculator page explains its own formula. The math runs in your browser; nothing you type is sent anywhere.</p>
 <h2>Choosing a supplier</h2><p>Some state pages explain that homes there can choose their electricity supplier. That list follows the U.S. Energy Information Administration's description of retail choice and is reviewed by hand, and each page links to the state regulator's own site. Rules differ by utility, so confirm with yours.</p>
-<h2>What these numbers are not</h2><p>They are averages and estimates for planning. They are not a quote, a bill, or financial, tax or legal advice. Your utility's tariff and your installer's or contractor's quote are the final word.</p>"""),
+<h2>What these numbers are not</h2><p>They are averages and estimates for planning. They are not a quote, a bill, or financial, tax or legal advice. Your utility's tariff and your installer's quote are the final word.</p>"""),
             "/privacy/": ("Privacy Policy", f"How {site} handles calculator inputs, analytics, cookies, advertising and the contact form, and how to make a privacy request.", f"""
 <h1>Privacy policy</h1><p class="lede">Last updated {esc(self.pages_date)}.</p>
 <h2>What you type into calculators</h2><p>Calculator inputs are processed in your browser. We do not receive or store them.</p>
@@ -1360,6 +1367,7 @@ def main() -> int:
         if s["price"]:
             site.state_page(s)
     site.calculators_index()
+    site.removed_calc_pages()
     for c in calcs:
         site.calc_page(c)
     site.static_pages()
