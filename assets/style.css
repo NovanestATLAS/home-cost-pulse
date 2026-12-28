@@ -263,3 +263,26 @@ input::placeholder { color: var(--ink-2); opacity: 0.7; }
 .partner .btn { display: inline-block; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; padding: 0.7rem 1.1rem; border-radius: 4px; }
 .partner .btn:hover, .partner .btn:focus-visible { background: var(--wire); }
 .partner-note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+
+/* Promo video on the home page: a poster with a Play button; the video loads on press. */
+.promo { margin: 2rem 0 0.5rem; }
+.promo h2 { margin-top: 0.5rem; }
+.promo-player { position: relative; aspect-ratio: 16 / 9; max-width: 960px; background: #1D2733; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(15, 23, 32, 0.18); }
+.promo-player video, .promo-play, .promo-play img { display: block; width: 100%; height: 100%; }
+.promo-player video { background: #000; object-fit: contain; }
+.promo-play { position: relative; padding: 0; margin: 0; border: 0; border-radius: 0; background: #1D2733; cursor: pointer; color: #fff; }
+.promo-play img { object-fit: cover; }
+.promo-play:hover, .promo-play:focus-visible { background: #1D2733; }
+.promo-play:focus-visible { outline: 4px solid var(--volt); outline-offset: -4px; }
+.promo-cta { position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 0.7rem; white-space: nowrap;
+  background: var(--volt); color: #1D2733; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; padding: 0.55rem 1.3rem 0.55rem 0.7rem; border-radius: 999px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.promo-play:hover .promo-cta { background: #fff; }
+.promo-icon { width: 2.2rem; height: 2.2rem; border-radius: 50%; background: #1D2733; position: relative; flex: none; }
+.promo-icon::after { content: ""; position: absolute; left: 0.82rem; top: 0.6rem; border-style: solid; border-width: 0.5rem 0 0.5rem 0.8rem; border-color: transparent transparent transparent var(--volt); }
+.promo-len { font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; opacity: 0.8; }
+.promo p.small { margin-top: 0.6rem; }
+@media (max-width: 640px) {
+  .promo-player { aspect-ratio: 9 / 16; width: min(100%, calc(82vh * 9 / 16)); margin: 0 auto; }
+  .promo-cta { font-size: 1.25rem; bottom: 6%; }
+  .promo-len { display: none; }
+}

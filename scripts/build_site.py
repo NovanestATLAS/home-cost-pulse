@@ -1171,6 +1171,7 @@ class Site:
             f'<div class="reading"><p class="muted">U.S. average, {esc(m)}</p>{meter(us["price"])}'
             f'<p>The average home uses {fmt_int(us["avg_kwh"])} kWh a month and pays about {fmt_money(us["avg_bill"], 0)} '
             f'({esc(us["usage_basis"])}).</p></div></section>'
+            f'{self.promo_video()}'
             f'{self.ad("top")}<div class="split"><div><h2>Lowest prices</h2>{bars(priced[:5], "low")}</div>'
             f'<div><h2>Highest prices</h2>{bars(list(reversed(priced[-5:])), "high")}</div></div>{report_link}'
             f'<h2>Calculators</h2>{calc_lists}{self.ad("in_content")}'
@@ -1183,15 +1184,57 @@ class Site:
         # Site name for Google: searches for "home cost pulse" showed other "Home Pulse" brands first (Dec 2026).
         # WebSite name + alternateName on the home page is how Google picks a site name.
         name = self.cfg["site_name"]
+        video_ld = self.promo_video_ld()
         ld = [{"@context": "https://schema.org", "@type": "WebSite", "@id": self.abs("/#website"), "name": name,
                "alternateName": [name.replace(" ", ""), "homecostpulse.com"], "url": self.abs("/"),
                "description": self.cfg.get("tagline", ""), "inLanguage": self.cfg.get("language", "en-US"),
                "publisher": {"@id": self.abs("/#publisher")}},
-              self.publisher_ld()]
+              self.publisher_ld()] + ([video_ld] if video_ld else [])
         html = self.layout(path="/", title=f"{self.cfg['site_name']}: Electricity Rates by State & Bill Calculator",
                            description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for your bill, appliances, EV charging and solar payback.",
                            body=body, ld=ld, og_key="home", scripts=("site.js",))
         self.write("/", html, 1.0, lastmod=self.mixed_lastmod())
+
+    # Promo video on the home page (Dec 2026). The files sit in assets/; the page shows only a poster until
+    # the visitor presses Play, then site.js loads the vertical cut on phones and the 16:9 cut elsewhere.
+    PROMO = {"wide": "promo-16x9.mp4", "tall": "promo-9x16.mp4", "poster_wide": "promo-poster-16x9.jpg",
+             "poster_tall": "promo-poster-9x16.jpg", "seconds": 57, "uploaded": "2026-12-28"}
+
+    def promo_files_ok(self) -> bool:
+        return all((ASSETS_DIR / self.PROMO[k]).is_file() for k in ("wide", "tall", "poster_wide", "poster_tall"))
+
+    def promo_video(self) -> str:
+        if not self.promo_files_ok():
+            return ""
+        p = self.PROMO
+        secs = p["seconds"]
+        length = f"{secs // 60}:{secs % 60:02d}"
+        return (
+            '<section class="promo" aria-labelledby="promo-title">'
+            '<h2 id="promo-title">See what\'s inside in one minute</h2>'
+            f'<div class="promo-player" data-wide="{self.asset(p["wide"])}" data-tall="{self.asset(p["tall"])}" '
+            f'data-poster-wide="{self.asset(p["poster_wide"])}" data-poster-tall="{self.asset(p["poster_tall"])}">'
+            f'<button type="button" class="promo-play" aria-label="Play the {length} video about Home Cost Pulse, with sound">'
+            f'<picture><source media="(max-width: 640px)" srcset="{self.asset(p["poster_tall"])}">'
+            f'<img src="{self.asset(p["poster_wide"])}" width="1280" height="720" alt="" loading="lazy" decoding="async"></picture>'
+            f'<span class="promo-cta"><span class="promo-icon" aria-hidden="true"></span>Play video <span class="promo-len">{length} · with sound</span></span>'
+            '</button>'
+            f'<noscript><video controls preload="none" poster="{self.asset(p["poster_wide"])}" src="{self.asset(p["wide"])}"></video></noscript>'
+            '</div>'
+            '<p class="small muted">State prices, 36-month trends and the monthly report, with captions in the video.</p>'
+            '</section>')
+
+    def promo_video_ld(self):
+        if not self.promo_files_ok():
+            return None
+        p = self.PROMO
+        return {"@context": "https://schema.org", "@type": "VideoObject",
+                "name": f"{self.cfg['site_name']}: what electricity costs where you live",
+                "description": "A one-minute tour of Home Cost Pulse: official EIA electricity prices for all 50 states and D.C., "
+                               "average monthly bills, 36 months of prices and a monthly report.",
+                "thumbnailUrl": [self.abs(f"/assets/{p['poster_wide']}")], "uploadDate": p["uploaded"],
+                "duration": f"PT{p['seconds']}S", "contentUrl": self.abs(f"/assets/{p['wide']}"),
+                "inLanguage": "en-US", "publisher": {"@id": self.abs("/#publisher")}}
 
     def publisher_ld(self):
         """The publisher as a schema.org Organization (site.config.json), on the home and About pages."""

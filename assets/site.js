@@ -161,6 +161,29 @@
     });
   });
 
+  /* ---------- promo video: poster first, the video loads only when Play is pressed ---------- */
+  $$('.promo-player').forEach(function (box) {
+    var btn = box.querySelector('.promo-play');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var tall = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+      var v = document.createElement('video');
+      v.controls = true;
+      v.playsInline = true;
+      v.setAttribute('playsinline', '');
+      v.preload = 'auto';
+      v.poster = box.getAttribute(tall ? 'data-poster-tall' : 'data-poster-wide');
+      v.src = box.getAttribute(tall ? 'data-tall' : 'data-wide');
+      if (tall) box.classList.add('is-tall');
+      box.classList.add('is-playing');
+      box.replaceChild(v, btn);
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* the visitor can press play on the controls */ });
+      v.focus();
+      if (typeof window.gtag === 'function') window.gtag('event', 'promo_video_play', { video_format: tall ? '9x16' : '16x9' });
+    });
+  });
+
   /* ---------- contact form (sent in the background; falls back to a normal form post) ---------- */
   $$('form[data-contact-form]').forEach(function (form) {
     var status = form.querySelector('[data-contact-status]');
