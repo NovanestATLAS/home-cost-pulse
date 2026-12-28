@@ -1198,7 +1198,7 @@ class Site:
     # Promo video on the home page (Dec 2026). The files sit in assets/; the page shows only a poster until
     # the visitor presses Play, then site.js loads the vertical cut on phones and the 16:9 cut elsewhere.
     PROMO = {"wide": "promo-16x9.mp4", "tall": "promo-9x16.mp4", "poster_wide": "promo-poster-16x9.jpg",
-             "poster_tall": "promo-poster-9x16.jpg", "seconds": 57, "uploaded": "2026-12-28"}
+             "poster_tall": "promo-poster-9x16.jpg", "seconds": 50, "uploaded": "2026-12-28"}
 
     def promo_files_ok(self) -> bool:
         return all((ASSETS_DIR / self.PROMO[k]).is_file() for k in ("wide", "tall", "poster_wide", "poster_tall"))
