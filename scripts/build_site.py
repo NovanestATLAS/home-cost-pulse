@@ -1299,9 +1299,9 @@ class Site:
 <p class="lede">Every number on this site comes from a public source or a formula written out below.</p>
 <h2>Electricity prices, usage and bills</h2>
 <p>Source: U.S. Energy Information Administration (EIA), electricity retail sales, residential sector, by state and month (API route electricity/retail-sales). EIA collects these figures from utilities and publishes them in its Electric Power Monthly, usually about two months after the month ends. This site checks for new data every week and rebuilds when EIA publishes a new month.</p>
-<ul><li>Price (cents per kWh) is EIA's average price: total residential revenue divided by kWh sold. It therefore includes delivery charges and fees that utilities bill per kWh.</li>
+<ul><li>Price (cents per kWh) is EIA's average price: total residential revenue divided by kWh sold. Because it uses all residential revenue, it includes energy, delivery, fixed monthly customer charges and other fees, spread over every kWh sold.</li>
 <li>Average monthly usage = residential kWh sold ÷ number of residential customers, averaged over the latest 12 months.</li>
-<li>Average monthly bill = residential revenue ÷ number of residential customers, averaged over the same 12 months. It includes fixed charges collected through rates; local taxes may be excluded.</li>
+<li>Average monthly bill = residential revenue ÷ number of residential customers, averaged over the same 12 months. It includes fixed monthly customer charges and other fees on the bill; some local taxes may be excluded.</li>
 <li>Change is the price compared with the same month a year earlier.</li></ul>
 <p>Monthly figures are preliminary and EIA revises them; when it does, the site picks up the revision on the next weekly check.</p>
 <h2>Solar output</h2><p>Source: PVWatts v8 by the National Laboratory of the Rockies (formerly NREL), for one large city per state, using a fixed roof-mounted system facing south ({esc(sol.get("azimuth", 180))}° azimuth) at a {esc(sol.get("tilt", 20))}° tilt with {esc(sol.get("losses", 14))}% system losses and standard modules. Your roof's direction, shading and tilt change the result.</p>
