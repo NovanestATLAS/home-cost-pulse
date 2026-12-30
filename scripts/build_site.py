@@ -228,6 +228,21 @@ class Site:
                 shutil.copy2(f, out / f.name)
                 self.v[f.name] = hashlib.sha1(f.read_bytes()).hexdigest()[:10]
         shutil.copy2(ASSETS_DIR / "favicon.svg", DIST_DIR / "favicon.svg")
+        # Installable web app: the service worker must sit at the site root to cover every page.
+        shutil.copy2(ASSETS_DIR / "sw.js", DIST_DIR / "sw.js")
+        shutil.copy2(ASSETS_DIR / "apple-touch-icon.png", DIST_DIR / "apple-touch-icon.png")
+        cfg = self.cfg
+        manifest = {
+            "id": self.url("/"), "name": cfg["site_name"], "short_name": cfg["site_name"],
+            "description": cfg.get("tagline", ""), "lang": cfg.get("language", "en-US"),
+            "start_url": self.url("/") + "?utm_source=app&utm_medium=pwa", "scope": self.url("/"),
+            "display": "standalone", "background_color": "#1D2733", "theme_color": "#1D2733",
+            "categories": ["utilities", "finance"],
+            "icons": [{"src": self.url("/assets/icon-192.png"), "sizes": "192x192", "type": "image/png"},
+                      {"src": self.url("/assets/icon-512.png"), "sizes": "512x512", "type": "image/png"},
+                      {"src": self.url("/assets/icon-maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
+        }
+        (DIST_DIR / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
     def asset(self, name: str) -> str:
         return self.url(f"/assets/{name}?v={self.v.get(name, '1')}")
@@ -328,6 +343,8 @@ class Site:
             f'<meta property="og:url" content="{esc(canonical)}">',
             '<meta name="theme-color" content="#1D2733">',
             f'<link rel="icon" href="{self.url("/favicon.svg")}" type="image/svg+xml">',
+            f'<link rel="apple-touch-icon" href="{self.url("/apple-touch-icon.png")}">',
+            f'<link rel="manifest" href="{self.url("/manifest.webmanifest")}">',
             '<link rel="preconnect" href="https://fonts.googleapis.com">',
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
             '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap">',
@@ -373,6 +390,7 @@ class Site:
             tail.append('<script id="hcp-data" type="application/json">' + json.dumps(data_json, separators=(",", ":")).replace("</", "<\\/") + "</script>")
         for sname in scripts:
             tail.append(f'<script src="{self.asset(sname)}" defer></script>')
+        tail.append(f'<script src="{self.asset("install.js")}" defer></script>')
         if an.get("cloudflare_token"):
             tail.append(f"<script defer src=\"https://static.cloudflareinsights.com/beacon.min.js\" "
                         f"data-cf-beacon='{{\"token\": \"{esc(an['cloudflare_token'])}\"}}'></script>")
@@ -390,6 +408,9 @@ class Site:
         return ("<!doctype html>\n" f'<html lang="{esc(cfg.get("language", "en-US"))}">\n<head>\n' + "\n".join(head) +
                 "\n</head>\n<body>\n" '<a class="skip" href="#main">Skip to content</a>\n'
                 f'<header class="site-header"><div class="wrap header-row"><a class="brand" href="{self.url("/")}">{LOGO_SVG}<span>{esc(cfg["site_name"])}</span></a>'
+                f'<button class="install-app" type="button" data-install data-sw="{self.url("/sw.js")}" hidden aria-label="Install the app" title="Install the app">'
+                '<svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M5 19h14" fill="none" '
+                'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>App</span></button>'
                 f'<nav aria-label="Main">{nav_html}</nav></div></header>\n'
                 f'<main id="main" class="wrap">\n{self.crumbs(crumbs) if crumbs else ""}\n{body}\n</main>\n{footer}\n' + "\n".join(tail) + "\n</body>\n</html>\n")
 
