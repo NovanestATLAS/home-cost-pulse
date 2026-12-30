@@ -777,9 +777,18 @@ class Site:
                         f"About {day} kWh a day, or {fmt_int(s['avg_kwh'])} kWh a month, {self.basis_words(s['usage_basis'])}. "
                         f"The U.S. average home uses about {kwh_day(us['avg_kwh'])} kWh a day.{peak} "
                         f"At {fmt_cents(s['price'])} per kWh, {day} kWh costs about {fmt_money(float(day.replace(',', '')) * s['price'] / 100)} a day before fixed charges."))
-        out.append((f"How much is electricity per kWh in {name}?",
-                    f"Homes in {name} paid an average of {price} per kWh in {mname}, {pct_phrase(s['vs_us_pct'])} the U.S. average of "
-                    f"{fmt_cents(us['price'])}. That is {rank_phrase(s['rank'], n)} among the 50 states and D.C."))
+        last12 = (s.get("trend") or [])[-12:]
+        if len(last12) >= 9:
+            hi = max(last12, key=lambda r: r[1])
+            lo = min(last12, key=lambda r: r[1])
+            kwh_answer = (f"{price} per kWh on average in {mname}, the latest month EIA has published. Over the "
+                          f"{len(last12)} months to {month_name(last12[-1][0])}, the monthly average ran from {fmt_cents(lo[1])} "
+                          f"({month_name(lo[0])}) to {fmt_cents(hi[1])} ({month_name(hi[0])}). Your own rate depends on your "
+                          "utility, your plan and how much you use, because fixed charges are spread over every kWh in this average.")
+        else:
+            kwh_answer = (f"{price} per kWh on average in {mname}, the latest month EIA has published, against "
+                          f"{fmt_cents(us['price'])} for the whole country.")
+        out.append((f"How much is electricity per kWh in {name}?", kwh_answer))
         urows = self.utility_rows(s)
         if urows:
             yr = self.utils.get("year")
@@ -1309,7 +1318,7 @@ class Site:
             "/about/": ("About Home Cost Pulse", f"Who publishes {site}, where the data comes from and how the site is funded.", f"""
 <h1>About {esc(site)}</h1>
 <p class="lede">{esc(site)} answers one question for U.S. households: what will this cost me? It turns official public data into plain numbers and free calculators.</p>
-<h2>Publisher</h2><p><strong>{esc(pub)} editorial team</strong>: {esc(pub_desc)}{f' Website: <a href="{esc(pub_url)}" rel="noopener">{esc(pub_url.split("//")[-1].rstrip("/"))}</a>.' if pub_url else ''}</p>
+<h2>Publisher</h2><p><strong>{esc(pub)}</strong>: {esc(pub_desc)}{f' Website: <a href="{esc(pub_url)}" rel="noopener">{esc(pub_url.split("//")[-1].rstrip("/"))}</a>.' if pub_url else ''}</p>
 {f'<p>Contact: {mail_link}</p>' if mail else ''}
 <h2>How the content is researched</h2><p>Data pages, calculators and guides are researched and written independently from public sources and updated when those sources publish new figures. Electricity prices, usage and bills come from the U.S. Energy Information Administration (EIA). Solar output estimates come from PVWatts, run by the National Laboratory of the Rockies (formerly NREL). Project calculators use standard building rules of thumb, explained on each page. Every formula is on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>
 <h2>Independence</h2><p>This site ({esc(cfg["site_url"].split("//")[-1])}) is an independent resource published by {esc(pub)}. It is not affiliated with any government agency, utility or energy retailer, and none of them pays us.</p>
