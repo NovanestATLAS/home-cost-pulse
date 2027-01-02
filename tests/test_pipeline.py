@@ -251,9 +251,11 @@ class FullBuild(unittest.TestCase):
         self.assertEqual(len(data["months"]), 12)
         self.assertEqual(len({m[5:] for m in data["months"]}), 12)   # every calendar month can be picked
         check = (dist / "calculators" / "electric-bill-check" / "index.html").read_text()
-        self.assertEqual(len(re.findall(r'<g class="pd[^"]*" data-c="', check)), 52)   # 50 states, D.C. and the U.S.
-        self.assertIn('class="home-dot" hidden', check)
-        self.assertNotIn("data-lines", home)
+        rows = re.findall(r'<tr data-c="(\w\w)".*?</tr>', check)
+        self.assertEqual(len(rows), 52)                              # 50 states, D.C. and the U.S.
+        cells = re.search(r'<tr data-c="OH".*?data-v="[^"]*">.*?data-v="([\d.]+)".*?data-v="([\d.]+)".*?data-v="([\d.]+)"', check)
+        price, kwh, bill = (float(x) for x in cells.groups())
+        self.assertAlmostEqual(price * kwh / 100, bill, places=1)    # the row really multiplies out
         latest = (dist / "data" / "electricity-by-state-latest.csv").read_text().splitlines()
         self.assertEqual(len(latest), 53)                            # header, U.S., 50 states and D.C.
         self.assertEqual(len((dist / "data" / "electricity-by-state-monthly.csv").read_text().splitlines()), 1 + 52 * 36)

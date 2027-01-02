@@ -143,52 +143,52 @@
   }
   function row(dl, a, b) { var d = el('div', 'line'); d.appendChild(el('dt', '', a)); d.appendChild(el('dd', '', b)); dl.appendChild(d); }
 
-  /* The price-against-usage chart: moves every state to the chosen month and adds the visitor's home. */
-  function initLines(D) {
-    var fig = document.querySelector('[data-lines]');
-    if (!fig) return null;
-    var svg = fig.querySelector('svg'), v = svg.getAttribute('data-scale').split(',').map(Number);
-    var when = fig.querySelector('[data-lines-when]'), play = fig.querySelector('[data-lines-play]');
-    var you = svg.querySelector('.home-dot'), last = null, timer = null, F = C.format;
-    function X(k) { return v[4] + v[5] * Math.log(k / v[0]) / Math.log(v[1] / v[0]); }
-    function Y(p) { return v[6] + v[7] * (1 - Math.log(p / v[2]) / Math.log(v[3] / v[2])); }
-    function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
-    function move(period, code, home) {
-      var at = D.months.indexOf(period);
-      when.textContent = 'Average home in ' + monthName(period);
-      $$('.pd', svg).forEach(function (g) {
-        var c = g.getAttribute('data-c'), s = D.places[c];
-        if (!s) return;
-        var price = s.b[at] / s.k[at] * 100;
-        g.style.transform = 'translate(' + X(s.k[at]).toFixed(1) + 'px,' + Y(price).toFixed(1) + 'px)';
-        g.setAttribute('data-tip', s.n + '|' + F.money0(s.b[at]) + ' in ' + monthName(period) + '|' + F.num(s.k[at]) + ' kWh at ' + price.toFixed(1) + '¢');
-        g.classList.toggle('on', c === code && code !== 'US');
+  /* Price x electricity used = bill, every state: follows the chosen month and adds a row for the visitor's home. */
+  function initStates(D) {
+    var table = document.querySelector('[data-eq]');
+    if (!table) return null;
+    var F = C.format, body = table.tBodies[0], rank = document.querySelector('[data-eq-rank]'), wrap = document.querySelector('[data-eq-box]');
+    var mine = null;
+    function fill(tr, vals, top) {
+      var text = [vals[0].toFixed(1) + '¢', F.num(vals[1]), F.money0(vals[2])];
+      for (var i = 0; i < 3; i++) {
+        var td = tr.cells[i + 1];
+        td.setAttribute('data-v', vals[i]);
+        td.querySelector('span').textContent = text[i];
+        td.querySelector('i').style.width = Math.min(vals[i] / top[i] * 100, 100).toFixed(1) + '%';
+      }
+    }
+    return function (period, code, home) {
+      var at = D.months.indexOf(period), all = {}, top = [0, 0, 0];
+      Object.keys(D.places).forEach(function (c) {
+        var s = D.places[c];
+        all[c] = [s.b[at] / s.k[at] * 100, s.k[at], s.b[at]];
+        all[c].forEach(function (v, i) { top[i] = Math.max(top[i], v); });
+      });
+      document.querySelector('[data-eq-when]').textContent = 'Average home, ' + monthName(period);
+      $$('tr[data-c]', body).forEach(function (tr) {
+        var c = tr.getAttribute('data-c');
+        if (all[c]) fill(tr, all[c], top);
+        tr.classList.toggle('is-current', c === code && code !== 'US');
       });
       if (home) {
-        var x = clamp(X(home.kwh), v[4] + 9, v[4] + v[5] - 9), y = clamp(Y(home.price), v[6] + 9, v[6] + v[7] - 9);
-        you.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
-        var label = you.querySelector('text'), left = x > v[4] + v[5] - 70;
-        label.setAttribute('x', left ? -14 : 14);
-        label.setAttribute('text-anchor', left ? 'end' : 'start');
-        you.setAttribute('data-tip', 'Your home|' + F.money0(home.bill) + '|' + F.num(home.kwh) + ' kWh at ' + home.price.toFixed(1) + '¢');
-      }
-      you.toggleAttribute('hidden', !home);
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play 12 months'; } }
-    play.hidden = false;
-    play.addEventListener('click', function () {
-      if (timer) { stop(); move.apply(null, last); return; }
-      var i = 0;
-      play.textContent = 'Stop';
-      move(D.months[0], last[1], null);
-      timer = setInterval(function () {
-        i += 1;
-        if (i >= D.months.length) { stop(); move.apply(null, last); return; }
-        move(D.months[i], last[1], null);
-      }, 1100);
-      if (typeof window.gtag === 'function') window.gtag('event', 'state_chart_play');
-    });
-    return function (period, code, home) { stop(); last = [period, code, home]; move(period, code, home); };
+        if (!mine) {
+          mine = el('tr', 'me');
+          mine.appendChild(el('td', '', 'Your home'));
+          for (var i = 0; i < 3; i++) { var td = el('td'); td.appendChild(el('span')); td.appendChild(el('i')); mine.appendChild(td); }
+          mine.cells[0].setAttribute('data-v', 'Your home');
+        }
+        body.appendChild(mine);
+        var vals = [home.price, home.kwh, home.bill];
+        fill(mine, vals, top);
+        var above = vals.map(function (v, n) { return Object.keys(all).filter(function (c) { return c !== 'US' && v > all[c][n]; }).length; });
+var total = Object.keys(all).length - 1, say = function (n) { return n === total ? 'all of them' : n === 0 ? 'none of them' : String(n); };
+        rank.textContent = 'Compared with the 50 states and D.C., your home pays a higher price than ' + say(above[0]) + ', uses more electricity than ' + say(above[1]) + ', and has a higher bill than ' + say(above[2]) + '.';
+      } else if (mine && mine.parentNode) { body.removeChild(mine); }
+      rank.hidden = !home;
+      sortRows(table);
+      if (home) wrap.scrollTop = Math.max(0, mine.offsetTop - wrap.clientHeight / 2);
+    };
   }
 
   function initCheck(form) {
@@ -200,7 +200,7 @@
     // Start on last month, which is usually the bill in hand. Older data stands in for months EIA has not published.
     var prev = ('0' + (((new Date()).getMonth() + 11) % 12 + 1)).slice(-2);
     for (var i = 0; i < month.options.length; i++) if (month.options[i].value.slice(5) === prev) month.selectedIndex = i;
-    var chart = initLines(D);
+    var chart = initStates(D);
     // A bill typed on another page follows the visitor to the chart. It stays in this browser tab and is never sent.
     if (chart) {
       try {
@@ -387,31 +387,34 @@
   });
 
   /* ---------- sortable tables ---------- */
+  // Sorts by the heading that carries aria-sort. A function declaration, so the bill check above can call it too.
+  function sortRows(table) {
+    var th = table.querySelector('th[aria-sort]');
+    if (!th) return;
+    var tbody = table.tBodies[0], idx = Array.prototype.indexOf.call(th.parentNode.children, th);
+    var numeric = th.getAttribute('data-sort') === 'num', up = th.getAttribute('aria-sort') === 'ascending';
+    var rows = Array.prototype.slice.call(tbody.rows);
+    rows.sort(function (a, b) {
+      var x = a.cells[idx].getAttribute('data-v'), y = b.cells[idx].getAttribute('data-v'), cmp;
+      if (numeric) {
+        var nx = parseFloat(x), ny = parseFloat(y);
+        if (!isFinite(nx)) nx = -Infinity;
+        if (!isFinite(ny)) ny = -Infinity;
+        cmp = nx - ny;
+      } else {
+        cmp = String(x).localeCompare(String(y));
+      }
+      return up ? cmp : -cmp;
+    });
+    rows.forEach(function (r) { tbody.appendChild(r); });
+  }
   $$('table[data-sortable]').forEach(function (table) {
-    var tbody = table.tBodies[0];
     $$('th[data-sort] button', table).forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var th = btn.parentNode;
-        var idx = Array.prototype.indexOf.call(th.parentNode.children, th);
-        var numeric = th.getAttribute('data-sort') === 'num';
-        var dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        var th = btn.parentNode, dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
         $$('th[data-sort]', table).forEach(function (h) { h.removeAttribute('aria-sort'); });
         th.setAttribute('aria-sort', dir);
-        var rows = Array.prototype.slice.call(tbody.rows);
-        rows.sort(function (a, b) {
-          var x = a.cells[idx].getAttribute('data-v'), y = b.cells[idx].getAttribute('data-v');
-          var cmp;
-          if (numeric) {
-            var nx = parseFloat(x), ny = parseFloat(y);
-            if (!isFinite(nx)) nx = -Infinity;
-            if (!isFinite(ny)) ny = -Infinity;
-            cmp = nx - ny;
-          } else {
-            cmp = String(x).localeCompare(String(y));
-          }
-          return dir === 'ascending' ? cmp : -cmp;
-        });
-        rows.forEach(function (r) { tbody.appendChild(r); });
+        sortRows(table);
       });
     });
   });

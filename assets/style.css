@@ -25,7 +25,7 @@
   --m1: #DCE8F4; --m2: #AFCBE6; --m3: #74A3D0; --m4: #33689F; --m5: #143B66;
   --d1: #8DB6DC; --d2: #DDE2E6; --d3: #F4D2BC; --d4: #E29A70; --d5: #B04A1D;
   --on-light: #1D2733; --on-dark: #FFFFFF;
-  --south: #C2571A; --northeast: #1F5FA8; --other: #7C8894;
+  --eq-price: #C2571A;
   color-scheme: light;
 }
 
@@ -44,7 +44,7 @@
     --cell-text: #FFFFFF;
     --m1: #263A4E; --m2: #2C4E70; --m3: #3D6E9F; --m4: #8DBBE8; --m5: #D6E8FA;
     --d1: #3D6E9F; --d2: #3A4651; --d3: #6E4A38; --d4: #D08C62; --d5: #F2B48F;
-    --south: #E58A55; --northeast: #86B6EE; --other: #8D9AA7;
+    --eq-price: #E58A55;
     color-scheme: dark;
   }
 }
@@ -426,38 +426,19 @@ input::placeholder { color: var(--ink-2); opacity: 0.7; }
 }
 .files code { display: block; margin-top: 0.15rem; }
 
-/* price against usage: every state, and the visitor's own home */
-.lines-chart { max-width: 720px; padding: 0.9rem 1rem 0.7rem; }
-.lines-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
-.lines-head strong { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; }
-.lines-head button { min-height: 40px; padding: 0.3rem 0.9rem; }
-.lines-chart p.axis-name { margin: 0.3rem 0 0; font-size: 0.9rem; font-weight: 600; color: var(--ink-2); }
-.lines-chart text { font-size: 10px; }
-.lines-chart text.axis-name { font-size: 11px; font-weight: 600; }
-.lines-chart .iso { stroke: var(--rule); stroke-width: 1.2; }
-.lines-chart .iso-label { font-weight: 700; }
-.pd, .home-dot { transition: transform 0.8s ease-in-out; }
-.pd .dot { fill: var(--other); stroke: var(--surface); stroke-width: 1; }
-.pd.south .dot { fill: var(--south); }
-.pd.northeast .dot { fill: var(--northeast); }
-.pd.us .dot { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
-.pd .reach { fill: transparent; }
-.pd text { fill: var(--ink); font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 2.5px; }
-.pd.on .dot { stroke: var(--ink); stroke-width: 2.5; }
-.pd.on text { font-size: 15px; }
-.home-dot circle { fill: var(--volt); stroke: var(--on-light); stroke-width: 2.5; }
-.home-dot text { fill: var(--ink); font-size: 18px; font-weight: 700; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
-.legend i.dot { width: 0.75rem; height: 0.75rem; border: 0; border-radius: 50%; background: var(--other); vertical-align: -0.05rem; }
-.legend i.dot.south { background: var(--south); }
-.legend i.dot.northeast { background: var(--northeast); }
-@media (max-width: 700px) {
-  .lines-chart { padding: 0.8rem 0.6rem 0.5rem; }
-  .lines-chart text, .lines-chart text.axis-name, .pd text { font-size: 17px; }
-  .pd text { display: none; }
-  .pd.key text, .pd.on text { display: block; }
-  .pd.on text { font-size: 20px; }
-  .pd .dot { r: 7px; }
-  .home-dot circle { r: 12px; }
-  .home-dot text { font-size: 24px; }
-}
-@media (prefers-reduced-motion: reduce) { .pd, .home-dot { transition: none; } }
+/* price x electricity used = bill, every state, and the visitor's own home */
+.eq-rank { font-size: 1.1rem; font-weight: 600; border-left: 8px solid var(--volt); padding-left: 0.8rem; max-width: 48rem; }
+.eq-box { max-width: 52rem; }
+.eq-when { margin: 1.2rem 0 0.4rem; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; }
+table.eq th:first-child { width: 28%; }
+table.eq th:not(:first-child) { width: 24%; }
+table.eq td { padding-top: 0.4rem; padding-bottom: 0.4rem; }
+table.eq td span { display: block; font-variant-numeric: tabular-nums; }
+table.eq td i { display: block; height: 7px; margin-top: 0.2rem; border-radius: 0 2px 2px 0; background: var(--ink); transition: width 0.3s ease-out; }
+table.eq td:nth-child(2) i { background: var(--eq-price); }
+table.eq td:nth-child(3) i { background: var(--wire); }
+table.eq tr.us-row td { font-weight: 700; }
+table.data.eq tr.me td { background: var(--volt); color: var(--on-light); font-weight: 700; }
+table.eq tr.me td i, table.eq tr.me td:nth-child(n) i { background: var(--on-light); }
+@media (max-width: 560px) { .table-wrap table.eq td { padding: 0.4rem 0.45rem; } }
+@media (prefers-reduced-motion: reduce) { table.eq td i { transition: none; } }

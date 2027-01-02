@@ -7,7 +7,7 @@ import json
 import re
 
 from common import CONTENT_DIR, DIST_DIR, esc, fmt_cents, fmt_int, fmt_money, load_eia, load_json, month_name
-from components import checker_data, dumps, freshness, lines_chart, utility_name
+from components import checker_data, dumps, equation_table, freshness, utility_name
 
 CHECK_PAGE = "/calculators/electric-bill-check/"
 APPLIANCES = "/appliance-costs/"
@@ -89,7 +89,7 @@ class ExtraPages:
         ]
         body = (f'<h1>Is your electric bill too high?</h1><p class="lede">Compare your bill with the average home in your state for the same month, using official EIA data. '
                 f'Add your kWh and you also see why it differs: how much you use, or the price you pay.</p>{freshness(S)}'
-                f'{self.check_form()}{lines_chart(S)}{self.ad("in_content")}'
+                f'{self.check_form()}{equation_table(S, self.state_url)}{self.ad("in_content")}'
                 '<h2>How the comparison works</h2>'
                 '<p>The average bill is what all homes in a state paid for electricity in that month, divided by the number of residential customers. It includes delivery, fixed charges and most fees, so compare it with the full electricity total on your bill.</p>'
                 '<p>The difference between your bill and the average has two causes. The usage part is the gap in kWh times the average of the two prices. The price part is the gap in price times the average of the two usages. Together they add up exactly to the difference.</p>'
