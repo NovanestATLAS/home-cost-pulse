@@ -17,13 +17,14 @@ import re
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
 import share_images  # noqa: E402
 import summaries  # noqa: E402
-from common import (ASSETS_DIR, CONTENT_DIR, DATA_DIR, DIST_DIR, EIA_FILE, ROOT, SEED_FILE, SOLAR_FILE, add_months,  # noqa: E402
-                    esc, fmt_cents, fmt_int, fmt_money, load_config, load_json, load_states_meta, log,
+from components import bill_columns_svg, freshness, signed, tilemap, trend_svg, utility_name  # noqa: E402
+from extra_pages import APPLIANCES, CHECK_PAGE, DATA_PAGE, EIA_TABLE, ExtraPages  # noqa: E402
+from common import (ASSETS_DIR, CONTENT_DIR, DATA_DIR, DIST_DIR, ROOT, SEED_FILE, SOLAR_FILE, add_months,  # noqa: E402
+                    esc, fmt_cents, fmt_int, fmt_money, load_config, load_eia, load_json, load_states_meta, log,
                     month_name, month_short, ordinal, today)
 
 EVERYDAY = [
@@ -100,8 +101,8 @@ def kwh_day(kwh: float, monthly: bool = True) -> str:
 
 
 def faq_html(items, heading) -> str:
-    return (f'<h2>{esc(heading)}</h2><dl class="faq">'
-            + "".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in items) + "</dl>")
+    return (f'<h2 id="questions">{esc(heading)}</h2><div class="faq">'
+            + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in items) + "</div>")
 
 
 def faq_ld(items) -> dict:
@@ -133,48 +134,8 @@ def lines_html(r: dict) -> str:
     return h
 
 
-def trend_svg(series, us_series=None, name="", w=480, h=240):
-    """Inline SVG line chart of monthly prices. series = [(period, cents), ...] ascending."""
-    if len(series) < 2:
-        return ""
-    periods = sorted({p for p, _ in series} | {p for p, _ in (us_series or [])})
-    periods = [p for p in periods if p >= series[0][0]]
-    idx = {p: i for i, p in enumerate(periods)}
-    vals = [v for _, v in series] + [v for p, v in (us_series or []) if p in idx]
-    lo, hi = min(vals), max(vals)
-    span = max(hi - lo, 0.5)
-    lo, hi = lo - span * 0.12, hi + span * 0.12
-    L, R, T, B = 46, 58, 12, 28
-    pw, ph = w - L - R, h - T - B
-
-    def X(p):
-        return L + pw * idx[p] / max(len(periods) - 1, 1)
-
-    def Y(v):
-        return T + ph * (1 - (v - lo) / (hi - lo))
-
-    parts = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="{esc(name)}">']
-    for frac in (0, 0.5, 1):
-        v = lo + (hi - lo) * frac
-        y = Y(v)
-        parts.append(f'<line class="grid" x1="{L}" x2="{w - R}" y1="{y:.1f}" y2="{y:.1f}"/>')
-        parts.append(f'<text x="{L - 8}" y="{y + 4:.1f}" text-anchor="end">{v:.1f}¢</text>')
-    for p in (periods[0], periods[len(periods) // 2], periods[-1]):
-        parts.append(f'<text x="{X(p):.1f}" y="{h - 8}" text-anchor="middle">{month_short(p)}</text>')
-    if us_series:
-        pts = " ".join(f"{X(p):.1f},{Y(v):.1f}" for p, v in us_series if p in idx)
-        parts.append(f'<polyline class="series-us" points="{pts}"/>')
-    pts = " ".join(f"{X(p):.1f},{Y(v):.1f}" for p, v in series)
-    parts.append(f'<polyline class="series" points="{pts}"/>')
-    lp, lv = series[-1]
-    parts.append(f'<circle class="pt" cx="{X(lp):.1f}" cy="{Y(lv):.1f}" r="5"/>')
-    parts.append(f'<text class="label-strong" x="{X(lp) + 9:.1f}" y="{Y(lv) + 4:.1f}">{lv:.2f}¢</text>')
-    parts.append("</svg>")
-    return "".join(parts)
-
-
 # ---------------------------------------------------------------- site
-class Site:
+class Site(ExtraPages):
     def __init__(self, cfg, S, calcs):
         self.cfg, self.S, self.calcs = cfg, S, calcs
         self.pages: list[tuple[str, str, float]] = []
@@ -190,7 +151,18 @@ class Site:
         self.utils = load_json(DATA_DIR / "eia861_utilities.json", {}) or {}
         # Hand-written additions for single state pages (content/state_notes.json), e.g. Texas retail choice.
         self.notes = (load_json(CONTENT_DIR / "state_notes.json", {}) or {}).get("states", {})
+        self.guides: list[tuple[str, str]] = []
         self.has_bill_page = self.has_ev_page = False   # set in main() once those pages are built
+
+    faq_block = staticmethod(faq_html)
+    faq_ld = staticmethod(faq_ld)
+
+    def map_rows(self, prices=None):
+        """Tile map input. prices: {code: (price, change)} for a past month; default is the latest data."""
+        return [{"code": s["code"], "name": s["name"], "url": self.state_url(s),
+                 "price": prices[s["code"]][0] if prices else s["price"], "bill": None if prices else s["avg_bill"],
+                 "change": prices[s["code"]][1] if prices else s["change_pct"]}
+                for s in self.S["states"] if (not prices or s["code"] in prices)]
 
     def compare_list(self, skip=None) -> str:
         """Links to the all-state comparison pages that exist in this build."""
@@ -227,6 +199,7 @@ class Site:
             if f.is_file():
                 shutil.copy2(f, out / f.name)
                 self.v[f.name] = hashlib.sha1(f.read_bytes()).hexdigest()[:10]
+        shutil.copytree(ASSETS_DIR / "fonts", out / "fonts")   # self-hosted: no request to Google Fonts
         shutil.copy2(ASSETS_DIR / "favicon.svg", DIST_DIR / "favicon.svg")
         # Installable web app: the service worker must sit at the site root to cover every page.
         shutil.copy2(ASSETS_DIR / "sw.js", DIST_DIR / "sw.js")
@@ -310,7 +283,7 @@ class Site:
         else:
             first = (f"Yes. {name} lets most homes buy the supply part of their electricity from a competing supplier "
                      "instead of the utility's default rate. Your local utility still delivers the power and sends the bill.")
-        return (f'<h2>Can you choose your electricity supplier in {name}?</h2><p>{first}</p>'
+        return (f'<h2 id="supplier">Can you choose your electricity supplier in {name}?</h2><p>{first}</p>'
                 f'<p>Only the supply charge changes when you switch. The {price} average on this page covers supply and delivery together, for all homes. '
                 f'Compare current offers on {link}, run by the {esc(c["by"])}. Before you sign, check the contract length, any monthly or '
                 f'cancellation fee, and the rate after a fixed term ends.</p>{self.partner("electricity_plans", s)}')
@@ -345,9 +318,8 @@ class Site:
             f'<link rel="icon" href="{self.url("/favicon.svg")}" type="image/svg+xml">',
             f'<link rel="apple-touch-icon" href="{self.url("/apple-touch-icon.png")}">',
             f'<link rel="manifest" href="{self.url("/manifest.webmanifest")}">',
-            '<link rel="preconnect" href="https://fonts.googleapis.com">',
-            '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap">',
+            f'<link rel="preload" href="{self.url("/assets/fonts/public-sans-var.woff2")}" as="font" type="font/woff2" crossorigin>',
+            f'<link rel="preload" href="{self.url("/assets/fonts/barlow-condensed-600.woff2")}" as="font" type="font/woff2" crossorigin>',
             f'<link rel="stylesheet" href="{self.asset("style.css")}">',
         ]
         og = (self.og.get(og_key) if og_key else None) or self.og.get("default")
@@ -374,10 +346,10 @@ class Site:
         for item in ([self.crumbs_ld(crumbs)] if crumbs else []) + (ld or []):
             head.append(jsonld(item))
 
-        navlinks = [("Electricity rates", "/electricity-rates/", "Rates"), ("Calculators", "/calculators/", "Calculators"),
-                    ("Monthly reports", "/reports/", "Reports"), ("How we calculate", "/methodology/", "Methods")]
+        navlinks = [("Rates by state", "/electricity-rates/", "Rates"), ("Check your bill", CHECK_PAGE, "Bill check"),
+                    ("Calculators", "/calculators/", "Calculators"), ("Appliance costs", APPLIANCES, "Appliances"), ("Monthly reports", "/reports/", "Reports")]
         if self.S["mode"] != "live":
-            navlinks = [n for n in navlinks if n[1] != "/reports/"]
+            navlinks = [n for n in navlinks if n[1] not in ("/reports/", CHECK_PAGE)]
         current = ' aria-current="page"'
         # Phones show the short label so the whole menu fits on one line; aria-label keeps the full name.
         nav_html = "".join(
@@ -396,10 +368,16 @@ class Site:
                         f"data-cf-beacon='{{\"token\": \"{esc(an['cloudflare_token'])}\"}}'></script>")
 
         year = today().year
+        cols = [("Compare states", [("Electricity rates", "/electricity-rates/"), ("Average electric bill", BILL_PAGE), ("EV charging cost", EV_PAGE)]
+                 + ([("Monthly reports", "/reports/")] if self.S["mode"] == "live" else [])),
+                ("Work out a cost", ([("Is your bill too high?", CHECK_PAGE)] if self.has_check else [])
+                 + [(c["h1"], f'/calculators/{c["slug"]}/') for c in self.calcs if c["group"] == "energy"] + [("Appliance costs", APPLIANCES)]),
+                ("About the site", [("How we calculate", "/methodology/"), ("Download the data", DATA_PAGE), ("About", "/about/"), ("Contact", "/contact/"),
+                                    ("Privacy", "/privacy/"), ("Terms", "/terms/")])]
+        foot_nav = "".join(f'<nav aria-label="{esc(h)}"><h2>{esc(h)}</h2><ul>' + "".join(f'<li><a href="{self.url(u)}">{esc(lbl)}</a></li>' for lbl, u in links) + "</ul></nav>"
+                           for h, links in cols)
         footer = (
-            '<footer class="site-footer"><div class="wrap">'
-            f'<nav aria-label="Site"><a href="{self.url("/about/")}">About</a><a href="{self.url("/methodology/")}">How we calculate</a>'
-            f'<a href="{self.url("/privacy/")}">Privacy</a><a href="{self.url("/terms/")}">Terms</a><a href="{self.url("/contact/")}">Contact</a></nav>'
+            f'<footer class="site-footer"><div class="wrap"><div class="foot-cols">{foot_nav}</div>'
             f"<p>Electricity data: U.S. Energy Information Administration (public domain). Solar estimates: PVWatts, National Laboratory of the Rockies. "
             f"All figures are estimates for planning, not quotes or financial advice.</p>"
             f"<p>© {year} {esc(cfg.get('publisher_name', cfg['site_name']))}. Not affiliated with any government agency or utility.</p>"
@@ -452,13 +430,17 @@ class Site:
         dom = f"f-{cid}-{fid}"
         help_html = f'<p class="help" id="{dom}-h">{esc(f["help"])}</p>' if f.get("help") else ""
         described = f' aria-describedby="{dom}-h"' if f.get("help") else ""
+        # "when": {"basis": "tariff"} shows the field only while that choice is selected (site.js).
+        cond = next(iter(f["when"].items())) if f.get("when") else None
+        hidden = cond and next((x.get("default") for x in calc["fields"] if x["id"] == cond[0]), None) != cond[1]
+        when = f' data-when="{esc(cond[0])}={esc(cond[1])}"{" hidden" if hidden else ""}' if cond else ""
         if f["type"] == "state":
             return (f'<div class="field"><label for="{dom}">{esc(f["label"])}</label>'
                     f'<select id="{dom}" name="state" data-role="state">{self.state_options()}</select></div>')
         if f["type"] == "select":
             opts = "".join(f'<option value="{esc(o["value"])}"{" selected" if o["value"] == f.get("default") else ""}>{esc(o["label"])}</option>' for o in f["options"])
             sets = f' data-sets="{esc(f["sets"])}"' if f.get("sets") else ""
-            return (f'<div class="field"><label for="{dom}">{esc(f["label"])}</label>'
+            return (f'<div class="field"{when}><label for="{dom}">{esc(f["label"])}</label>'
                     f'<select id="{dom}" name="{fid}"{sets}{described}>{opts}</select>{help_html}</div>')
         if f["type"] == "checkbox":
             checked = " checked" if f.get("default") else ""
@@ -479,7 +461,7 @@ class Site:
         kind_attr = f' data-kind="{kind}"' if kind else ""
         unit_html = f'<span class="unit"{kind_attr}>{unit}</span>' if unit else ""
         only = f' data-only="{esc(f["only"])}"' if f.get("only") else ""   # shown in one unit system only
-        return (f'<div class="field"{only}><label for="{dom}">{esc(f["label"])}</label>'
+        return (f'<div class="field"{only}{when}><label for="{dom}">{esc(f["label"])}</label>'
                 f'<div class="input-unit"><input {" ".join(attrs)}{described}>{unit_html}</div>{help_html}</div>')
 
     def calc_page(self, calc):
@@ -496,11 +478,14 @@ class Site:
         basis = f"Rates: EIA, {month_name(S['latest_period'])}" if calc["group"] == "energy" else "Estimate"
         how = "".join(f"<p>{esc(p)}</p>" for p in calc["how"])
         tips = "<ul>" + "".join(f"<li>{esc(t)}</li>" for t in calc["tips"]) + "</ul>"
-        faqs = '<dl class="faq">' + "".join(f"<dt>{esc(q['q'])}</dt><dd>{esc(q['a'])}</dd>" for q in calc["faqs"]) + "</dl>"
+        faqs = [(q["q"], q["a"]) for q in calc["faqs"]]
         by_id = {c["id"]: c for c in self.calcs}
         related = '<ul class="calc-list">' + "".join(
             f'<li><a href="{self.url("/calculators/" + by_id[r]["slug"] + "/")}">{esc(by_id[r]["h1"])}</a><span>{esc(by_id[r]["short"])}</span></li>'
-            for r in calc["related"] if r in by_id) + "</ul>"
+            for r in calc["related"] if r in by_id)
+        if self.has_check:
+            related += f'<li><a href="{self.url(CHECK_PAGE)}">Is your electric bill too high?</a><span>Your bill against the average home, same state, same month.</span></li>'
+        related += f'<li><a href="{self.url(APPLIANCES)}">What appliances cost to run</a><span>21 appliances at your state\'s price.</span></li></ul>'
         example_text = ""
         if ex and "error" not in ex:
             example_text = (f'<h2>Worked example</h2><p>With the starting values shown in the form'
@@ -516,16 +501,16 @@ class Site:
             states_block = ('<h2>Prices by state</h2><p>Pick a state in the form above, or open its page for the full picture: '
                             f'price history, average bill and what everyday appliances cost there.{see}</p>' + self.states_grid())
         partner = self.partner("solar_quotes") if calc["id"] == "solar-payback" else ""
-        body = (f'<h1>{esc(calc["h1"])}</h1><p class="lede">{esc(calc["intro"])}</p>'
+        body = (f'<h1>{esc(calc["h1"])}</h1><p class="lede">{esc(calc["intro"])}</p>{freshness(S)}'
                 f'<div class="calc-layout"><form class="calc" data-calc="{calc["id"]}" novalidate>{units}{fields}'
                 '<noscript><p class="note">This calculator needs JavaScript. The result on the right is a worked example with the starting values.</p></noscript></form>'
                 f'<div class="receipt"><div class="receipt-head"><strong>Your estimate</strong><span>{esc(basis)}</span></div>'
                 f'<div data-receipt-for="{calc["id"]}" aria-live="polite">{example_html}</div></div></div>'
                 f'{partner}{self.ad("in_content")}<h2>How it is calculated</h2>{how}{example_text}<h2>Tips</h2>{tips}'
-                f'<h2>Questions</h2>{faqs}{states_block}<h2>Related calculators</h2>{related}{self.ad("bottom")}')
+                f'{faq_html(faqs, "Common questions")}{states_block}<h2>Related calculators</h2>{related}{self.ad("bottom")}{self.sources()}')
         ld = [{"@context": "https://schema.org", "@type": "WebApplication", "name": calc["h1"],
                "url": self.abs(path), "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any",
-               "description": calc["description"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]
+               "description": calc["description"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, faq_ld(faqs)]
         html = self.layout(path=path, title=calc["title"], description=calc["description"], body=body,
                            crumbs=[("Home", "/"), ("Calculators", "/calculators/"), (calc["h1"], None)],
                            ld=ld, og_key=f"calc:{calc['id']}", scripts=("calc-core.js", "site.js"),
@@ -556,20 +541,24 @@ class Site:
                 f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
                 for c in self.calcs if c["group"] == g) + "</ul>"
         body = ('<h1>Electricity cost calculators</h1><p class="lede">Free calculators for what electricity costs your home. '
-                'Each one loads your state\'s latest official electricity price, and you can type your own rate instead.</p>'
-                f'{group("energy")}')
+                'Each one loads your state\'s latest official electricity price, and you can type your own rate instead.</p>' + freshness(self.S)
+                + '<ul class="calc-list">' + "".join(f'<li><a href="{self.url(u)}">{esc(a)}</a><span>{esc(b)}</span></li>' for u, a, b in
+                   ([(CHECK_PAGE, "Is your electric bill too high?", "Your bill against the average home, same state, same month.")] if self.has_check else []))
+                   + group("energy").replace('<ul class="calc-list">', "", 1)
+                + f'<h2>Running costs, already worked out</h2><p><a href="{self.url(APPLIANCES)}">What appliances cost to run</a>: 21 appliances at your state\'s price, with guides to '
+                + ", ".join(f'<a href="{self.url(u)}">{esc(n.lower())}s</a>' for u, n in self.guides) + ".</p>" + self.sources())
         html = self.layout(path="/calculators/", title="Electricity Cost Calculators: Bill, Appliances, EV Charging and Solar",
                            description="Free calculators for your electric bill, appliance running costs, EV charging and solar payback, using each state's latest official electricity price.",
                            body=body, crumbs=[("Home", "/"), ("Calculators", None)], nav="/calculators/")
-        self.write("/calculators/", html, 0.8, lastmod=self.content_date)
+        self.write("/calculators/", html, 0.8, lastmod=self.mixed_lastmod())
 
     # ------------------------------------------------------------ states
     def state_page(self, s):
         S, us, n = self.S, self.S["us"], self.S["count"]
         path = f"/electricity-rates/{s['slug']}/"
-        mname = month_name(s["period"])
+        mname, name = month_name(s["period"]), esc(s["name"])
         vs = pct_phrase(s["vs_us_pct"])
-        first = (f"Homes in {s['name']} paid an average of <strong>{fmt_cents(s['price'])} per kWh</strong> in {mname}, "
+        first = (f"Homes in {name} paid an average of <strong>{fmt_cents(s['price'])} per kWh</strong> in {mname}, "
                  f"{vs} the U.S. average of {fmt_cents(us['price'])}. That is {rank_phrase(s['rank'], n)} "
                  f"among the 50 states and D.C.")
         change = ""
@@ -578,90 +567,101 @@ class Site:
             change = f' The price is <span class="{cls}">{change_phrase(s["change_pct"])}</span> {esc(s["change_label"])}.'
         bill_box = ""
         if s["avg_kwh"] and s["avg_bill"]:
-            bill_box = (f'<div class="receipt"><div class="receipt-head"><strong>The average {esc(s["name"])} home</strong>'
+            # usage x 12-month price = 12-month bill, so the three figures agree; the latest month's price is shown apart.
+            bill_box = (f'<div class="receipt"><div class="receipt-head"><strong>The average {name} home</strong>'
                         f'<span>{esc(s["usage_basis"])}</span></div><dl class="lines">'
                         f'<div class="line"><dt>Electricity used per month</dt><dd>{fmt_int(s["avg_kwh"])} kWh</dd></div>'
                         f'<div class="line"><dt>Electricity used per day</dt><dd>{kwh_day(s["avg_kwh"])} kWh</dd></div>'
-                        f'<div class="line"><dt>U.S. average home</dt><dd>{fmt_int(us["avg_kwh"])} kWh</dd></div>'
-                        f'<div class="line"><dt>Average monthly bill</dt><dd>{fmt_money(s["avg_bill"])}</dd></div>'
-                        f'</dl><p class="total"><span>Same usage at the {esc(month_short(s["period"]))} price</span>'
-                        f'<strong>{fmt_money(s["bill_now"])}</strong></p>'
-                        f'<p class="note">Bills are revenue divided by customers, so they include the fixed charges and fees utilities collect.</p></div>')
+                        f'<div class="line"><dt>Average price over that time</dt><dd>{fmt_cents(s["price_12m"])}</dd></div>'
+                        f'</dl><p class="total"><span>Average monthly bill</span><strong>{fmt_money(s["avg_bill"])}</strong></p>'
+                        f'<dl class="lines extra"><div class="line"><dt>U.S. average bill</dt><dd>{fmt_money(us["avg_bill"])}</dd></div></dl>'
+                        f'<p class="note">At the {esc(month_short(s["period"]))} price of {fmt_cents(s["price"])}, the same usage would cost {fmt_money(s["bill_now"])} a month. '
+                        'Bills include the fixed charges and fees utilities collect.</p></div>')
         price_note = f'<p class="callout">{self.fill(s, self.note(s, "price_note"))}</p>' if self.note(s, "price_note") else ""
-        top = (f'<div class="state-top"><div><h1>{esc(s["name"])} electricity rates and average bill</h1>'
-               f'<p class="muted">Residential price in {esc(s["name"])} ({esc(s["code"])}), {esc(mname)}</p>{meter(s["price"])}'
-               f'<p>{first}{change}</p>{price_note}</div>{bill_box}</div>')
+        top = (f'<div class="state-top"><div><h1>{name} electricity rates and average bill</h1>{freshness(S)}'
+               f'<p class="muted meter-label">Residential price in {name} ({esc(s["code"])}), {esc(mname)}</p>{meter(s["price"])}'
+               f'<p>{first}{change}</p></div>{bill_box}</div>{price_note}')
+
+        check = ""
+        if self.has_check and len(s["monthly"]) >= 12:
+            check = (f'<h2 id="check">Is your {name} bill too high?</h2><p>Compare it with the average {name} home for the same month.</p>{self.check_form(s)}')
 
         chart = ""
         if len(s["trend"]) >= 6:
-            us_tr = us["trend"]
-            name = (f"Line chart: {s['name']} residential electricity price from {month_name(s['trend'][0][0])} to "
-                    f"{month_name(s['trend'][-1][0])}, ending at {s['trend'][-1][1]:.2f} cents per kWh, with the U.S. average for comparison.")
-            rows = "".join(f'<tr><td>{month_name(p)}</td><td class="r">{v:.2f}¢</td></tr>' for p, v in reversed(s["trend"][-24:]))
-            chart = (f'<h2>Price over the last {len(s["trend"])} months</h2><figure class="chart">{trend_svg(s["trend"], us_tr, name)}'
-                     f'<figcaption class="legend"><span><i></i>{esc(s["name"])}</span><span><i class="us"></i>U.S. average</span></figcaption></figure>'
-                     f'<details><summary>Show the monthly numbers</summary><div class="table-wrap"><table class="data"><thead><tr><th>Month</th><th class="r">Price</th></tr></thead>'
+            cname = (f"Line chart: {s['name']} residential electricity price from {month_name(s['trend'][0][0])} to "
+                     f"{month_name(s['trend'][-1][0])}, ending at {s['trend'][-1][1]:.2f} cents per kWh, with the U.S. average for comparison.")
+            rows = "".join(f'<tr><td>{month_name(p)}</td><td class="r">{v:.2f}¢</td></tr>' for p, v in reversed(s["trend"]))
+            tr = s["trend"]
+            lo3, hi3 = min(tr, key=lambda r: r[1]), max(tr, key=lambda r: r[1])
+            chart = (f'<h2 id="trend">{name} price over {len(tr)} months</h2><p>The lowest month was {month_name(lo3[0])} at <strong>{fmt_cents(lo3[1])}</strong>, '
+                     f'the highest {month_name(hi3[0])} at <strong>{fmt_cents(hi3[1])}</strong>.</p>'
+                     f'<figure class="chart">{trend_svg(tr, us["trend"], cname, s["name"])}'
+                     f'<figcaption class="legend"><span><i></i>{name}</span><span><i class="us"></i>U.S. average</span></figcaption></figure>'
+                     f'<details class="numbers"><summary>Price for each month</summary><div class="table-wrap"><table class="data"><thead><tr><th>Month</th><th class="r">Price</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div></details>')
+        by_month = self.bills_by_month(s, f'{s["name"]} electric bill by month', f'the average {s["name"]} bill')
+        charts = f'<div class="split charts"><section>{by_month}</section><section>{chart}</section></div>' if by_month and chart else by_month + chart
 
         p = s["price"] / 100
-        ev_rows = "".join(f'<tr><td>{esc(lbl)}<br><span class="small muted">{esc(note)}</span></td><td class="r">{fmt_int(k)} kWh</td>'
-                          f'<td class="r">{fmt_money(k * p)}</td></tr>' for lbl, k, note in EVERYDAY)
-        everyday = (f'<h2>What everyday things cost in {esc(s["name"])}</h2><p>At {fmt_cents(s["price"])} per kWh, before any fixed monthly charge:</p>'
+        ev_rows = "".join(f'<tr><td>{esc(lbl)}<br><span class="small muted">{esc(note)}</span></td>'
+                          f'<td class="r">{fmt_int(k)} kWh</td><td class="r">{fmt_money(k * p)}</td></tr>' for lbl, k, note in EVERYDAY)
+        everyday = (f'<h2 id="everyday">What everyday things cost in {name}</h2><p>At the average {name} price of {fmt_cents(s["price"])} per kWh, which already spreads fixed charges over every kWh.</p>'
                     f'<div class="table-wrap"><table class="data"><thead><tr><th>Item</th><th class="r">Energy</th><th class="r">Cost</th></tr></thead>'
                     f'<tbody>{ev_rows}</tbody></table></div>'
                     f'<p class="small muted">Thermostat-controlled appliances cycle on and off, so real use is often lower. '
-                    f'<a href="{self.url("/calculators/appliance-energy-cost/")}#state={s["code"]}">Price your own appliance</a>.</p>')
+                    f'<a href="{self.url(APPLIANCES)}#state={s["code"]}">See {name} costs for 21 appliances</a>, or '
+                    f'<a href="{self.url("/calculators/appliance-energy-cost/")}#state={s["code"]}">price your own</a>.</p>')
 
         solar = ""
         if s["solar"]:
             pk = s["solar"]["per_kw"]
-            solar = (f'<h2>Rooftop solar in {esc(s["name"])}</h2><p>A 1 kW rooftop system near {esc(s["solar"]["city"])} produces about '
-                     f'<strong>{fmt_int(pk)} kWh a year</strong>, according to the NLR PVWatts model. At {esc(s["name"])}\'s average price that output is worth about '
-                     f'{fmt_money(pk * p, 0)} a year per kW. A typical 7 kW system would make about {fmt_int(pk * 7)} kWh, worth about {fmt_money(pk * 7 * p, 0)} a year.</p>'
+            solar = (f'<h2 id="solar">Rooftop solar in {name}</h2><p>A 1 kW rooftop system near {esc(s["solar"]["city"])} produces about '
+                     f'<strong>{fmt_int(pk)} kWh a year</strong>, according to the PVWatts model. A 7 kW system would make about {fmt_int(pk * 7)} kWh, '
+                     f'worth up to {fmt_money(pk * 7 * p, 0)} a year at {name}\'s average price.</p>'
+                     f'<p>"Up to", because solar does not remove the fixed part of a bill, and some utilities pay less for power you send back than they charge for power you buy.</p>'
                      f'<p class="callout">The 30% federal tax credit for solar you buy (Section 25D) ended on December 31, 2025. '
                      f'<a href="{self.url("/calculators/solar-payback/")}#state={s["code"]}">Work out payback with your own quote</a>.</p>'
                      + self.partner("solar_quotes", s))
+        both = f'<div class="split"><section>{everyday}</section><section>{solar}</section></div>' if solar else everyday
 
         peers = sorted([x for x in S["states"] if x["region"] == s["region"] and x["price"]], key=lambda x: x["price"])
         current_row = ' class="is-current"'
         peer_rows = "".join(
-            f'<tr{current_row if x["code"] == s["code"] else ""}><td>'
+            f'<tr{current_row if x["code"] == s["code"] else ""}><td data-v="{esc(x["name"])}">'
             + (esc(x["name"]) if x["code"] == s["code"] else f'<a href="{self.state_url(x)}">{esc(x["name"])}</a>')
-            + f'</td><td class="r">{fmt_cents(x["price"])}</td><td class="r">{fmt_money(x["avg_bill"], 0) if x["avg_bill"] else "-"}</td></tr>'
+            + f'</td><td class="r" data-v="{x["price"]:.2f}">{fmt_cents(x["price"])}</td><td class="r" data-v="{x["avg_bill"] or 0:.2f}">{fmt_money(x["avg_bill"], 0) if x["avg_bill"] else "-"}</td>'
+            f'<td class="r" data-v="{x["change_pct"] or 0:.2f}">{signed(x["change_pct"]) if x["change_pct"] is not None else "-"}</td></tr>'
             for x in peers)
-        region = (f'<h2>{esc(s["name"])} compared with the {esc(s["region"])}</h2><div class="table-wrap"><table class="data"><thead><tr>'
-                  f'<th>State</th><th class="r">Price</th><th class="r">Average bill</th></tr></thead><tbody>{peer_rows}</tbody></table></div>')
+        region = (f'<h2 id="region">{name} compared with the {esc(s["region"])}</h2><div class="table-wrap"><table class="data" data-sortable><thead><tr>'
+                  '<th data-sort="text"><button type="button">State</button></th><th class="r" data-sort="num" aria-sort="ascending"><button type="button">Price</button></th>'
+                  '<th class="r" data-sort="num"><button type="button">Average bill</button></th><th class="r" data-sort="num"><button type="button">Change</button></th>'
+                  f'</tr></thead><tbody>{peer_rows}</tbody></table></div>')
 
-        mini_calc = (f'<h2>Estimate your {esc(s["name"])} bill</h2>'
-                     f'<div class="calc-layout"><form class="calc" data-calc="electric-bill" novalidate>'
-                     f'<input type="hidden" name="state" value="{s["code"]}">'
-                     f'<div class="field"><label for="m-kwh">Your monthly usage</label><div class="input-unit"><input id="m-kwh" name="kwh" type="number" inputmode="decimal" min="0" step="1" value="{round(s["avg_kwh"] or 900)}"><span class="unit">kWh</span></div></div>'
-                     f'<div class="field"><label for="m-price">Price per kWh</label><div class="input-unit"><input id="m-price" name="price" type="number" inputmode="decimal" min="0" step="0.01" value="{s["price"]:.2f}"><span class="unit">¢</span></div></div>'
-                     f'<div class="field"><label for="m-fixed">Fixed monthly charge</label><div class="input-unit"><input id="m-fixed" name="fixed" type="number" inputmode="decimal" min="0" step="0.01" value="0"><span class="unit">$</span></div>'
-                     f'<p class="help">Check your bill for a customer or service charge.</p></div></form>'
-                     f'<div class="receipt"><div class="receipt-head"><strong>Your estimate</strong><span>{esc(s["name"])}</span></div>'
-                     f'<div data-receipt-for="electric-bill" aria-live="polite"><p class="note">Enter your usage to see the estimate.</p></div></div></div>')
-
-        tools = ('<h2>Tools with ' + esc(s["name"]) + ' prices loaded</h2><ul class="calc-list">' + "".join(
+        tools = ('<h2 id="tools">Tools with ' + name + ' prices loaded</h2><ul class="calc-list">' + "".join(
             f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}#state={s["code"]}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
             for c in self.calcs if c["group"] == "energy") + "</ul>")
-        sources = (f'<div class="sources"><p>Source: {esc(S["source_note"])}. '
-                   f'Average bill and usage: {esc(s["usage_basis"])}, computed from EIA revenue, sales and customer counts.</p>'
-                   + (f'<p>Solar: PVWatts v8 by the National Laboratory of the Rockies, 1 kW fixed roof system, 20° tilt, facing south, 14% losses.</p>' if s["solar"] else "")
-                   + "".join(f'<p>{esc(x["label"])}: <a href="{esc(x["url"])}" rel="noopener">{esc(x["url"].split("//", 1)[-1].rstrip("/"))}</a></p>'
-                             for x in (self.note(s, "sources", []) or []) if x.get("url", "").startswith("https://"))
-                   + f'<p><a href="{self.url("/methodology/")}">How we calculate</a>. Page updated {esc(self.build_date)}.</p></div>')
+        extra = (f'<p>{name}: <a href="https://www.eia.gov/electricity/state/{s["slug"].replace("-", "")}/" rel="noopener">EIA state electricity profile</a>. '
+                 f'Average bill and usage: {esc(s["usage_basis"])}, computed from EIA revenue, sales and customer counts.</p>'
+                 + ('<p>Solar: PVWatts v8 by the National Laboratory of the Rockies, 1 kW fixed roof system, 20° tilt, facing south, 14% losses.</p>' if s["solar"] else "")
+                 + "".join(f'<p>{esc(x["label"])}: <a href="{esc(x["url"])}" rel="noopener">{esc(x["url"].split("//", 1)[-1].rstrip("/"))}</a></p>'
+                           for x in (self.note(s, "sources", []) or []) if x.get("url", "").startswith("https://")))
 
-        choice = self.choice_block(s)
-        by_month = self.bills_by_month(s, f'{s["name"]} electric bill by month', f'the average {s["name"]} bill')
+        choice, notes = self.choice_block(s), self.note_sections(s)
+        utils = self.utility_block(s)
         faqs = self.state_faqs(s)
-        compare = f'<h2>Compare {esc(s["name"])} with other states</h2>{self.compare_list()}'
-        body = (top + self.ad("top") + chart + by_month + self.utility_block(s) + choice + self.note_sections(s) + everyday + self.ad("in_content") + solar + mini_calc + tools + region
-                + faq_html(faqs, f'{s["name"]} electricity: common questions') + compare + self.ad("bottom") + sources)
+        compare = f'<h2>Compare {name} with other states</h2>{self.compare_list()}'
+        supplier_id = "supplier" if choice else ((self.note(s, "sections") or [{}])[0].get("id", "") if notes else "")
+        jump = [("check", "Check your bill", check), ("by-month", "Bill by month", by_month), ("trend", "Price trend", chart), ("utilities", "Utilities", utils),
+                (supplier_id, "Choosing a supplier", supplier_id), ("everyday", "Appliance costs", True), ("solar", "Solar", solar), ("region", f'{s["region"]} states', True), ("questions", "Questions", True)]
+        jump_html = ('<nav class="jump" aria-label="On this page"><ul>' + "".join(f'<li><a href="#{i}">{esc(lbl)}</a></li>' for i, lbl, on in jump if on) + "</ul></nav>")
+        body = (top + jump_html + self.ad("top") + check + charts + utils + choice + notes + self.ad("in_content") + both + tools + region
+                + faq_html(faqs, f'{s["name"]} electricity: common questions') + compare + self.ad("bottom") + self.sources(extra))
+        if check:
+            body += self.check_json([s["code"]])
         bill_txt = f"Average bill {fmt_money(s['avg_bill'], 0)} a month. " if s["avg_bill"] else ""
         # Most searches that show these pages ask for the average bill ("average electric bill in ..."),
         # so the description answers that first, then the rate (Search Console, Dec 2026).
-        extra = "bills by month, EV charging costs and supplier choice" if choice else "bills by month, EV charging costs and solar output"
+        extra_desc = "bills by month, EV charging costs and supplier choice" if choice else "bills by month, EV charging costs and solar output"
         if s["avg_bill"] and s["avg_kwh"]:
             # Generic searches ("kwh cost", "electric bill per month") also land on state pages, so the
             # description gives the U.S. figures too (Search Console, Dec 21 2026).
@@ -670,7 +670,7 @@ class Site:
                     f"U.S. average: {fmt_money(us['avg_bill'], 0)} a month at {fmt_cents(us['price'])}.")
         else:
             desc = (f"{s['name']} ({s['code']}) homes paid {fmt_cents(s['price'])} per kWh in {mname}, {vs} the U.S. average. {bill_txt}"
-                    f"See {extra}.")
+                    f"See {extra_desc}.")
         trend_cov = f"{s['trend'][0][0]}/{s['trend'][-1][0]}" if s["trend"] else s["period"]
         ld = [{"@context": "https://schema.org", "@type": "Dataset",
                "name": f"{s['name']} residential electricity price and average bill",
@@ -679,7 +679,7 @@ class Site:
                "creator": {"@type": "Organization", "name": "U.S. Energy Information Administration", "url": "https://www.eia.gov"},
                "license": "https://www.eia.gov/about/copyrights_reuse.php",
                "spatialCoverage": {"@type": "Place", "name": f"{s['name']}, United States"},
-               "temporalCoverage": trend_cov,
+               "temporalCoverage": trend_cov, "dateModified": self.data_lastmod(),
                "variableMeasured": ["Average residential electricity price (cents per kWh)", "Average monthly usage (kWh)", "Average monthly bill (USD)"]},
               faq_ld(faqs)]
         # The numbers in the title are what searchers compare in the results page.
@@ -702,15 +702,18 @@ class Site:
         if not rows:
             return ""
         year = self.utils.get("year")
+
+        def nm(u):
+            return utility_name(u["name"], s["code"])
         trs = "".join(
-            f'<tr><td>{esc(u["name"])}</td><td class="r">{fmt_cents(u["price"])}</td><td class="r">{fmt_money(u["avg_bill"], 0)}</td>'
+            f'<tr><td data-v="{esc(nm(u)[0])}">{esc(nm(u)[0])}{f"<br><span class=\'small muted\'>{esc(nm(u)[1])}</span>" if nm(u)[1] else ""}</td><td class="r">{fmt_cents(u["price"])}</td><td class="r">{fmt_money(u["avg_bill"], 0)}</td>'
             f'<td class="r">{fmt_int(u["avg_kwh"])} kWh</td><td class="r">{fmt_int(u["customers"])}</td></tr>' for u in rows)
         lo = min(rows, key=lambda u: u["price"])
         hi = max(rows, key=lambda u: u["price"])
         spread = ""
         if len(rows) > 1 and hi["price"] - lo["price"] >= 0.5:
-            spread = (f' Among them, {esc(lo["name"])} had the lowest average price ({fmt_cents(lo["price"])}) and '
-                      f'{esc(hi["name"])} the highest ({fmt_cents(hi["price"])}).')
+            spread = (f' Among them, {esc(nm(lo)[0])} had the lowest average price ({fmt_cents(lo["price"])}) and '
+                      f'{esc(nm(hi)[0])} the highest ({fmt_cents(hi["price"])}).')
         c = self.choice.get(s["code"])
         required = bool(c and c.get("kind") == "required")
         word, words = ("provider", "electricity providers") if required else ("utility", "utilities")
@@ -718,10 +721,10 @@ class Site:
         if c:
             choice = (" Where homes can choose a supplier, the local utility still delivers the power; "
                       "companies that only deliver it are not listed.")
-        return (f'<h2>Electric rates by {word} in {esc(s["name"])}</h2>'
+        return (f'<h2 id="utilities">Electric rates by {word} in {esc(s["name"])}</h2>'
                 f'<p>What residential customers of {esc(s["name"])}\'s largest {words} paid on average in {year}, '
                 f'for customers who buy both their power and its delivery from one company.{spread}</p>'
-                f'<div class="table-wrap"><table class="data"><thead><tr><th>{word.capitalize()}</th><th class="r">Price per kWh</th>'
+                f'<div class="table-wrap" tabindex="0" role="region" aria-label="Electric rates by {word}"><table class="data"><thead><tr><th>{word.capitalize()}</th><th class="r">Price per kWh</th>'
                 '<th class="r">Average bill</th><th class="r">Usage per month</th><th class="r">Customers</th></tr></thead>'
                 f'<tbody>{trs}</tbody></table></div>'
                 f'<p class="small muted">Yearly averages from EIA Form 861 ({year}): residential revenue divided by kWh sold and by customers, '
@@ -745,12 +748,15 @@ class Site:
             f'<tr><td>{month_short(r["period"])}</td><td class="r"><strong>{fmt_money(r["bill"], 0)}</strong></td>'
             f'<td class="r">{fmt_int(r["kwh"])} kWh</td><td class="r">{fmt_cents(r["price"]) if r["price"] else "-"}</td></tr>'
             for r in reversed(m))
-        return (f'<h2>{esc(heading)}</h2><p>Over the {len(m)} months to {month_name(m[-1]["period"])}, {esc(who)} ranged from '
+        own = s["code"] != "US"
+        legend = (f'<figcaption class="legend"><span><i class="box"></i>{esc(s["name"])}</span><span><i class="tick"></i>U.S. average, same month</span></figcaption>' if own else "")
+        return (f'<h2 id="by-month">{esc(heading)}</h2><p>Over the {len(m)} months to {month_name(m[-1]["period"])}, {esc(who)} ranged from '
                 f'<strong>{fmt_money(lo["bill"], 0)}</strong> in {month_name(lo["period"])} to <strong>{fmt_money(hi["bill"], 0)}</strong> '
-                f'in {month_name(hi["period"])}. Usage rises and falls with the seasons, and the bill follows it.</p>'
-                '<div class="table-wrap"><table class="data"><thead><tr><th>Month</th><th class="r">Bill</th><th class="r">Usage</th>'
+                f'in {month_name(hi["period"])}.</p>'
+                f'<figure class="chart">{bill_columns_svg(m, self.S["us"]["monthly"] if own else None, s["name"])}{legend}</figure>'
+                '<details class="numbers"><summary>Bill, usage and price for each month</summary><div class="table-wrap"><table class="data"><thead><tr><th>Month</th><th class="r">Bill</th><th class="r">Usage</th>'
                 f'<th class="r">Price</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                '<p class="small muted">Bill: the average for that month. Each month: residential revenue and kWh sold, divided by the number of residential customers (EIA).</p>')
+                '<p class="small muted">Residential revenue and kWh sold each month, divided by the number of residential customers (EIA).</p></details>')
 
     def state_faqs(self, s):
         """Questions people search for, answered only with this page's own numbers."""
@@ -776,7 +782,7 @@ class Site:
             out.append((f"How many kWh does the average {name} home use per day?",
                         f"About {day} kWh a day, or {fmt_int(s['avg_kwh'])} kWh a month, {self.basis_words(s['usage_basis'])}. "
                         f"The U.S. average home uses about {kwh_day(us['avg_kwh'])} kWh a day.{peak} "
-                        f"At {fmt_cents(s['price'])} per kWh, {day} kWh costs about {fmt_money(float(day.replace(',', '')) * s['price'] / 100)} a day before fixed charges."))
+                        f"At {fmt_cents(s['price'])} per kWh, {day} kWh costs about {fmt_money(float(day.replace(',', '')) * s['price'] / 100)} a day, fixed charges included."))
         last12 = (s.get("trend") or [])[-12:]
         if len(last12) >= 9:
             hi = max(last12, key=lambda r: r[1])
@@ -792,7 +798,7 @@ class Site:
         urows = self.utility_rows(s)
         if urows:
             yr = self.utils.get("year")
-            parts = "; ".join(f"{u['name']}, {fmt_cents(u['price'])} per kWh and {fmt_money(u['avg_bill'], 0)} a month"
+            parts = "; ".join(f"{utility_name(u['name'], s['code'])[0]}, {fmt_cents(u['price'])} per kWh and {fmt_money(u['avg_bill'], 0)} a month"
                               for u in urows[:3])
             c = self.choice.get(s["code"])
             words = "electricity providers" if (c and c.get("kind") == "required") else "utilities"
@@ -820,7 +826,7 @@ class Site:
                     f"{fmt_money(EV_KWH_PER_100 * 10 * p, 0)} for 1,000 miles, for an EV that goes {EV_MI_PER_KWH:g} miles per kWh with "
                     f"{EV_LOSS * 100:.0f}% charging losses. Public fast chargers usually cost more per kWh than charging at home."))
         out.append((f"How much does 1,000 kWh of electricity cost in {name}?",
-                    f"About {fmt_money(1000 * p, 0)} at the {mname} average price of {price} per kWh, before any fixed monthly customer charge."
+                    f"About {fmt_money(1000 * p, 0)} at the {mname} average price of {price} per kWh. That price already spreads typical fixed charges over every kWh."
                     + (f" The average {name} home uses about {fmt_int(s['avg_kwh'])} kWh a month." if s["avg_kwh"] else "")))
         c = self.choice.get(s["code"])
         if c:
@@ -903,7 +909,7 @@ class Site:
              "Open your state's page for its bill month by month."),
             ("How much is a 1,000 kWh electric bill?",
              f"At the U.S. average price of {fmt_cents(us['price'])} per kWh in {m}, 1,000 kWh costs about {fmt_money(us['price'] * 10, 0)} "
-             f"before fixed monthly charges. By state it runs from about {fmt_money(cheapest['price'] * 10, 0)} in {cheapest['name']} "
+             f"with typical fixed charges included, because the average price spreads them over every kWh. By state it runs from about {fmt_money(cheapest['price'] * 10, 0)} in {cheapest['name']} "
              f"to about {fmt_money(dearest['price'] * 10, 0)} in {dearest['name']}."),
             ("What does the average bill include?",
              "It is residential revenue divided by the number of residential customers, from U.S. Energy Information Administration data, "
@@ -912,20 +918,20 @@ class Site:
         body = (f'<h1>Average electric bill by state</h1><p class="lede">The average U.S. home paid <strong>{fmt_money(us["avg_bill"], 0)} a month</strong> '
                 f'for electricity {esc(bw)}. Here is every state and D.C., ranked by the average monthly electric bill (the power bill, or light bill), '
                 'with usage and price, from official EIA data.</p>'
-                f'{facts}{self.ad("top")}<h2>Average monthly electric bill, all states</h2>'
+                f'{freshness(S)}{facts}{tilemap(self.map_rows(), default="bill")}{self.ad("top")}<h2>Average monthly electric bill, all states</h2>'
                 '<p class="small muted">Select a column heading to sort. Open a state for its bill month by month.</p>'
                 f'{table}{self.ad("in_content")}'
                 + self.bills_by_month(us, "U.S. electric bill by month", "the average U.S. bill")
                 + why
                 + f'<h2>Estimate your own bill</h2><p>Your usage is on your bill, in kWh. The <a href="{self.url("/calculators/electric-bill/")}">electric bill calculator</a> '
-                  'turns it into a monthly and yearly cost at your state\'s latest price, plus any fixed charge you add.</p>'
+                  'turns it into a monthly and yearly cost at your state\'s latest price.'
+                  + (f' Already have a bill? <a href="{self.url(CHECK_PAGE)}">Check whether it is high for your state</a>.</p>' if self.has_check else "</p>")
                 + faq_html(faqs, "Common questions")
                 + f'<h2>More comparisons</h2><ul class="calc-list"><li><a href="{self.url(EV_PAGE)}">Cost to charge an electric car by state</a>'
                   '<span>Home charging cost per 100 miles, per month and per year.</span></li>'
                   f'<li><a href="{self.url("/electricity-rates/")}">Electricity rates by state</a><span>All 50 states and D.C. ranked by price per kWh.</span></li></ul>'
                 + self.ad("bottom")
-                + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Average bill and usage: {esc(basis)}, computed from EIA revenue, sales and customer counts. Public domain.</p>'
-                  f'<p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
+                + self.sources(f'<p>Average bill and usage: {esc(basis)}, computed from EIA revenue, sales and customer counts.</p>'))
         ld = [self.dataset_ld(BILL_PAGE, f"Average residential electric bill by U.S. state, {basis}",
                               f"Average monthly residential electric bill and usage for all 50 states and D.C., {basis}.", S["latest_period"]),
               faq_ld(faqs)]
@@ -989,7 +995,7 @@ class Site:
         ]
         body = (f'<h1>Cost to charge an electric car at home, by state</h1><p class="lede">What home charging costs in every state and D.C. at the '
                 f'average residential electricity price for {esc(m)}, from official EIA data. The U.S. average is <strong>{fmt_money(us100)} per 100 miles</strong>.</p>'
-                f'{facts}{self.ad("top")}<h2>EV charging cost, all states</h2>'
+                f'{freshness(S)}{facts}{self.ad("top")}<h2>EV charging cost, all states</h2>'
                 f'<p class="small muted">Select a column heading to sort. 1,000 miles is roughly a month of driving; 12,000 miles, roughly a year.</p>'
                 f'{table}{self.ad("in_content")}'
                 '<h2>How the cost is worked out</h2>'
@@ -1005,9 +1011,8 @@ class Site:
                 + faq_html(faqs, "Common questions")
                 + f'<h2>More comparisons</h2>{self.compare_list(skip=EV_PAGE)}'
                 + self.ad("bottom")
-                + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Public domain. EV assumptions: {EV_MI_PER_KWH:g} miles per kWh, '
-                  f'{EV_LOSS * 100:.0f}% charging losses, home charging at the state\'s average residential price.</p>'
-                  f'<p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
+                + self.sources(f'<p>EV assumptions: {EV_MI_PER_KWH:g} miles per kWh, {EV_LOSS * 100:.0f}% charging losses, home charging at the state\'s average residential price. '
+                               'That price spreads fixed monthly charges over every kWh, so the extra cost of adding a car to a bill you already pay is usually a little lower.</p>'))
         ld = [self.dataset_ld(EV_PAGE, f"Home electric vehicle charging cost by U.S. state, {m}",
                               f"Cost to charge an electric car at home per 100 miles in all 50 states and D.C., at the average residential electricity price for {m}.",
                               S["latest_period"]), faq_ld(faqs)]
@@ -1065,7 +1070,7 @@ class Site:
                  f'<div><strong>{fmt_cents(lo["price"])} to {fmt_cents(hi["price"])}</strong><span>{esc(lo["name"])} to {esc(hi["name"])}</span></div></div>')
         chart = ""
         if len(us["trend"]) >= 6:
-            chart = (f'<h2>U.S. average price</h2><figure class="chart">{trend_svg(us["trend"], None, "Line chart of the U.S. average residential electricity price by month")}'
+            chart = (f'<h2>U.S. average price</h2><figure class="chart">{trend_svg(us["trend"], None, "Line chart of the U.S. average residential electricity price by month", "U.S. average")}'
                      '</figure>')
         choice_states = [s for s in sorted(S["states"], key=lambda x: x["name"]) if s["code"] in self.choice and s["price"]]
         choice_html = ""
@@ -1076,14 +1081,14 @@ class Site:
                            'regulator\'s own comparison site. Everywhere else, your local utility is the only seller.</p>')
         body = (f'<h1>Electricity rates by state</h1><p class="lede">Average residential price per kWh in {esc(m)} for all 50 states and D.C., '
                 f'with usage and bills. Data from the U.S. Energy Information Administration, refreshed when EIA publishes a new month.</p>'
-                f'{facts}{self.ad("top")}<h2>All states, ranked</h2><p class="small muted">Select a column heading to sort. Change is {esc(change_label)}.</p>'
+                f'{freshness(S)}{facts}{tilemap(self.map_rows())}{self.ad("top")}<h2>All states, ranked</h2><p class="small muted">Select a column heading to sort. Change is {esc(change_label)}.</p>'
                 f'{self.rates_table(priced)}{self.ad("in_content")}{chart}'
                 '<h2>Why prices differ so much</h2><p>The price per kWh mostly reflects how a state\'s power is generated and delivered: fuel costs, '
                 'grid and storm-hardening investment, and state policy. Bills also depend on how much electricity homes use, which climate and '
                 'the share of homes heating with electricity drive. That is why some lower-price Southern states still have higher average bills.</p>'
                 f'{choice_html}'
                 + (f'<h2>More comparisons</h2>{self.compare_list(skip="/electricity-rates/")}' if (self.has_bill_page or self.has_ev_page) else "")
-                + f'<div class="sources"><p>Source: {esc(S["source_note"])}. Public domain.</p><p><a href="{self.url("/methodology/")}">How we calculate</a>.</p></div>')
+                + self.sources())
         html = self.layout(path="/electricity-rates/", title=f"Electricity Rates by State ({month_short(S['latest_period'])}): Cost per kWh, All 50 Ranked",
                            description=(f"The U.S. average electricity rate was {fmt_cents(us['price'])} per kWh in {m}, from {fmt_cents(lo['price'])} in {lo['name']} "
                                         f"to {fmt_cents(hi['price'])} in {hi['name']}. Price per kWh, usage and monthly bill for every state."),
@@ -1096,7 +1101,7 @@ class Site:
 
     # ------------------------------------------------------------ monthly reports (live data only)
     def reports(self):
-        eia = load_json(EIA_FILE)
+        eia = load_eia()
         if not eia or self.S["mode"] != "live":
             return []
         states = eia["states"]
@@ -1157,60 +1162,80 @@ class Site:
                 f'Here is every state, from the cheapest to the most expensive, and where prices moved most over the year.</p>'
                 f'<div class="facts"><div><strong>{fmt_cents(ranked[0][1])}</strong><span>Lowest: {esc(names[ranked[0][0]]["name"])}</span></div>'
                 f'<div><strong>{fmt_cents(ranked[-1][1])}</strong><span>Highest: {esc(names[ranked[-1][0]]["name"])}</span></div>'
-                f'<div><strong>{sum(1 for r in rows if r[2] > 0)} of {len(rows)}</strong><span>States with higher prices than in {esc(ya)}</span></div></div>'
+                f'<div><strong>{sum(1 for r in rows if r[2] > 0)} of {len(rows)}</strong><span>Places with higher prices than in {esc(ya)} (50 states and D.C.)</span></div></div>'
+                f'{tilemap(self.map_rows({c: (p, ch) for c, p, ch in rows}), default="change")}'
                 f'{self.ad("top")}<div class="split"><div><h2>Biggest increases</h2>{bars(ups, "high")}</div>'
                 f'<div><h2>Biggest decreases</h2>{bars(downs, "low")}</div></div>'
                 f'<h2>All states, {esc(m)}</h2><div class="table-wrap"><table class="data" data-sortable><thead><tr>'
                 '<th data-sort="num" aria-sort="ascending"><button type="button">Rank</button></th><th data-sort="text"><button type="button">State</button></th>'
                 '<th class="r" data-sort="num"><button type="button">Price</button></th><th class="r" data-sort="num"><button type="button">Change in a year</button></th>'
-                f'</tr></thead><tbody>{table_rows}</tbody></table></div>{self.ad("bottom")}'
-                f'<div class="sources"><p>Source: U.S. Energy Information Administration (EIA), residential retail sales, {esc(m)} and {esc(ya)}. '
-                f'Monthly figures are preliminary and EIA may revise them.</p></div>')
+                f'</tr></thead><tbody>{table_rows}</tbody></table></div>{self.report_reuse(mth, path)}{self.ad("bottom")}'
+                + self.sources())
+        key = f"map:{mth}" if f"map:{mth}" in self.og else "rates"
         html = self.layout(path=path, title=f"Electricity Prices by State, {m}: Every State Ranked",
                            description=f"Residential electricity prices in all 50 states and D.C. for {m}: cheapest, most expensive and the biggest changes since {ya}.",
                            body=body, crumbs=[("Home", "/"), ("Monthly reports", "/reports/"), (m, None)], scripts=("site.js",),
                            ld=[self.dataset_ld(path, f"Residential electricity prices by U.S. state, {m}",
                                                f"Residential electricity price in every U.S. state for {m}, with the change since {ya}.", mth)],
-                           og_key="rates", nav="/reports/", og_type="article")
+                           og_key=key, nav="/reports/", og_type="article")
         self.write(path, html, 0.7, lastmod=self.data_lastmod())
+
+    def report_reuse(self, mth, path) -> str:
+        """Map image, citation and data links for anyone writing about the month."""
+        m = month_name(mth)
+        img = self.og.get(f"map:{mth}")
+        cite = f'Home Cost Pulse, "Electricity prices by state, {m}," {self.abs(path)}. Data: U.S. Energy Information Administration.'
+        pic = ""
+        if img:
+            pic = (f'<figure class="reuse"><img src="{self.url(img)}" width="1200" height="630" loading="lazy" decoding="async" alt="Map of the change in residential electricity prices by state over the year to {m}">'
+                   f'<figcaption><a href="{self.url(img)}" download>Download this map (PNG)</a></figcaption></figure>')
+        return (f'<h2 id="reuse">Use this report</h2><p>Writing about electricity prices? You are free to use the map and the numbers. Please link to this page as the source.</p>{pic}'
+                f'<blockquote class="cite" id="cite">{esc(cite)}</blockquote><p><button type="button" data-copy="#cite" hidden>Copy citation</button></p>'
+                f'<p>The full tables are on the <a href="{self.url(DATA_PAGE)}">data downloads</a> page, as CSV and JSON.</p>')
 
     # ------------------------------------------------------------ home + static pages
     def home(self, reports):
         S, us = self.S, self.S["us"]
         priced = sorted([s for s in S["states"] if s["price"]], key=lambda s: s["price"])
-        maxp = priced[-1]["price"]
-
-        def bars(items, cls):
-            return f'<ol class="bars {cls}">' + "".join(
-                f'<li><a href="{self.state_url(s)}">{esc(s["name"])}</a><span class="bar" style="width:{s["price"] / maxp * 100:.0f}%"></span>'
-                f'<span class="v">{fmt_cents(s["price"])}</span></li>' for s in items) + "</ol>"
-
-        options = "".join(f'<option value="{self.state_url(s)}">{esc(s["name"])}</option>' for s in S["states"])
         m = month_name(S["latest_period"])
-        report_link = (f'<p><a href="{self.url("/reports/" + reports[0] + "/")}">Read the {esc(month_name(reports[0]))} report</a>: '
-                       'biggest increases, biggest decreases and the full ranking.</p>') if reports else ""
-        calc_lists = '<ul class="calc-list">' + "".join(
-            f'<li><a href="{self.url("/calculators/" + c["slug"] + "/")}">{esc(c["h1"])}</a><span>{esc(c["short"])}</span></li>'
-            for c in self.calcs if c["group"] == "energy") + "</ul>"
-        body = (
-            '<section class="hero"><div><h1>What does electricity cost where you live?</h1>'
-            f'<p class="lede">{esc(self.cfg["site_name"])} shows official electricity prices for all 50 states and D.C., refreshed when the U.S. Energy Information Administration publishes a new month. '
-            'Plus calculators for your bill, appliances, EV charging and solar.</p>'
-            f'<form class="picker" id="state-picker" action="{self.url("/electricity-rates/")}"><label for="pick">Choose your state</label>'
-            f'<select id="pick" name="s"><option value="">Select a state</option>{options}</select><button type="submit">Show prices</button></form></div>'
-            f'<div class="reading"><p class="muted">U.S. average, {esc(m)}</p>{meter(us["price"])}'
-            f'<p>The average home uses {fmt_int(us["avg_kwh"])} kWh a month and pays about {fmt_money(us["avg_bill"], 0)} '
-            f'({esc(us["usage_basis"])}).</p></div></section>'
-            f'{self.promo_video()}'
-            f'{self.ad("top")}<div class="split"><div><h2>Lowest prices</h2>{bars(priced[:5], "low")}</div>'
-            f'<div><h2>Highest prices</h2>{bars(list(reversed(priced[-5:])), "high")}</div></div>{report_link}'
-            f'<h2>Calculators</h2>{calc_lists}{self.ad("in_content")}'
-            f'<h2>Every state</h2>{self.states_grid()}'
-            f'<p><a href="{self.url("/electricity-rates/")}">Compare all states in one table</a>, with usage, bills and changes.</p>'
-            + (f'<h2>Compare costs across states</h2>{self.compare_list(skip="/electricity-rates/")}' if (self.has_bill_page or self.has_ev_page) else "")
-            + '<h2>Where the numbers come from</h2><p>Prices, usage and bills come from the U.S. Energy Information Administration, '
-            'which collects them from utilities every month. Solar output comes from PVWatts, the model run by the National Laboratory of the Rockies. '
-            f'Every formula is written out on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>')
+
+        def rank(items):
+            return '<ol class="rank">' + "".join(f'<li><a href="{self.state_url(s)}">{esc(s["name"])}</a><span class="num">{fmt_cents(s["price"])}</span></li>' for s in items) + "</ol>"
+        if self.has_check:
+            hero = ('<section class="hero"><h1>Is your electric bill too high?</h1>'
+                    '<p class="lede">Compare it with the average home in your state for the same month. Official U.S. government data, no sign-up.</p>'
+                    f'{self.check_form()}</section>')
+        else:
+            hero = ('<section class="hero"><h1>What does electricity cost where you live?</h1>'
+                    f'<p class="lede">Official electricity prices for all 50 states and D.C., {esc(m)}.</p></section>')
+        line = (f'The average U.S. home paid <strong>{fmt_cents(us["price"])} per kWh</strong> in {esc(m)}'
+                + (f', {change_phrase(us["change_pct"])} from a year earlier' if us["change_pct"] is not None else "")
+                + f'. Over the {esc(us["usage_basis"])} it used {fmt_int(us["avg_kwh"])} kWh a month at {fmt_cents(us["price_12m"])} and paid <strong>{fmt_money(us["avg_bill"], 0)} a month</strong>.')
+        board = (f'<section class="board"><h2>What electricity costs in each state</h2><p>{line}</p>'
+                 f'<div class="board-grid">{tilemap(self.map_rows())}'
+                 f'<div class="board-side"><div><h3>Lowest prices</h3>{rank(priced[:5])}</div><div><h3>Highest prices</h3>{rank(list(reversed(priced[-5:])))}</div>'
+                 f'<p><a href="{self.url("/electricity-rates/")}">All states in one table</a></p></div></div>{freshness(S)}</section>')
+        report_link = (f'<li><a href="{self.url("/reports/" + reports[0] + "/")}">The {esc(month_name(reports[0]))} report</a>'
+                       '<span>Where prices rose and fell most over the year, with a map you can reuse.</span></li>') if reports else ""
+        tools = ('<h2>Work out a cost</h2><ul class="tools">' + "".join(
+            f'<li><a href="{self.url(u)}">{esc(t)}</a><span>{esc(d)}</span></li>' for t, u, d in
+            [(c["h1"], f'/calculators/{c["slug"]}/', c["short"]) for c in self.calcs if c["group"] == "energy"]
+            + [("What appliances cost to run", APPLIANCES, "21 appliances, from air conditioning to Wi-Fi, at your state's price.")]
+            + ([("Is your bill too high?", CHECK_PAGE, "Your bill against the average home, same state, same month.")] if self.has_check else [])) + "</ul>")
+        body = (hero + self.ad("top") + board + tools + self.ad("in_content")
+                + '<div class="split"><section><h2>Compare states</h2><ul class="calc-list stack">'
+                + report_link
+                + f'<li><a href="{self.url(BILL_PAGE)}">Average electric bill by state</a><span>Every state ranked by its monthly bill, with usage.</span></li>'
+                f'<li><a href="{self.url(EV_PAGE)}">Cost to charge an electric car by state</a><span>Home charging per 100 miles, per month and per year.</span></li>'
+                f'<li><a href="{self.url(DATA_PAGE)}">Download the data</a><span>Every table as CSV or JSON, free to reuse.</span></li></ul></section>'
+                f'<section>{self.promo_video()}</section></div>'
+                f'<h2>Every state</h2>{self.states_grid()}'
+                '<h2>Where the numbers come from</h2><p>Prices, usage and bills come from the '
+                f'<a href="{EIA_TABLE}" rel="noopener">U.S. Energy Information Administration</a>, which collects them from utilities every month. '
+                'Solar output is an estimate from PVWatts, the model run by the National Laboratory of the Rockies. '
+                f'Every formula is written out on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>')
+        if self.has_check:
+            body += self.check_json()
         # Site name for Google: searches for "home cost pulse" showed other "Home Pulse" brands first (Dec 2026).
         # WebSite name + alternateName on the home page is how Google picks a site name.
         name = self.cfg["site_name"]
@@ -1220,15 +1245,15 @@ class Site:
                "description": self.cfg.get("tagline", ""), "inLanguage": self.cfg.get("language", "en-US"),
                "publisher": {"@id": self.abs("/#publisher")}},
               self.publisher_ld()] + ([video_ld] if video_ld else [])
-        html = self.layout(path="/", title=f"{self.cfg['site_name']}: Electricity Rates by State & Bill Calculator",
-                           description=f"Official electricity prices for every U.S. state ({m}), average bills, and free calculators for your bill, appliances, EV charging and solar payback.",
-                           body=body, ld=ld, og_key="home", scripts=("site.js",))
+        html = self.layout(path="/", title=f"{self.cfg['site_name']}: Electricity Rates by State & Electric Bill Check",
+                           description=f"Is your electric bill too high? Compare it with your state's average, see official electricity prices for every state ({m}), and work out appliance, EV and solar costs.",
+                           body=body, ld=ld, og_key="home", scripts=("calc-core.js", "site.js"))
         self.write("/", html, 1.0, lastmod=self.mixed_lastmod())
 
     # Promo video on the home page (Dec 2026). The files sit in assets/; the page shows only a poster until
     # the visitor presses Play, then site.js loads the vertical cut on phones and the 16:9 cut elsewhere.
     PROMO = {"wide": "promo-16x9.mp4", "tall": "promo-9x16.mp4", "poster_wide": "promo-poster-16x9.jpg",
-             "poster_tall": "promo-poster-9x16.jpg", "seconds": 50, "uploaded": "2026-12-28"}
+             "poster_tall": "promo-poster-9x16.jpg", "seconds": 50, "uploaded": "2026-12-28", "data": "October 2026"}
 
     def promo_files_ok(self) -> bool:
         return all((ASSETS_DIR / self.PROMO[k]).is_file() for k in ("wide", "tall", "poster_wide", "poster_tall"))
@@ -1241,7 +1266,7 @@ class Site:
         length = f"{secs // 60}:{secs % 60:02d}"
         return (
             '<section class="promo" aria-labelledby="promo-title">'
-            '<h2 id="promo-title">See what\'s inside in one minute</h2>'
+            '<h2 id="promo-title">The site in one minute</h2>'
             f'<div class="promo-player" data-wide="{self.asset(p["wide"])}" data-tall="{self.asset(p["tall"])}" '
             f'data-poster-wide="{self.asset(p["poster_wide"])}" data-poster-tall="{self.asset(p["poster_tall"])}">'
             f'<button type="button" class="promo-play" aria-label="Play the {length} video about Home Cost Pulse, with sound">'
@@ -1251,7 +1276,7 @@ class Site:
             '</button>'
             f'<noscript><video controls preload="none" poster="{self.asset(p["poster_wide"])}" src="{self.asset(p["wide"])}"></video></noscript>'
             '</div>'
-            '<p class="small muted">State prices, 36-month trends and the monthly report, with captions in the video.</p>'
+            f'<p class="small muted">Recorded with {self.PROMO["data"]} figures. Captions are in the video.</p>'
             '</section>')
 
     def promo_video_ld(self):
@@ -1320,7 +1345,7 @@ class Site:
 <p class="lede">{esc(site)} answers one question for U.S. households: what will this cost me? It turns official public data into plain numbers and free calculators.</p>
 <h2>Publisher</h2><p><strong>{esc(pub)}</strong>: {esc(pub_desc)}{f' Website: <a href="{esc(pub_url)}" rel="noopener">{esc(pub_url.split("//")[-1].rstrip("/"))}</a>.' if pub_url else ''}</p>
 {f'<p>Contact: {mail_link}</p>' if mail else ''}
-<h2>How the content is researched</h2><p>Data pages, calculators and guides are researched and written independently from public sources and updated when those sources publish new figures. Electricity prices, usage and bills come from the U.S. Energy Information Administration (EIA). Solar output estimates come from PVWatts, run by the National Laboratory of the Rockies (formerly NREL). Project calculators use standard building rules of thumb, explained on each page. Every formula is on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>
+<h2>How the content is researched</h2><p>Data pages, calculators and guides are researched and written independently from public sources and updated when those sources publish new figures. Electricity prices, usage and bills come from the U.S. Energy Information Administration (EIA). Solar output estimates come from PVWatts, run by the National Laboratory of the Rockies (formerly NREL). Appliance, car and solar results are estimates, with their assumptions shown next to them. Every formula is on the <a href="{self.url("/methodology/")}">How we calculate</a> page.</p>
 <h2>Independence</h2><p>This site ({esc(cfg["site_url"].split("//")[-1])}) is an independent resource published by {esc(pub)}. It is not affiliated with any government agency, utility or energy retailer, and none of them pays us.</p>
 <h2>How the site is funded</h2><p>{funding}</p>
 <h2>Corrections</h2><p>Found a mistake? Tell us through the {reach} and we will fix it.</p>"""),
@@ -1334,23 +1359,34 @@ class Site:
 <li>Average monthly bill = residential revenue ÷ number of residential customers, averaged over the same 12 months. It includes fixed monthly customer charges and other fees on the bill; some local taxes may be excluded.</li>
 <li>Change is the price compared with the same month a year earlier.</li></ul>
 <p>Monthly figures are preliminary and EIA revises them; when it does, the site picks up the revision on the next weekly check.</p>
+<h3>Why usage times the latest price does not equal the average bill</h3>
+<p>The headline price is for one month and the average bill covers 12. In {month_name(S["latest_period"])} the U.S. price was {fmt_cents(S["us"]["price"])}, but over the {esc(S["us"]["usage_basis"])} homes paid {fmt_cents(S["us"]["price_12m"])} on average. {fmt_int(S["us"]["avg_kwh"])} kWh × {fmt_cents(S["us"]["price_12m"])} = {fmt_money(S["us"]["avg_kwh"] * S["us"]["price_12m"] / 100)}, the average monthly bill. Each state page shows the 12-month price next to the bill for this reason.</p>
+<h2>Measured or estimated</h2>
+<div class="table-wrap"><table class="data"><thead><tr><th>Figure</th><th>Type</th><th>Source</th><th>Updated</th></tr></thead><tbody>
+<tr><td>Price, usage and bill by state</td><td>Measured</td><td>EIA monthly survey of utilities</td><td>Monthly</td></tr>
+<tr><td>Price and bill by utility</td><td>Measured</td><td>EIA Form 861</td><td>Yearly</td></tr>
+<tr><td>Bill check</td><td>Measured average against your own bill</td><td>EIA, and what you type</td><td>Monthly</td></tr>
+<tr><td>Solar output</td><td>Estimated</td><td>PVWatts model</td><td>Yearly</td></tr>
+<tr><td>Appliance, EV and solar costs</td><td>Estimated</td><td>EIA price and the assumptions shown with each result</td><td>Monthly</td></tr></tbody></table></div>
+<h2>Check the numbers yourself</h2>{self.source_links()}<p>Our own tables are on the <a href="{self.url(DATA_PAGE)}">data downloads</a> page.</p>
 <h2>Solar output</h2><p>Source: PVWatts v8 by the National Laboratory of the Rockies (formerly NREL), for one large city per state, using a fixed roof-mounted system facing south ({esc(sol.get("azimuth", 180))}° azimuth) at a {esc(sol.get("tilt", 20))}° tilt with {esc(sol.get("losses", 14))}% system losses and standard modules. Your roof's direction, shading and tilt change the result.</p>
 <h2>Calculators</h2><p>Each calculator page explains its own formula. The math runs in your browser; nothing you type is sent anywhere.</p>
+<p>Calculators that load a state price use the all-in average, which spreads fixed monthly charges over every kWh. That is right for a whole bill. For one appliance or a solar system it slightly overstates what you save, because the fixed charge stays; the solar calculator takes it out.</p>
+<h2>Bill check</h2><p>The <a href="{self.url(CHECK_PAGE) if self.has_check else self.url("/calculators/")}">bill check</a> compares your bill with the average home in the same state and calendar month. It splits the difference in two: usage gap × the average of the two prices, and price gap × the average of the two usages. The two parts add up to the whole difference.</p>
 <h2>Choosing a supplier</h2><p>Some state pages explain that homes there can choose their electricity supplier. That list follows the U.S. Energy Information Administration's description of retail choice and is reviewed by hand, and each page links to the state regulator's own site. Rules differ by utility, so confirm with yours.</p>
 <h2>What these numbers are not</h2><p>They are averages and estimates for planning. They are not a quote, a bill, or financial, tax or legal advice. Your utility's tariff and your installer's quote are the final word.</p>"""),
             "/privacy/": ("Privacy Policy", f"How {site} handles calculator inputs, analytics, cookies, advertising and the contact form, and how to make a privacy request.", f"""
 <h1>Privacy policy</h1><p class="lede">Last updated {esc(self.pages_date)}.</p>
 <h2>What you type into calculators</h2><p>Calculator inputs are processed in your browser. We do not receive or store them.</p>
-<h2>Analytics</h2><p>We may use privacy-friendly analytics (such as Cloudflare Web Analytics) or Google Analytics to count visits and see which pages are useful. These tools collect technical data such as pages viewed, approximate location from your IP address, device and browser type.</p>
+<h2>Analytics</h2><p>We use Google Analytics to count visits and see which pages are useful. It sets cookies and collects technical data such as pages viewed, approximate location, device and browser type. What you type into a calculator or the bill check is not sent to it.</p>
 <h2>Advertising</h2><p>We may show ads from third-party networks. These partners may use cookies or similar technologies to show ads and measure them, including ads based on your interests. You can control interest-based ads through your browser settings and, where available, the consent message shown on this site. Google's use of advertising cookies is explained at <a href="https://policies.google.com/technologies/ads">policies.google.com/technologies/ads</a>.</p>
-<h2>Fonts</h2><p>Pages load fonts from Google Fonts, which receives your IP address to deliver them.</p>
 <h2>Children</h2><p>This site is not directed to children under 13 and we do not knowingly collect their data.</p>
 <h2>Your choices and rights</h2><p>Depending on where you live (for example California, the EU or the UK), you may have rights to access, delete or opt out of the sale or sharing of personal data. Use the {reach} to make a request.</p>
 <h2>Contact form</h2><p>Messages sent through the contact form are delivered to us by Web3Forms, a form service. We use what you write, and your email address if you give one, only to answer you.</p>
 <h2>Contact</h2><p>{esc(pub)}, through the {reach}.</p>"""),
             "/terms/": ("Terms of Use", f"Terms for using {site}: estimates and public statistics for general information, not quotes, bills or professional advice.", f"""
 <h1>Terms of use</h1><p class="lede">Last updated {esc(self.pages_date)}.</p>
-<p>{esc(site)} provides estimates and public statistics for general information. They are not quotes, bills, or financial, tax, legal or engineering advice. Always confirm prices with your utility and get professional quotes before you buy or build.</p>
+<p>{esc(site)} provides estimates and public statistics for general information. They are not quotes, bills, or financial, tax, or legal advice. Always confirm prices with your utility and get professional quotes before you buy.</p>
 <p>We work to keep the data accurate and current but provide the site "as is", without warranties of any kind. We are not liable for decisions made using it.</p>
 <p>Government data on this site (EIA and NLR) is public domain and credited to its source. The site's design, text and code belong to {esc(pub)}.</p>
 <p>We may change these terms; the date above shows the latest version.</p>"""),
@@ -1411,8 +1447,8 @@ class Site:
 def main() -> int:
     cfg = load_config()
     meta = load_states_meta()
-    S = summaries.build(meta, load_json(EIA_FILE), load_json(SEED_FILE), load_json(SOLAR_FILE))
-    calcs = load_json(CONTENT_DIR / "calculators.json")["calculators"]
+    S = summaries.build(meta, load_eia(), load_json(SEED_FILE), load_json(SOLAR_FILE))
+    calcs = json.loads((CONTENT_DIR / "calculators.json").read_text(encoding="utf-8").replace("{year}", str(today().year)))["calculators"]
     log(f"Mode: {S['mode']}. Latest month: {S['latest_period']}. Solar data: {'yes' if S['has_solar'] else 'no'}.")
 
     if DIST_DIR.exists():
@@ -1424,7 +1460,7 @@ def main() -> int:
 
     if share_images.available() and os.environ.get("SKIP_IMAGES") != "1":
         try:
-            site.og = share_images.generate(DIST_DIR, S, calcs, cfg)
+            site.og = share_images.generate(DIST_DIR, S, calcs, cfg, load_eia())
             log(f"Share images: {len(site.og)} Open Graph images plus Pinterest pins.")
         except Exception as e:  # noqa: BLE001
             log(f"Share images skipped: {e}")
@@ -1434,6 +1470,9 @@ def main() -> int:
     reports = site.reports()
     site.has_bill_page = site.bill_page()
     site.has_ev_page = site.ev_page()
+    site.appliance_pages()
+    site.check_page()
+    site.data_page()
     site.home(reports)
     site.rates_index()
     for s in S["states"]:

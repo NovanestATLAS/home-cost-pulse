@@ -5,7 +5,7 @@ Seed mode uses data/seed/eia_seed_2026-07.json until the API key is set.
 """
 from __future__ import annotations
 
-from common import add_months, month_name
+from common import add_months, complete_row, month_name
 
 
 def _avg(xs):
@@ -67,7 +67,7 @@ def build(meta: list[dict], eia: dict | None, seed: dict, solar: dict | None) ->
     if eia and eia.get("states"):
         mode = "live"
         latest = eia["latest_period"]
-        states = eia["states"]
+        states = {c: [complete_row(r) for r in rows] for c, rows in eia["states"].items()}
         us_rows = states.get("US") or _aggregate_us(states)
         basis = f"12 months to {month_name(latest)}"
         prev_label = f"{month_name(add_months(latest, -12))}"
@@ -136,6 +136,9 @@ def build(meta: list[dict], eia: dict | None, seed: dict, solar: dict | None) ->
     billed = sorted([s for s in out_states if s["avg_bill"]], key=lambda s: (s["avg_bill"], s["name"]))
     for i, s in enumerate(billed, 1):
         s["rank_bill"] = i
+    for s in out_states + [us]:
+        # bill / usage over the same 12 months. Shown next to the average bill so the three numbers multiply out.
+        s["price_12m"] = s["avg_bill"] / s["avg_kwh"] * 100 if s["avg_bill"] and s["avg_kwh"] else s["price"]
     us["bill_now"] = us["avg_kwh"] * us["price"] / 100 if us["avg_kwh"] and us["price"] else None
     us["solar"] = None
 

@@ -122,6 +122,28 @@ def to_float(v):
         return None
 
 
+def complete_row(r: dict) -> dict:
+    """EIA sometimes leaves one value of a month blank (New Mexico's kWh for March to June 2026, for example).
+    Its average price is defined as revenue / kWh sold, so any one of the three follows from the other two.
+    Revenue is in million dollars, sales in million kWh and price in cents per kWh."""
+    p, s, v = r.get("price"), r.get("sales"), r.get("revenue")
+    if s is None and p and v is not None:
+        return {**r, "sales": v / p * 100}
+    if v is None and p is not None and s is not None:
+        return {**r, "revenue": s * p / 100}
+    if p is None and s and v is not None:
+        return {**r, "price": round(v / s * 100, 2)}
+    return r
+
+
+def load_eia() -> dict | None:
+    """The EIA file with single blanks filled in from the other two values."""
+    eia = load_json(EIA_FILE)
+    if eia and eia.get("states"):
+        eia = {**eia, "states": {c: [complete_row(r) for r in rows] for c, rows in eia["states"].items()}}
+    return eia
+
+
 # ---------- dates ----------
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
           "September", "October", "November", "December"]

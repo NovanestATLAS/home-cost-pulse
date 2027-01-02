@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from common import fmt_int, fmt_money, month_name
+from common import add_months, fmt_int, fmt_money, month_name
+from components import CHANGE_EDGES, TILES, klass, signed
 
 INK, PAPER, VOLT, MUTED, WIRE, LOW, HIGH = "#1D2733", "#F2F4F3", "#F4C21B", "#4A5664", "#1F5FA8", "#1D7357", "#B3261E"
 
@@ -136,7 +137,65 @@ def simple_og(c_path: Path, title: str, subtitle: str, site: str, domain: str, p
     c.save(c_path)
 
 
-def generate(dist: Path, S: dict, calcs: list[dict], cfg: dict) -> dict[str, str]:
+CHANGE_COLORS = ("#8DB6DC", "#DDE2E6", "#F4D2BC", "#E29A70", "#B04A1D")
+
+
+def change_map(c_path: Path, changes: dict[str, float], period: str, us_change: float | None, site: str, domain: str):
+    """Tile map of the one-year price change, for the monthly report and anyone who wants to reuse it."""
+    c = Canvas(1200, 630)
+    _header(c, site, domain)
+    c.text(60, 92, "Electricity prices: change in a year", 42, INK, "bold")
+    line = f"Average home price per kWh, {month_name(period)} against {month_name(add_months(period, -12))}."
+    if us_change is not None:
+        line += f" U.S.: {signed(us_change)}."
+    c.text(60, 150, line, 23, MUTED)
+    size, gap, x0, y0 = 46, 4, 60, 188
+    for code, (row, col) in TILES.items():
+        if code not in changes:
+            continue
+        k = klass(changes[code], CHANGE_EDGES)
+        x, y = x0 + col * (size * 1.16 + gap), y0 + row * (size + gap)
+        ink = "#FFFFFF" if k == 5 else INK
+        c.rect(x, y, size * 1.16, size, CHANGE_COLORS[k - 1])
+        c.text(x + size * 0.58, y + 15, code, 16, ink, "bold", ha="center", va="center")
+        c.text(x + size * 0.58, y + 32, signed(changes[code], 0), 14, ink, ha="center", va="center")
+    lx = 830
+    for i, lbl in enumerate(("Down more than 2%", "Within 2%", "Up 2 to 6%", "Up 6 to 10%", "Up 10% or more")):
+        c.rect(lx, 206 + i * 40, 28, 28, CHANGE_COLORS[i])
+        c.text(lx + 42, 220 + i * 40, lbl, 22, INK, va="center")
+    ups = sorted(changes.items(), key=lambda kv: -kv[1])[:3]
+    c.text(lx, 424, "Biggest rises", 22, INK, "bold")
+    for i, (code, ch) in enumerate(ups):
+        c.text(lx, 456 + i * 30, f"{NAMES.get(code, code)}  {signed(ch)}", 21, INK)
+    c.text(60, 608, "Source: U.S. Energy Information Administration", 18, MUTED, va="center")
+    c.save(c_path)
+
+
+NAMES: dict[str, str] = {}
+
+
+def report_maps(dist: Path, S: dict, eia: dict | None, site: str, domain: str) -> dict[str, str]:
+    """One map for each of the six newest months (the months that have a report page)."""
+    if S["mode"] != "live" or not eia:
+        return {}
+    NAMES.update({s["code"]: s["name"] for s in S["states"]})
+    out = {}
+    for i in range(6):
+        m = add_months(S["latest_period"], -i)
+        ch = {}
+        for code, rows in eia["states"].items():
+            by = {r["period"]: r["price"] for r in rows}
+            if by.get(m) and by.get(add_months(m, -12)):
+                ch[code] = (by[m] - by[add_months(m, -12)]) / by[add_months(m, -12)] * 100
+        us = ch.pop("US", None)
+        if len(ch) < 50:
+            continue
+        change_map(dist / "og" / f"electricity-price-change-{m}.png", ch, m, us, site, domain)
+        out[f"map:{m}"] = f"/og/electricity-price-change-{m}.png"
+    return out
+
+
+def generate(dist: Path, S: dict, calcs: list[dict], cfg: dict, eia: dict | None = None) -> dict[str, str]:
     """Writes images into dist/og and dist/pins. Returns page-key -> URL path of its og image."""
     site = cfg.get("site_name", "Home Cost Pulse")
     domain = cfg.get("site_url", "").replace("https://", "").replace("http://", "").rstrip("/") or "homecostpulse.com"
@@ -159,4 +218,9 @@ def generate(dist: Path, S: dict, calcs: list[dict], cfg: dict) -> dict[str, str
     for calc in calcs:
         simple_og(dist / "og" / f"calc-{calc['id']}.png", calc["h1"], calc["short"], site, domain)
         out[f"calc:{calc['id']}"] = f"/og/calc-{calc['id']}.png"
+    simple_og(dist / "og" / "bill-check.png", "Is your electric bill too high?", "Compare it with the average home in your state, same month", site, domain)
+    out["check"] = "/og/bill-check.png"
+    simple_og(dist / "og" / "appliances.png", "What appliances cost to run", "At your state's electricity price", site, domain, us["price"])
+    out["appliances"] = "/og/appliances.png"
+    out.update(report_maps(dist, S, eia, site, domain))
     return out

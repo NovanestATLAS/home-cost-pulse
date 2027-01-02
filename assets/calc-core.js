@@ -41,19 +41,39 @@
 
   var calcs = {};
 
+  // basis 'average': the price is an all-in average that already includes fixed charges, so none is added.
+  // basis 'tariff': the visitor typed the rate from the bill, and the fixed charge goes on top.
   calcs['electric-bill'] = function (v) {
-    var kwh = pos(v.kwh), price = pos(v.price), fixed = pos(v.fixed);
+    var kwh = pos(v.kwh), price = pos(v.price), allIn = v.basis === 'average', fixed = allIn ? 0 : pos(v.fixed);
     var energy = kwh * price / 100;
     var monthly = energy + fixed;
     var eff = kwh > 0 ? monthly / kwh * 100 : NaN;
     return {
       lines: [
-        ['Energy: ' + num(kwh) + ' kWh × ' + cents(price), money(energy)],
-        ['Fixed monthly charge', money(fixed)]
+        [num(kwh) + ' kWh × ' + cents(price), money(energy)],
+        ['Fixed monthly charge', allIn ? 'included' : money(fixed)]
       ],
       total: ['Estimated monthly bill', money(monthly)],
-      extra: [['Per year', money(monthly * 12)], ['Your all-in price', cents(eff) + ' per kWh']],
+      extra: [['Per year', money(monthly * 12)]].concat(allIn ? [] : [['Your all-in price', cents(eff) + ' per kWh']]),
       raw: { energy: energy, monthly: monthly, yearly: monthly * 12, effective: eff }
+    };
+  };
+
+  // Compares a bill with the average home in the same place and month, and splits the gap into usage and price.
+  // usage part = (k - K) × mean price, price part = (p - P) × mean usage; the two add up to the whole gap exactly.
+  calcs['bill-check'] = function (v) {
+    var bill = pos(v.bill), kwh = pos(v.kwh), avg = pos(v.avgBill), avgKwh = pos(v.avgKwh);
+    var diff = bill - avg, pct = avg > 0 ? diff / avg * 100 : NaN;
+    var raw = { diff: diff, pct: pct, avgPrice: avgKwh > 0 ? avg / avgKwh * 100 : NaN };
+    if (kwh > 0 && avgKwh > 0) {
+      raw.price = bill / kwh * 100;
+      raw.usagePart = (kwh - avgKwh) * (raw.price + raw.avgPrice) / 2 / 100;
+      raw.pricePart = (raw.price - raw.avgPrice) * (kwh + avgKwh) / 2 / 100;
+    }
+    return {
+      lines: [['Your bill', money(bill)], ['Average home', money(avg)]],
+      total: [diff >= 0 ? 'Above average by' : 'Below average by', money(Math.abs(diff))],
+      extra: [], raw: raw
     };
   };
 
@@ -83,6 +103,7 @@
     var per100 = miles > 0 ? ev / miles * 100 : NaN;
     var gasCost = mpg > 0 ? miles / mpg * gas : NaN;
     var diff = gasCost - ev;
+    var even = mpg > 0 && miles > 0 ? ev / (miles / mpg) : NaN;
     return {
       lines: [
         ['Electricity from the outlet', num(kwh, 1) + ' kWh'],
@@ -92,15 +113,18 @@
       total: ['Home charging per month', money(ev)],
       extra: [
         [diff >= 0 ? 'You save vs gas, per month' : 'Costs more than gas, per month', money(Math.abs(diff))],
-        [diff >= 0 ? 'Savings per year' : 'Extra per year', money(Math.abs(diff) * 12)]
+        [diff >= 0 ? 'Savings per year' : 'Extra per year', money(Math.abs(diff) * 12)],
+        ['Gas price where both cost the same', money(even)]
       ],
-      raw: { kwh: kwh, ev: ev, per100: per100, gas: gasCost, diff: diff }
+      raw: { kwh: kwh, ev: ev, per100: per100, gas: gasCost, diff: diff, even: even }
     };
   };
 
   calcs['solar-payback'] = function (v) {
     var size = pos(v.size), cpw = pos(v.cost_per_watt), inc = pos(v.incentives);
-    var perKw = pos(v.production), price = pos(v.price);
+    var perKw = pos(v.production), full = pos(v.price), usage = pos(v.usage), fixed = pos(v.fixed);
+    // The average price includes the fixed monthly charge, which solar does not remove.
+    var price = usage > 0 ? Math.max(full - fixed / usage * 100, 0) : full;
     var share = Math.min(pos(v.credit_share), 100) / 100;
     var esc = (isFinite(v.escalation) ? v.escalation : 0) / 100;
     var deg = Math.min(pos(v.degradation), 50) / 100;
@@ -119,13 +143,15 @@
     return {
       lines: [
         ['System cost after rebates', money0(cost)],
-        ['Output in year one', num(out1) + ' kWh'],
+        ['Output in year one', num(out1) + ' kWh' + (usage > 0 ? ' (' + num(out1 / (usage * 12) * 100) + '% of use)' : '')],
+        ['Value of each solar kWh', cents(price * share)],
         ['Savings in year one', money0(first)]
       ],
       total: ['Payback', payback === null ? 'Not within 25 years' : num(payback, 1) + ' years'],
       extra: [['Savings over 25 years', money0(cum)], ['Net of the system cost', money0(cum - cost)]],
-      notes: ['No federal tax credit is included: the 30% residential credit (Section 25D) ended on December 31, 2025.'],
-      raw: { cost: cost, out1: out1, first: first, payback: payback, total: cum, net: cum - cost }
+      notes: ['No federal tax credit is included: the 30% residential credit (Section 25D) ended on December 31, 2025.']
+        .concat(usage > 0 && out1 > usage * 12 ? ['This system makes more than the home uses in a year. Many utilities pay less for the extra, so lower the value of each solar kWh.'] : []),
+      raw: { value: price, cost: cost, out1: out1, first: first, payback: payback, total: cum, net: cum - cost }
     };
   };
 

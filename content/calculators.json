@@ -9,7 +9,7 @@
       "h1": "Electric bill calculator",
       "short": "Estimate a monthly bill from your usage and your state's current rate.",
       "description": "Free electric bill estimator: work out your monthly and yearly electric bill from your kWh usage and your state's latest average residential rate, using official EIA data.",
-      "intro": "Pick your state to load its latest average residential price, then enter the kWh from your bill. Add your utility's fixed monthly charge if you know it.",
+      "intro": "Pick your state to load its latest average price, then enter the kWh from your bill. If you know your own rate and fixed charge, switch to those for a closer figure.",
       "units": false,
       "fields": [
         {
@@ -29,6 +29,23 @@
           "help": "Your bill shows this as kWh used. The default is your state's average home."
         },
         {
+          "id": "basis",
+          "type": "select",
+          "label": "Which price are you using?",
+          "default": "average",
+          "options": [
+            {
+              "value": "average",
+              "label": "An all-in average (fixed charges included)"
+            },
+            {
+              "value": "tariff",
+              "label": "The rate on my bill, plus a fixed charge"
+            }
+          ],
+          "help": "State averages already include delivery, fixed charges and fees, so adding a fixed charge on top would count it twice."
+        },
+        {
           "id": "price",
           "type": "number",
           "label": "Price per kWh",
@@ -37,7 +54,7 @@
           "min": 0,
           "step": 0.01,
           "bind": "price",
-          "help": "Loads your state's latest average. Replace it with the rate on your bill if you have it."
+          "help": "Loads your state's latest average. To use your own all-in price, divide your bill's total by its kWh. With the second option, type the energy and delivery rate from your bill."
         },
         {
           "id": "fixed",
@@ -47,12 +64,15 @@
           "default": 0,
           "min": 0,
           "step": 0.01,
-          "help": "Many utilities add a customer charge, often around $10 to $25 a month."
+          "when": {
+            "basis": "tariff"
+          },
+          "help": "Shown on your bill as a customer, service or basic charge."
         }
       ],
       "how": [
-        "Energy cost = monthly kWh × price per kWh. The bill estimate adds your fixed monthly charge on top.",
-        "State prices are averages of everything residential customers paid divided by the kWh they used, so they already include typical delivery charges, riders and fees. Your own rate can be higher or lower, especially on tiered or time-of-use plans."
+        "With an all-in average: bill = monthly kWh × price per kWh. Nothing is added, because EIA's average price is everything homes paid divided by the kWh they used, fixed charges included.",
+        "With your own rate: bill = monthly kWh × (energy + delivery rate) + fixed monthly charge. Your rate can differ from the state average, especially on tiered or time-of-use plans."
       ],
       "tips": [
         "Divide your bill's total by its kWh to get your own all-in price, then compare it with your state's average.",
@@ -64,8 +84,12 @@
           "a": "It is printed on every bill, usually next to the meter readings as 'kWh used' or 'usage'. Many utilities also show the last 12 months as a chart."
         },
         {
-          "q": "Why is my real bill higher than the estimate?",
-          "a": "State averages smooth out tiers, time-of-use pricing and local taxes. Enter the per-kWh rate from your own bill and your fixed charge for a closer number."
+          "q": "Why is my real bill different from the estimate?",
+          "a": "State averages smooth out tiers, time-of-use pricing and local taxes, and no two utilities charge the same. For a closer number, choose the second price option and type the rate and the fixed charge from your own bill."
+        },
+        {
+          "q": "Does the state average price include the fixed monthly charge?",
+          "a": "Yes. EIA divides everything residential customers paid, fixed charges included, by the kWh they used. That is why the calculator adds a fixed charge only when you enter your own rate."
         }
       ],
       "related": [
@@ -182,7 +206,8 @@
       ],
       "how": [
         "kWh = watts ÷ 1,000 × hours. Cost = kWh × price per kWh.",
-        "Thermostat-controlled appliances (air conditioners, heaters, fridges) cycle on and off, so real use is often lower than the label wattage times the hours they are switched on."
+        "Thermostat-controlled appliances (air conditioners, heaters, fridges) cycle on and off, so real use is often lower than the label wattage times the hours they are switched on.",
+        "The average price spreads fixed monthly charges over every kWh. Using an appliance less saves slightly less than its cost here, because the fixed charge stays on the bill."
       ],
       "tips": [
         "A plug-in energy meter shows the real kWh a device uses over a week, which beats any estimate.",
@@ -277,12 +302,13 @@
           "default": 3.5,
           "min": 0,
           "step": 0.01,
-          "help": "Type the price at your local station."
+          "help": "$3.50 is only a starting value. Type the price at your local station."
         }
       ],
       "how": [
         "kWh from the outlet = miles ÷ miles per kWh ÷ (1 − charging losses). Charging cost = kWh × electricity price.",
-        "Gas cost = miles ÷ mpg × gas price. The difference is what you would save (or spend) by charging at home instead of buying gas."
+        "Gas cost = miles ÷ mpg × gas price. The difference is what you would save (or spend) by charging at home instead of buying gas.",
+        "Break-even gas price = charging cost ÷ gallons the gas car would burn. Above that price per gallon, the EV is cheaper to fuel at home."
       ],
       "tips": [
         "Public fast charging usually costs several times more per kWh than home charging.",
@@ -308,7 +334,7 @@
       "id": "solar-payback",
       "group": "energy",
       "slug": "solar-payback",
-      "title": "Solar Payback Calculator 2026 by State (No Federal Credit)",
+      "title": "Solar Payback Calculator {year} by State (No Federal Credit)",
       "h1": "Solar payback calculator",
       "short": "Years to pay back a rooftop system, using NLR PVWatts output for your state.",
       "description": "Estimate rooftop solar payback and 25-year savings from your state's PVWatts production and latest electricity price, without the expired federal credit.",
@@ -337,7 +363,7 @@
           "default": 3.0,
           "min": 0,
           "step": 0.05,
-          "help": "From your quote: total price ÷ system watts. Quotes vary widely by state and installer."
+          "help": "A starting value, not a quote. Use yours: total price ÷ system watts. Prices vary widely by state and installer."
         },
         {
           "id": "incentives",
@@ -361,6 +387,17 @@
           "help": "Loads the NLR PVWatts estimate for your state. Your installer's estimate for your roof is better."
         },
         {
+          "id": "usage",
+          "type": "number",
+          "label": "Your monthly usage",
+          "unit": "kWh",
+          "default": 887,
+          "min": 1,
+          "step": 1,
+          "bind": "kwh",
+          "help": "Loads your state's average home."
+        },
+        {
           "id": "price",
           "type": "number",
           "label": "Electricity price",
@@ -369,6 +406,16 @@
           "min": 0,
           "step": 0.01,
           "bind": "price"
+        },
+        {
+          "id": "fixed",
+          "type": "number",
+          "label": "Fixed charge you keep paying",
+          "unit": "$/month",
+          "default": 10,
+          "min": 0,
+          "step": 0.5,
+          "help": "Solar does not remove the customer charge on your bill. $10 is only a starting value: use the one on yours."
         },
         {
           "id": "credit_share",
@@ -389,7 +436,8 @@
           "default": 3,
           "min": -5,
           "max": 15,
-          "step": 0.5
+          "step": 0.5,
+          "help": "An assumption. Try 0% to see the payback if prices stay flat."
         },
         {
           "id": "degradation",
@@ -404,7 +452,8 @@
       ],
       "how": [
         "System cost = size × 1,000 × price per watt − rebates. Year-one output = size × yearly output per kW.",
-        "Each year's savings = output × electricity price × value of each solar kWh. Prices rise by the yearly increase you set and output falls by the panel loss. Payback is the first year when total savings reach the system cost."
+        "Value of each solar kWh = average price − your fixed charge spread over your usage. The average price includes fixed charges, and solar does not remove those.",
+        "Each year's savings = output × that value × the share your utility credits. Prices rise by the yearly increase you set and output falls by the panel loss. Payback is the point where total savings reach the system cost."
       ],
       "tips": [
         "Get at least three quotes and compare them by price per watt, not by monthly payment.",
@@ -412,8 +461,8 @@
       ],
       "faqs": [
         {
-          "q": "Is the 30% federal solar tax credit still available in 2026?",
-          "a": "Not for systems you buy. The residential clean energy credit (Section 25D) ended on December 31, 2025. Companies that lease systems or sell power under a PPA can still claim a business credit, which may lower those offers."
+          "q": "Is the 30% federal solar tax credit still available in {year}?",
+          "a": "Not for systems you buy. The residential clean energy credit (Section 25D) ended on December 31, 2025. Companies that own the system and lease it to you, or sell you its power, can still claim a business credit (Section 48E) on systems in service by the end of 2027, or later if construction began by July 4, 2026. That may lower those offers, so ask how much of it reaches you."
         },
         {
           "q": "Where does the production estimate come from?",
