@@ -1377,7 +1377,7 @@ class Site(ExtraPages):
 <h2>What these numbers are not</h2><p>They are averages and estimates for planning. They are not a quote, a bill, or financial, tax or legal advice. Your utility's tariff and your installer's quote are the final word.</p>"""),
             "/privacy/": ("Privacy Policy", f"How {site} handles calculator inputs, analytics, cookies, advertising and the contact form, and how to make a privacy request.", f"""
 <h1>Privacy policy</h1><p class="lede">Last updated {esc(self.pages_date)}.</p>
-<h2>What you type into calculators</h2><p>Calculator inputs are processed in your browser. We do not receive or store them.</p>
+<h2>What you type into calculators</h2><p>Calculator inputs are processed in your browser. We do not receive or store them. The bill check remembers the last bill you typed until you close that browser tab, so it can show it on the chart.</p>
 <h2>Analytics</h2><p>We use Google Analytics to count visits and see which pages are useful. It sets cookies and collects technical data such as pages viewed, approximate location, device and browser type. What you type into a calculator or the bill check is not sent to it.</p>
 <h2>Advertising</h2><p>We may show ads from third-party networks. These partners may use cookies or similar technologies to show ads and measure them, including ads based on your interests. You can control interest-based ads through your browser settings and, where available, the consent message shown on this site. Google's use of advertising cookies is explained at <a href="https://policies.google.com/technologies/ads">policies.google.com/technologies/ads</a>.</p>
 <h2>Children</h2><p>This site is not directed to children under 13 and we do not knowingly collect their data.</p>
