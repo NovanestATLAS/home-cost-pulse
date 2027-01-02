@@ -235,8 +235,9 @@ class Site(ExtraPages):
         url = url or (item.get("url") or "").strip()
         if not url.startswith("https://"):
             return ""
+        url = url.replace("{page}", f'state-{state["code"].lower()}' if state else "solar-calculator")
         label = (item.get("label") or "See offers").replace("{state}", state["name"] if state else "your state")
-        note = P.get("disclosure") or "Partner link: we may earn a commission if you use it. It never changes the numbers on this page."
+        note = item.get("note") or P.get("disclosure") or "Partner link: we may earn a commission if you use it. It never changes the numbers on this page."
         return (f'<aside class="partner"><a class="btn" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{esc(label)}</a>'
                 f'<p class="partner-note">{esc(note)}</p></aside>')
 
@@ -500,7 +501,7 @@ class Site(ExtraPages):
                 see = f' For every state side by side, see the <a href="{self.url(EV_PAGE)}">cost to charge an electric car by state</a>.'
             states_block = ('<h2>Prices by state</h2><p>Pick a state in the form above, or open its page for the full picture: '
                             f'price history, average bill and what everyday appliances cost there.{see}</p>' + self.states_grid())
-        partner = self.partner("solar_quotes") if calc["id"] == "solar-payback" else ""
+        partner = self.partner("solar_quotes") + self.partner("solar_kits") if calc["id"] == "solar-payback" else ""
         body = (f'<h1>{esc(calc["h1"])}</h1><p class="lede">{esc(calc["intro"])}</p>{freshness(S)}'
                 f'<div class="calc-layout"><form class="calc" data-calc="{calc["id"]}" novalidate>{units}{fields}'
                 '<noscript><p class="note">This calculator needs JavaScript. The result on the right is a worked example with the starting values.</p></noscript></form>'
@@ -621,7 +622,7 @@ class Site(ExtraPages):
                      f'<p>"Up to", because solar does not remove the fixed part of a bill, and some utilities pay less for power you send back than they charge for power you buy.</p>'
                      f'<p class="callout">The 30% federal tax credit for solar you buy (Section 25D) ended on December 31, 2025. '
                      f'<a href="{self.url("/calculators/solar-payback/")}#state={s["code"]}">Work out payback with your own quote</a>.</p>'
-                     + self.partner("solar_quotes", s))
+                     + self.partner("solar_quotes", s) + self.partner("solar_kits", s))
         both = f'<div class="split"><section>{everyday}</section><section>{solar}</section></div>' if solar else everyday
 
         peers = sorted([x for x in S["states"] if x["region"] == s["region"] and x["price"]], key=lambda x: x["price"])
@@ -1339,6 +1340,8 @@ class Site(ExtraPages):
         funding += ("Some buttons are partner links: if you use one, we may earn a commission at no cost to you. Each one is labeled where it appears, "
                     "and partners have no say over the data or the calculations." if self.has_partners()
                     else "If we ever add affiliate links, they will be labeled where they appear.")
+        partner_privacy = ("<h2>Partner links</h2><p>Some buttons are partner links, and each one is labeled. If you click one, the partner's site may set a cookie "
+                           "to record that you came from here, under its own privacy policy. We do not send it what you typed.</p>\n" if self.has_partners() else "")
         pages = {
             "/about/": ("About Home Cost Pulse", f"Who publishes {site}, where the data comes from and how the site is funded.", f"""
 <h1>About {esc(site)}</h1>
@@ -1380,7 +1383,7 @@ class Site(ExtraPages):
 <h2>What you type into calculators</h2><p>Calculator inputs are processed in your browser. We do not receive or store them. The bill check remembers the last bill you typed until you close that browser tab, so it can compare it with every state.</p>
 <h2>Analytics</h2><p>We use Google Analytics to count visits and see which pages are useful. It sets cookies and collects technical data such as pages viewed, approximate location, device and browser type. What you type into a calculator or the bill check is not sent to it.</p>
 <h2>Advertising</h2><p>We may show ads from third-party networks. These partners may use cookies or similar technologies to show ads and measure them, including ads based on your interests. You can control interest-based ads through your browser settings and, where available, the consent message shown on this site. Google's use of advertising cookies is explained at <a href="https://policies.google.com/technologies/ads">policies.google.com/technologies/ads</a>.</p>
-<h2>Children</h2><p>This site is not directed to children under 13 and we do not knowingly collect their data.</p>
+{partner_privacy}<h2>Children</h2><p>This site is not directed to children under 13 and we do not knowingly collect their data.</p>
 <h2>Your choices and rights</h2><p>Depending on where you live (for example California, the EU or the UK), you may have rights to access, delete or opt out of the sale or sharing of personal data. Use the {reach} to make a request.</p>
 <h2>Contact form</h2><p>Messages sent through the contact form are delivered to us by Web3Forms, a form service. We use what you write, and your email address if you give one, only to answer you.</p>
 <h2>Contact</h2><p>{esc(pub)}, through the {reach}.</p>"""),

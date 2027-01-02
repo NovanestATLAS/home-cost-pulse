@@ -120,9 +120,13 @@ https://web3forms.com if you want this site's messages kept apart from your othe
 Lead-generation links usually pay more per visitor than display ads, and they do not need a traffic minimum.
 The buttons are built in and stay hidden until you paste a link into `partners` in `site.config.json`:
 
-* `solar_quotes`: under the solar payback result and in each state's solar section.
+* `solar_quotes` and `solar_kits`: under the solar payback result and in each state's solar section.
+  `solar_kits` is live with A1 SolarStore (6% per sale, paid by PayPal). Its rules: keep `ref=` unchanged, say near the
+  link that we may earn a commission, never list coupons. `{page}` fills its `source=` sub-ID so the dashboard shows
+  which page made a sale.
 * `electricity_plans`: in the supplier-choice section of the 14 state pages. `state_urls` sets a different link
-  for one state, for example `{"TX": "https://..."}`.
+  for one state, for example `{"TX": "https://..."}`. Before adding one for Texas, remove the sentence in
+  `content/state_notes.json` that says the page earns nothing from electricity providers.
 
 Every button is marked `rel="sponsored nofollow"` and shows the disclosure line, and the About page then says the
 site uses partner links. Apply to a program first (most want a live site with real content, which you now have),
