@@ -250,6 +250,10 @@ class FullBuild(unittest.TestCase):
         self.assertEqual(len(data["places"]), 52)
         self.assertEqual(len(data["months"]), 12)
         self.assertEqual(len({m[5:] for m in data["months"]}), 12)   # every calendar month can be picked
+        check = (dist / "calculators" / "electric-bill-check" / "index.html").read_text()
+        self.assertEqual(len(re.findall(r'<g class="pd[^"]*" data-c="', check)), 52)   # 50 states, D.C. and the U.S.
+        self.assertIn('class="home-dot" hidden', check)
+        self.assertNotIn("data-lines", home)
         latest = (dist / "data" / "electricity-by-state-latest.csv").read_text().splitlines()
         self.assertEqual(len(latest), 53)                            # header, U.S., 50 states and D.C.
         self.assertEqual(len((dist / "data" / "electricity-by-state-monthly.csv").read_text().splitlines()), 1 + 52 * 36)

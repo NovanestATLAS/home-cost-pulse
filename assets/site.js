@@ -143,6 +143,54 @@
   }
   function row(dl, a, b) { var d = el('div', 'line'); d.appendChild(el('dt', '', a)); d.appendChild(el('dd', '', b)); dl.appendChild(d); }
 
+  /* The price-against-usage chart: moves every state to the chosen month and adds the visitor's home. */
+  function initLines(D) {
+    var fig = document.querySelector('[data-lines]');
+    if (!fig) return null;
+    var svg = fig.querySelector('svg'), v = svg.getAttribute('data-scale').split(',').map(Number);
+    var when = fig.querySelector('[data-lines-when]'), play = fig.querySelector('[data-lines-play]');
+    var you = svg.querySelector('.home-dot'), last = null, timer = null, F = C.format;
+    function X(k) { return v[4] + v[5] * Math.log(k / v[0]) / Math.log(v[1] / v[0]); }
+    function Y(p) { return v[6] + v[7] * (1 - Math.log(p / v[2]) / Math.log(v[3] / v[2])); }
+    function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+    function move(period, code, home) {
+      var at = D.months.indexOf(period);
+      when.textContent = 'Average home in ' + monthName(period);
+      $$('.pd', svg).forEach(function (g) {
+        var c = g.getAttribute('data-c'), s = D.places[c];
+        if (!s) return;
+        var price = s.b[at] / s.k[at] * 100;
+        g.style.transform = 'translate(' + X(s.k[at]).toFixed(1) + 'px,' + Y(price).toFixed(1) + 'px)';
+        g.setAttribute('data-tip', s.n + '|' + F.money0(s.b[at]) + ' in ' + monthName(period) + '|' + F.num(s.k[at]) + ' kWh at ' + price.toFixed(1) + '¢');
+        g.classList.toggle('on', c === code && code !== 'US');
+      });
+      if (home) {
+        var x = clamp(X(home.kwh), v[4] + 9, v[4] + v[5] - 9), y = clamp(Y(home.price), v[6] + 9, v[6] + v[7] - 9);
+        you.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+        var label = you.querySelector('text'), left = x > v[4] + v[5] - 70;
+        label.setAttribute('x', left ? -14 : 14);
+        label.setAttribute('text-anchor', left ? 'end' : 'start');
+        you.setAttribute('data-tip', 'Your home|' + F.money0(home.bill) + '|' + F.num(home.kwh) + ' kWh at ' + home.price.toFixed(1) + '¢');
+      }
+      you.toggleAttribute('hidden', !home);
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; play.textContent = 'Play 12 months'; } }
+    play.hidden = false;
+    play.addEventListener('click', function () {
+      if (timer) { stop(); move.apply(null, last); return; }
+      var i = 0;
+      play.textContent = 'Stop';
+      move(D.months[0], last[1], null);
+      timer = setInterval(function () {
+        i += 1;
+        if (i >= D.months.length) { stop(); move.apply(null, last); return; }
+        move(D.months[i], last[1], null);
+      }, 1100);
+      if (typeof window.gtag === 'function') window.gtag('event', 'state_chart_play');
+    });
+    return function (period, code, home) { stop(); last = [period, code, home]; move(period, code, home); };
+  }
+
   function initCheck(form) {
     var src = document.getElementById('hcp-check'), box = document.querySelector('[data-check-result]');
     if (!src || !box || !C) return;
@@ -152,6 +200,16 @@
     // Start on last month, which is usually the bill in hand. Older data stands in for months EIA has not published.
     var prev = ('0' + (((new Date()).getMonth() + 11) % 12 + 1)).slice(-2);
     for (var i = 0; i < month.options.length; i++) if (month.options[i].value.slice(5) === prev) month.selectedIndex = i;
+    var chart = initLines(D);
+    // A bill typed on another page follows the visitor to the chart. It stays in this browser tab and is never sent.
+    if (chart) {
+      try {
+        var kept = JSON.parse(sessionStorage.getItem('hcp-bill') || 'null');
+        if (kept && D.places[kept.s] && D.months.indexOf(kept.m) >= 0) {
+          state.value = kept.s; month.value = kept.m; form.elements.bill.value = kept.b; form.elements.kwh.value = kept.k;
+        }
+      } catch (e) { /* no storage: start empty */ }
+    }
 
     function bar(label, value, max, cls) {
       var r = el('div', 'vs ' + cls), track = el('div', 'vs-track'), fill = el('div', 'vs-fill');
@@ -161,13 +219,20 @@
       return r;
     }
 
+    var shown = '';
     function update() {
       var code = state.value, s = D.places[code];
       if (!s) return;
+      // Leaving a field fires 'change' with the same values. Redrawing then would replace a link while it is being clicked.
+      var now0 = [code, month.value, form.elements.bill.value, form.elements.kwh.value].join('|');
+      if (now0 === shown) return;
+      shown = now0;
       var at = D.months.indexOf(month.value), avg = s.b[at], avgKwh = s.k[at];
       var place = code === 'US' ? 'U.S.' : s.n, when = monthName(month.value);
       var bill = parseFloat(form.elements.bill.value), kwh = parseFloat(form.elements.kwh.value);
       box.textContent = '';
+      if (chart) chart(month.value, code, bill > 0 && kwh > 0 ? { kwh: kwh, price: bill / kwh * 100, bill: bill } : null);
+      try { if (bill > 0) sessionStorage.setItem('hcp-bill', JSON.stringify({ s: code, m: month.value, b: bill, k: kwh > 0 ? kwh : '' })); } catch (e) { /* optional */ }
       if (!(bill > 0)) {
         var dl0 = el('dl', 'lines');
         row(dl0, 'The average ' + place + ' home, ' + when, F.money(avg));
@@ -217,6 +282,7 @@
       }
       var links = el('p', 'check-links');
       var link = function (href, label) { var a = el('a', '', label); a.href = href; links.appendChild(a); };
+      if (r.price) link(chart ? '#chart' : D.chart, 'See your home next to every state');
       if (r.price && r.usagePart > 0) link(D.tools + (code === 'US' ? '' : '#state=' + code), 'What each appliance costs to run');
       if (s.u && !document.querySelector('.state-top')) link(D.base + s.u + '/', s.n + ' prices, utilities and bills by month');
       else if (r.price && r.pricePart > 0 && D.choice.indexOf(code) >= 0 && document.getElementById('supplier')) link('#supplier', 'You can choose your supplier in ' + s.n);

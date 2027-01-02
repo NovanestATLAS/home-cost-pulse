@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 
 from common import add_months, esc, fmt_cents, fmt_int, fmt_money, month_name, month_short
@@ -255,3 +256,61 @@ def checker_data(S, codes=None) -> dict:
 
 def dumps(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+# ---------------------------------------------------------------- price against usage, every state
+LINES = (100, 150, 200, 300)   # equal-bill lines, dollars a month
+KEY_CODES = {"HI", "CA", "NY", "TX", "LA", "UT", "US"}   # labeled on phones, where 52 codes do not fit
+
+
+def lines_chart(S) -> str:
+    """Scatter of price per kWh against kWh used on log scales, so every monthly bill is a straight diagonal line.
+    Drawn here at the 12-month averages; site.js moves the dots to a chosen month and adds the visitor's own home."""
+    us = S["us"]
+    places = [us] + [s for s in S["states"] if len(s["monthly"]) >= 12]
+    if S["mode"] != "live" or len(places) < 51 or len(us["monthly"]) < 12:
+        return ""
+    kwh = [r["kwh"] for p in places for r in p["monthly"]]
+    cents = [r["bill"] / r["kwh"] * 100 for p in places for r in p["monthly"]]
+    x0, x1, y0, y1 = min(kwh) * 0.93, max(kwh) * 1.07, min(cents) * 0.93, max(cents) * 1.08
+    w, h, L, R, T, B = 560, 600, 44, 14, 12, 48
+    pw, ph = w - L - R, h - T - B
+
+    def X(v):
+        return L + pw * math.log(v / x0) / math.log(x1 / x0)
+
+    def Y(v):
+        return T + ph * (1 - math.log(v / y0) / math.log(y1 / y0))
+    slope = math.degrees(math.atan2(Y(y0) - Y(y0 * 2), X(x0 * 2) - X(x0)))
+    o = [f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Scatter chart of the average home in every state: electricity used per month against price per kWh. '
+         'Diagonal lines join equal monthly bills. The same numbers are in the table of average bills by state." '
+         f'data-scale="{x0:.2f},{x1:.2f},{y0:.3f},{y1:.3f},{L},{pw},{T},{ph}">'
+         f'<defs><clipPath id="plot"><rect x="{L}" y="{T}" width="{pw}" height="{ph}"/></clipPath></defs>']
+    for v in (10, 15, 20, 30, 40, 50):
+        if y0 < v < y1:
+            o.append(f'<text x="{L - 8}" y="{Y(v) + 4:.1f}" text-anchor="end">{v}¢</text>')
+    for v in (300, 400, 600, 800, 1000, 1500, 2000):
+        if x0 < v < x1:
+            o.append(f'<text x="{X(v):.1f}" y="{h - B + 19}" text-anchor="middle">{v:,}</text>')
+    o.append(f'<text class="axis-name" x="{w - R}" y="{h - 8}" text-anchor="end">Electricity used in the month, kWh</text><g clip-path="url(#plot)">')
+    for b in LINES:
+        o.append(f'<line class="iso" x1="{X(x0):.1f}" y1="{Y(b * 100 / x0):.1f}" x2="{X(x1):.1f}" y2="{Y(b * 100 / x1):.1f}"/>')
+    o.append("</g>")
+    for b in LINES:
+        # Label near the left edge, or near the top where the line leaves the plot first.
+        x = max(x0 * 1.02, b * 100 / (y1 * 0.97))
+        px, py = X(x), Y(b * 100 / x) - 5
+        o.append(f'<text class="iso-label" x="{px:.1f}" y="{py:.1f}" transform="rotate({slope:.1f} {px:.1f} {py:.1f})">{"$100 a month" if b == 100 else f"${b}"}</text>')
+    region = {"South": "south", "Northeast": "northeast"}
+    for p in sorted(places, key=lambda p: p["code"] in KEY_CODES):
+        cls = " ".join(filter(None, ["pd", region.get(p.get("region", ""), ""), "key" if p["code"] in KEY_CODES else "", "us" if p["code"] == "US" else ""]))
+        tip = f'{p["name"]}|{fmt_money(p["avg_bill"], 0)} a month|{fmt_int(p["avg_kwh"])} kWh at {p["price_12m"]:.1f}¢'
+        o.append(f'<g class="{cls}" data-c="{p["code"]}" data-tip="{esc(tip)}" style="transform:translate({X(p["avg_kwh"]):.1f}px,{Y(p["price_12m"]):.1f}px)">'
+                 f'<circle class="reach" r="11"/><circle class="dot" r="5"/><text x="8" y="4">{"U.S." if p["code"] == "US" else p["code"]}</text></g>')
+    o.append('<g class="home-dot" hidden><circle r="9"/><text x="14" y="6">You</text></g></svg>')
+    return (f'<h2 id="chart">See where your home lands</h2><p>Each dot is the average home in one state. Homes on the same diagonal line pay the same bill: '
+            'some because electricity is expensive there, others because they use a lot of it. Type your bill and kWh above and your home appears on the chart.</p>'
+            f'<figure class="chart lines-chart" data-lines><div class="lines-head"><strong data-lines-when>12 months to {month_name(S["latest_period"])}, average</strong>'
+            '<button type="button" data-lines-play hidden>Play 12 months</button></div><p class="axis-name">Price per kWh, all charges included</p>'
+            f'{"".join(o)}<figcaption class="legend"><span><i class="dot south"></i>South</span><span><i class="dot northeast"></i>Northeast</span>'
+            '<span><i class="dot"></i>Midwest and West</span><span>Both scales are logarithmic.</span></figcaption></figure>')
