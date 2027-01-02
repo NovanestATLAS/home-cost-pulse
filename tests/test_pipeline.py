@@ -102,6 +102,17 @@ class Summaries(unittest.TestCase):
         self.assertEqual(S["count"], 51)
         self.assertEqual(sorted(s["rank"] for s in S["states"]), list(range(1, 52)))
 
+    def test_a_blank_kwh_value_is_rebuilt_from_price_and_revenue(self):
+        full, holes = fake_eia(), fake_eia()
+        for r in holes["states"]["NM"][4:8]:
+            r["sales"] = None
+        a = summaries.build(META, full, SEED, None)["by_code"]["NM"]
+        b = summaries.build(META, holes, SEED, None)["by_code"]["NM"]
+        self.assertEqual(len(b["monthly"]), 12)
+        self.assertEqual(b["usage_basis"], a["usage_basis"])       # not the 2025 fallback
+        self.assertAlmostEqual(b["avg_kwh"], a["avg_kwh"], places=3)
+        self.assertAlmostEqual(b["avg_bill"], a["avg_bill"], places=6)
+
     def test_seed_mode(self):
         S = summaries.build(META, None, SEED, None)
         self.assertEqual(S["mode"], "seed")
@@ -208,6 +219,51 @@ class FullBuild(unittest.TestCase):
         self.assertNotIn("electric bill by month", tx)
         self.assertIn("What is the average electric bill in Texas?", tx)
 
+    def test_fixed_charges_are_never_counted_twice(self):
+        dist = self.build(live=True)
+        for page in dist.rglob("index.html"):
+            html = page.read_text()
+            self.assertNotRegex(html, r"before (any )?fixed", str(page))       # EIA's average price already includes them
+            self.assertNotRegex(html, r"\b51 states\b|of 51</strong><span>States", str(page))
+            self.assertNotIn("fonts.googleapis.com", html)
+        calc = (dist / "calculators" / "electric-bill" / "index.html").read_text()
+        self.assertIn('data-when="basis=tariff" hidden', calc)
+
+    def test_average_bill_equals_usage_times_the_price_shown_next_to_it(self):
+        S = summaries.build(META, fake_eia(), SEED, fake_solar())
+        for s in S["states"] + [S["us"]]:
+            self.assertAlmostEqual(s["avg_kwh"] * s["price_12m"] / 100, s["avg_bill"], places=6)
+
+    def test_map_bill_check_downloads_and_appliances(self):
+        import components
+        self.assertEqual(set(components.TILES), set(CODES))
+        self.assertEqual(len(set(components.TILES.values())), 51)
+        row = {c: components.TILES[c] for c in ("NC", "SC", "GA")}
+        self.assertGreater(row["SC"][0], row["NC"][0])        # SC south of NC
+        self.assertGreater(row["SC"][1], row["GA"][1])        # and east of GA
+        self.assertEqual(components.utility_name("El Paso Electric Co", "NM")[0], "El Paso Electric Company")
+        self.assertEqual(components.utility_name("PacifiCorp", "UT"), ("Rocky Mountain Power", "PacifiCorp"))
+        dist = self.build(live=True)
+        home = (dist / "index.html").read_text()
+        self.assertEqual(home.count('class="tile '), 51)
+        data = json.loads(re.search(r'id="hcp-check" type="application/json">(.*?)</script>', home, re.S).group(1))
+        self.assertEqual(len(data["places"]), 52)
+        self.assertEqual(len(data["months"]), 12)
+        self.assertEqual(len({m[5:] for m in data["months"]}), 12)   # every calendar month can be picked
+        latest = (dist / "data" / "electricity-by-state-latest.csv").read_text().splitlines()
+        self.assertEqual(len(latest), 53)                            # header, U.S., 50 states and D.C.
+        self.assertEqual(len((dist / "data" / "electricity-by-state-monthly.csv").read_text().splitlines()), 1 + 52 * 36)
+        hub = (dist / "appliance-costs" / "index.html").read_text()
+        heater = (dist / "appliance-costs" / "space-heater" / "index.html").read_text()
+        us = summaries.build(META, fake_eia(), SEED, None)["us"]["price"]
+        self.assertIn(f"${360 * us / 100:,.2f}", hub)
+        self.assertEqual(heater.count('<tr><td data-v="'), 51)
+        for html in (hub, heater):
+            self.assertNotRegex(html, r"\{(lo|hi|)\$|\{price\}|\{month\}|\{lo\}|\{hi\}")
+        sitemap = (dist / "sitemap.xml").read_text()
+        for path in ("/appliance-costs/pool-pump/", "/calculators/electric-bill-check/", "/data/"):
+            self.assertIn(f"https://example.test{path}", sitemap)
+
     def test_ev_figures_match_the_calculator_assumptions(self):
         import build_site
         self.assertAlmostEqual(build_site.EV_KWH_PER_100 * 10, build_site.EVERYDAY[3][1], places=1)
@@ -230,8 +286,8 @@ class FullBuild(unittest.TestCase):
         for page in (tx, (dist / "calculators" / "solar-payback" / "index.html").read_text()):
             self.assertNotIn('rel="sponsored', page)      # no affiliate button until a url is configured
         sitemap = (dist / "sitemap.xml").read_text()
-        self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2026-11-22</lastmod>", sitemap)        # pages_updated
-        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2026-12-27</lastmod>", sitemap)  # content_updated
+        self.assertIn("<loc>https://example.test/terms/</loc><lastmod>2027-01-02</lastmod>", sitemap)        # pages_updated
+        self.assertIn("<loc>https://example.test/calculators/</loc><lastmod>2027-01-02</lastmod>", sitemap)  # content_updated
 
     def test_state_links_use_fragment_and_daily_usage(self):
         dist = self.build(live=False)

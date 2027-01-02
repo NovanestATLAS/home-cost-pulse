@@ -18,6 +18,36 @@ test('electric bill: fixed charge changes the all-in price', () => {
   close(r.effective, 17);
 });
 
+test('electric bill: an all-in average never gets a fixed charge on top', () => {
+  const r = C.compute('electric-bill', { basis: 'average', kwh: 887, price: 18.64, fixed: 25 });
+  close(r.raw.monthly, 165.34, 0.01);
+  assert.deepEqual(r.lines[1], ['Fixed monthly charge', 'included']);
+  close(C.compute('electric-bill', { basis: 'tariff', kwh: 887, price: 16, fixed: 15 }).raw.monthly, 156.92, 0.01);
+});
+
+test('bill check: usage part + price part = the whole difference', () => {
+  const r = C.compute('bill-check', { bill: 285, kwh: 1380, avgBill: 223.8, avgKwh: 1151 }).raw;
+  close(r.usagePart + r.pricePart, r.diff, 1e-9);
+  close(r.pct, 27.35, 0.01);
+  assert.ok(r.usagePart > r.pricePart);
+  const s = C.compute('bill-check', { bill: 100, kwh: 0, avgBill: 200, avgKwh: 900 }).raw;
+  close(s.pct, -50);
+  assert.equal(s.price, undefined);
+});
+
+test('EV: break-even gas price makes both cars cost the same', () => {
+  const v = { miles: 1000, efficiency: 3.5, loss: 10, price: 18.64, mpg: 30, gas: 3.5 };
+  const even = C.compute('ev-charging-cost', v).raw.even;
+  close(C.compute('ev-charging-cost', { ...v, gas: even }).raw.diff, 0, 1e-9);
+});
+
+test('solar: the fixed charge is taken out of the value of each kWh', () => {
+  // 20¢ average on 500 kWh is $100, of which $10 is fixed: each kWh avoided is worth 18¢.
+  const v = { size: 5, cost_per_watt: 2, incentives: 0, production: 1000, price: 20, credit_share: 100, escalation: 0, degradation: 0, usage: 500, fixed: 10 };
+  close(C.compute('solar-payback', v).raw.value, 18);
+  close(C.compute('solar-payback', v).raw.first, 900);
+});
+
 test('appliance: 1,500 W space heater at 18¢ costs 27¢ an hour', () => {
   const r = C.compute('appliance-energy-cost', { watts: 1500, hours: 8, days: 30, price: 18 }).raw;
   close(r.perHour, 0.27);

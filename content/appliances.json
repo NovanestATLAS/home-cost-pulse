@@ -1,0 +1,607 @@
+{
+ "_about": "Appliance cost pages (/appliance-costs/). kWh figures are monthly unless the label says otherwise. Money is never typed here: {$360} = cost of 360 kWh at the U.S. average price, {lo$360} / {hi$360} = the same in the cheapest / most expensive state, {price} {month} {lo} {hi} = the values themselves. 'table' is the hub list; 'guides' are the single-appliance pages. 'months' = months of use behind the yearly cost of a seasonal item (default 12).",
+ "table": [
+  {
+   "group": "Heating and cooling",
+   "items": [
+    {
+     "label": "Central air conditioner",
+     "basis": "3.5 kW, 8 hours a day",
+     "kwh": 840,
+     "guide": "air-conditioner",
+     "months": 4
+    },
+    {
+     "label": "Space heater",
+     "basis": "1,500 W, 8 hours a day",
+     "kwh": 360,
+     "guide": "space-heater",
+     "months": 4
+    },
+    {
+     "label": "Window air conditioner",
+     "basis": "900 W, 8 hours a day",
+     "kwh": 216,
+     "guide": "air-conditioner",
+     "months": 4
+    },
+    {
+     "label": "Dehumidifier",
+     "basis": "500 W, 12 hours a day",
+     "kwh": 180,
+     "months": 6
+    },
+    {
+     "label": "Electric blanket",
+     "basis": "100 W, 8 hours a night",
+     "kwh": 24,
+     "months": 5
+    },
+    {
+     "label": "Ceiling fan",
+     "basis": "50 W, 12 hours a day",
+     "kwh": 18,
+     "months": 5
+    }
+   ]
+  },
+  {
+   "group": "Hot water and laundry",
+   "items": [
+    {
+     "label": "Electric water heater, standard",
+     "basis": "55 gallons of hot water a day",
+     "kwh": 293,
+     "guide": "water-heater"
+    },
+    {
+     "label": "Heat pump water heater",
+     "basis": "55 gallons of hot water a day",
+     "kwh": 82,
+     "guide": "water-heater"
+    },
+    {
+     "label": "Electric clothes dryer",
+     "basis": "12 loads at 3 kWh each",
+     "kwh": 36,
+     "guide": "clothes-dryer"
+    },
+    {
+     "label": "Washing machine",
+     "basis": "12 loads, 500 W for half an hour, without the hot water",
+     "kwh": 3
+    }
+   ]
+  },
+  {
+   "group": "Kitchen",
+   "items": [
+    {
+     "label": "Refrigerator",
+     "basis": "600 kWh a year",
+     "kwh": 50,
+     "guide": "refrigerator"
+    },
+    {
+     "label": "Electric oven",
+     "basis": "2,400 W, half an hour a day",
+     "kwh": 36
+    },
+    {
+     "label": "Dishwasher",
+     "basis": "20 loads at 1.2 kWh each",
+     "kwh": 24
+    },
+    {
+     "label": "Microwave",
+     "basis": "1,000 W, 15 minutes a day",
+     "kwh": 7.5
+    }
+   ]
+  },
+  {
+   "group": "Pool and car",
+   "items": [
+    {
+     "label": "Pool pump, single speed",
+     "basis": "1.5 kW, 8 hours a day",
+     "kwh": 360,
+     "guide": "pool-pump",
+     "months": 5
+    },
+    {
+     "label": "Electric car",
+     "basis": "1,000 miles at 3.5 miles per kWh, 10% charging losses",
+     "kwh": 317.46,
+     "link": "/ev-charging-cost-by-state/"
+    }
+   ]
+  },
+  {
+   "group": "Electronics and lights",
+   "items": [
+    {
+     "label": "Gaming PC",
+     "basis": "400 W, 4 hours a day",
+     "kwh": 48
+    },
+    {
+     "label": "TV",
+     "basis": "100 W, 5 hours a day",
+     "kwh": 15
+    },
+    {
+     "label": "Ten LED bulbs",
+     "basis": "9 W each, 5 hours a day",
+     "kwh": 13.5
+    },
+    {
+     "label": "Laptop",
+     "basis": "50 W, 8 hours a day",
+     "kwh": 12
+    },
+    {
+     "label": "Wi-Fi router",
+     "basis": "10 W, always on",
+     "kwh": 7.2
+    }
+   ]
+  }
+ ],
+ "guides": [
+  {
+   "slug": "space-heater",
+   "name": "Space heater",
+   "a": "a space heater",
+   "title": "How Much Does It Cost to Run a Space Heater? Per Hour, Day and Month",
+   "description": "A 1,500 W space heater costs about {$1.5} an hour and {$360} a month at 8 hours a day, at the U.S. average electricity price. Cost in every state, and when a heater saves money.",
+   "lede": "A 1,500 W space heater costs about <strong>{$1.5} an hour</strong> at the U.S. average price of {price} per kWh ({month}). Run it 8 hours a day and it adds about <strong>{$360} a month</strong>.",
+   "preset": {
+    "preset": "1500",
+    "watts": 1500,
+    "hours": 8,
+    "days": 30
+   },
+   "scenarios": [
+    {
+     "label": "Low setting, 8 hours a day",
+     "basis": "750 W",
+     "kwh": 180
+    },
+    {
+     "label": "High setting, 1 hour a day",
+     "basis": "1,500 W",
+     "kwh": 45
+    },
+    {
+     "label": "High setting, 4 hours a day",
+     "basis": "1,500 W",
+     "kwh": 180
+    },
+    {
+     "label": "High setting, 8 hours a day",
+     "basis": "1,500 W",
+     "kwh": 360
+    },
+    {
+     "label": "On all day, heating half the time",
+     "basis": "1,500 W, cycling on its thermostat",
+     "kwh": 540
+    }
+   ],
+   "state_kwh": 360,
+   "state_basis": "1,500 W, 8 hours a day for 30 days",
+   "state_hour": 1.5,
+   "sections": [
+    {
+     "h2": "Do some space heaters cost less to run than others?",
+     "html": "<p>Not for the heat you get. Every plug-in electric heater turns all its power into heat, so a small ceramic heater and an expensive infrared one on 1,500 W both use 1.5 kWh an hour and give off the same amount of heat. What changes your cost is the wattage you pick, the hours it runs, and whether a thermostat or timer shuts it off.</p>"
+    },
+    {
+     "h2": "When a space heater saves money, and when it does not",
+     "html": "<p>It saves money if it lets you turn down the heating for the whole home and warm only the room you are in. It adds to the bill if the main heating keeps running as before.</p><ul><li><strong>Baseboards or an electric furnace:</strong> a kWh costs the same either way, so you save by heating less space.</li><li><strong>Heat pump:</strong> it moves heat instead of making it, so it usually delivers two to three times more heat per kWh than a space heater. Heating the same space with the space heater costs more.</li><li><strong>Gas furnace:</strong> one therm of gas in an 80% efficient furnace gives as much heat as about 23.4 kWh of electricity, which costs {$23.4} at the U.S. average price. If a therm on your gas bill costs less than that, gas heat is cheaper.</li></ul>"
+    },
+    {
+     "h2": "Use it safely",
+     "html": "<p>Plug it straight into a wall outlet, never into an extension cord or power strip. Keep it at least 3 feet from bedding, curtains and furniture, and turn it off when you leave the room or go to sleep.</p>"
+    }
+   ],
+   "faqs": [
+    {
+     "q": "How much does it cost to run a space heater for 24 hours?",
+     "a": "A 1,500 W heater that never cycles off uses 36 kWh in 24 hours, about {$36} at the U.S. average price. With a thermostat that keeps it heating half the time, about {$18}."
+    },
+    {
+     "q": "How much does it cost to run a space heater overnight?",
+     "a": "Eight hours at 1,500 W is 12 kWh, about {$12} a night at the U.S. average price, {lo$12} in {lo} and {hi$12} in {hi}. Safety advice is to turn a portable heater off while you sleep."
+    },
+    {
+     "q": "How many kWh does a 1,500 W heater use?",
+     "a": "1.5 kWh for every hour it is heating: 12 kWh over 8 hours, or 360 kWh over a 30-day month at 8 hours a day."
+    }
+   ],
+   "hub": "About {$1.5} an hour on the 1,500 W setting, whatever the type or brand."
+  },
+  {
+   "slug": "air-conditioner",
+   "name": "Air conditioner",
+   "a": "an air conditioner",
+   "title": "How Much Does It Cost to Run an Air Conditioner? Central and Window AC",
+   "description": "A 3-ton central AC costs about {$3.5} for each hour it cools and {$840} a month at 8 hours a day; a 900 W window unit about {$0.9} an hour. Cost by size and by state.",
+   "lede": "A 3-ton central air conditioner costs about <strong>{$3.5} for each hour it cools</strong> at the U.S. average price of {price} per kWh ({month}), or about <strong>{$840} a month</strong> at 8 hours a day. A 900 W window unit costs about {$0.9} an hour.",
+   "preset": {
+    "preset": "3500",
+    "watts": 3500,
+    "hours": 8,
+    "days": 30
+   },
+   "scenarios": [
+    {
+     "label": "Window unit, 5,000 BTU/h",
+     "basis": "about 485 W",
+     "kwh": 116
+    },
+    {
+     "label": "Window unit, 8,000 BTU/h",
+     "basis": "about 775 W",
+     "kwh": 186
+    },
+    {
+     "label": "Window unit, 12,000 BTU/h",
+     "basis": "about 1,165 W",
+     "kwh": 280
+    },
+    {
+     "label": "Central air, 2 tons",
+     "basis": "about 2.3 kW",
+     "kwh": 559
+    },
+    {
+     "label": "Central air, 3 tons",
+     "basis": "about 3.5 kW",
+     "kwh": 840
+    },
+    {
+     "label": "Central air, 4 tons",
+     "basis": "about 4.7 kW",
+     "kwh": 1118
+    }
+   ],
+   "scenario_note": "All rows: 8 hours of cooling a day for 30 days, at an EER of 10.3. A unit with a higher rating on its label uses less.",
+   "state_kwh": 840,
+   "state_basis": "3-ton central unit at 3.5 kW, 8 hours a day for 30 days",
+   "state_hour": 3.5,
+   "sections": [
+    {
+     "h2": "Work out your own unit from its label",
+     "html": "<p>Watts = cooling capacity in BTU/h ÷ the EER on the label. Central units are sold by the ton, and one ton is 12,000 BTU/h. A 3-ton unit rated EER 12 draws 36,000 ÷ 12 = 3,000 W. Newer labels also show SEER2, the average over a whole season: use it the same way to estimate a season instead of the hottest hour.</p>"
+    },
+    {
+     "h2": "Why your real cost is usually lower than the table",
+     "html": "<p>An air conditioner cycles. Set to 75°F on a mild day, the compressor may cool for only a few hours out of the 24. The table counts cooling hours, not the hours the system is switched on. To see your real figure, compare a summer bill with a spring one: most of the extra kWh is cooling.</p>"
+    },
+    {
+     "h2": "What lowers the cost most",
+     "html": "<ul><li><strong>The thermostat.</strong> The U.S. Department of Energy says that setting it back 7 to 10°F for 8 hours a day can save up to 10% a year on heating and cooling.</li><li><strong>Ceiling fans, in rooms with people.</strong> A fan uses about 50 W and lets you set the thermostat higher. It cools people, not rooms, so turn it off when you leave.</li><li><strong>Airflow.</strong> A clogged filter or a blocked outdoor unit makes the system run longer for the same cooling.</li><li><strong>Sun and gaps.</strong> Shade west-facing windows in the afternoon and seal leaky ducts and doors.</li></ul>"
+    }
+   ],
+   "faqs": [
+    {
+     "q": "How much does it cost to run a window AC all day?",
+     "a": "A 900 W unit cooling for 12 hours uses 10.8 kWh, about {$10.8} a day at the U.S. average price, from {lo$10.8} in {lo} to {hi$10.8} in {hi}."
+    },
+    {
+     "q": "Is a window unit cheaper to run than central air?",
+     "a": "For one room, yes: 900 W against about 3,500 W for a 3-ton central system. To cool the whole home with several window units, the gap shrinks or disappears."
+    },
+    {
+     "q": "Does AC cost more at some times of day?",
+     "a": "Only if you are on a time-of-use rate, where late afternoon and early evening usually cost the most. Cooling the home a little more before the peak starts can move part of the cost to cheaper hours."
+    }
+   ],
+   "hub": "About {$3.5} for each hour a 3-ton central unit cools, {$0.9} for a 900 W window unit."
+  },
+  {
+   "slug": "water-heater",
+   "name": "Electric water heater",
+   "a": "an electric water heater",
+   "title": "How Much Does an Electric Water Heater Cost to Run per Month?",
+   "description": "An electric water heater costs about {$293} a month for 55 gallons of hot water a day at the U.S. average price; a heat pump model about {$82}. Cost by household and state.",
+   "lede": "Heating 55 gallons of water a day costs about <strong>{$293} a month</strong> with a standard electric tank at the U.S. average price of {price} per kWh ({month}). A heat pump water heater does the same job for about <strong>{$82}</strong>.",
+   "preset": {
+    "preset": "custom",
+    "watts": 4500,
+    "hours": 2.25,
+    "days": 30
+   },
+   "scenarios": [
+    {
+     "label": "Standard tank, 38 gallons a day",
+     "basis": "low use",
+     "kwh": 203
+    },
+    {
+     "label": "Standard tank, 55 gallons a day",
+     "basis": "medium use",
+     "kwh": 293
+    },
+    {
+     "label": "Standard tank, 84 gallons a day",
+     "basis": "high use",
+     "kwh": 448
+    },
+    {
+     "label": "Heat pump, 38 gallons a day",
+     "basis": "low use",
+     "kwh": 57
+    },
+    {
+     "label": "Heat pump, 55 gallons a day",
+     "basis": "medium use",
+     "kwh": 82
+    },
+    {
+     "label": "Heat pump, 84 gallons a day",
+     "basis": "high use",
+     "kwh": 125
+    }
+   ],
+   "scenario_note": "Daily gallons are the low, medium and high patterns of the U.S. Department of Energy's efficiency test. Water heated from 58°F to 125°F, efficiency (UEF) 0.92 for the standard tank and 3.30 for the heat pump, the ENERGY STAR minimum for tanks up to 55 gallons.",
+   "state_kwh": 293,
+   "state_basis": "standard tank, 55 gallons a day for 30 days",
+   "state_hour": null,
+   "sections": [
+    {
+     "h2": "Why the wattage alone misleads",
+     "html": "<p>A standard tank has 4,500 W elements, but they run only long enough to replace the hot water you use, about two and a quarter hours a day in the medium case. What sets the cost is gallons: each gallon heated from 58°F to 125°F takes about 0.18 kWh in a standard tank.</p>"
+    },
+    {
+     "h2": "Standard tank or heat pump?",
+     "html": "<p>A heat pump water heater moves warmth from the room into the tank instead of making it, so it uses less than a third of the electricity. At 55 gallons a day the difference is about 211 kWh a month, worth about {$211} at the U.S. average price and {$2532} a year. It costs more to buy, needs space and air around it, and cools the room it stands in, which helps in a hot garage and less in a cold basement. Check your utility's website for a rebate before you buy.</p>"
+    },
+    {
+     "h2": "Cheaper hot water with the tank you have",
+     "html": "<ul><li><strong>Set it to 120°F.</strong> The Department of Energy recommends this for most homes. If someone at home has a weak immune system, ask a doctor or plumber first, because cooler tanks can let bacteria grow.</li><li><strong>Shorten showers.</strong> Ten minutes at 2.5 gallons a minute is 25 gallons, about 3 kWh, or {$3} a shower.</li><li><strong>Wash clothes in cold water.</strong> Most of the energy in a hot wash goes into the water.</li></ul>"
+    }
+   ],
+   "faqs": [
+    {
+     "q": "How many kWh does an electric water heater use per month?",
+     "a": "About 200 to 450 kWh for a standard tank, depending on how much hot water you use: 203 kWh at 38 gallons a day, 293 at 55 and 448 at 84."
+    },
+    {
+     "q": "Should I turn my water heater off when I go away?",
+     "a": "For a few days or more it saves the heat the tank loses while it sits. For a single day the saving is small, since a modern insulated tank loses heat slowly."
+    },
+    {
+     "q": "How much does a shower cost with an electric water heater?",
+     "a": "About {$3} for ten minutes at 2.5 gallons a minute, at the U.S. average price: roughly 3 kWh to heat the water."
+    }
+   ],
+   "hub": "About {$293} a month for a standard tank, {$82} for a heat pump model."
+  },
+  {
+   "slug": "clothes-dryer",
+   "name": "Electric clothes dryer",
+   "a": "an electric clothes dryer",
+   "title": "How Much Does It Cost to Run an Electric Dryer? Per Load and Month",
+   "description": "An electric dryer costs about {$3} a load and {$36} a month for 12 loads at the U.S. average electricity price. Cost per load in every state, and heat pump dryers compared.",
+   "lede": "A load in a standard electric dryer costs about <strong>{$3}</strong> at the U.S. average price of {price} per kWh ({month}), or about <strong>{$36} a month</strong> for 12 loads.",
+   "preset": {
+    "preset": "3000",
+    "watts": 3000,
+    "hours": 1,
+    "days": 12
+   },
+   "scenarios": [
+    {
+     "label": "Standard dryer, 12 loads a month",
+     "basis": "3 kWh a load",
+     "kwh": 36
+    },
+    {
+     "label": "Standard dryer, 20 loads a month",
+     "basis": "3 kWh a load",
+     "kwh": 60
+    },
+    {
+     "label": "Standard dryer, 30 loads a month",
+     "basis": "3 kWh a load",
+     "kwh": 90
+    },
+    {
+     "label": "Heat pump dryer, 12 loads a month",
+     "basis": "1.5 kWh a load",
+     "kwh": 18
+    },
+    {
+     "label": "Heat pump dryer, 20 loads a month",
+     "basis": "1.5 kWh a load",
+     "kwh": 30
+    },
+    {
+     "label": "Heat pump dryer, 30 loads a month",
+     "basis": "1.5 kWh a load",
+     "kwh": 45
+    }
+   ],
+   "scenario_note": "3 kWh is a full load at 3 kW for an hour. Small loads use less and heavy towels more. Heat pump dryers use roughly half as much; the exact figure is on the label.",
+   "state_kwh": 36,
+   "state_basis": "12 loads at 3 kWh each",
+   "state_hour": null,
+   "state_each": {
+    "label": "Per load",
+    "kwh": 3
+   },
+   "sections": [
+    {
+     "h2": "Find your dryer's real figure",
+     "html": "<p>Dryers are rated by Combined Energy Factor (CEF): pounds of laundry dried per kWh. Divide the weight of a load by the CEF. At the federal minimum of 3.73 for a full-size vented electric dryer, the government's 8.45 lb test load takes 8.45 ÷ 3.73 = 2.3 kWh, about {$2.3}. A bigger, wetter load takes more.</p>"
+    },
+    {
+     "h2": "What lowers the cost per load",
+     "html": "<ul><li><strong>Spin faster.</strong> Water the washer spins out costs far less to remove than water the dryer has to boil off. Use the highest spin speed the fabric allows.</li><li><strong>Use the moisture sensor, not a timer.</strong> It stops when the clothes are dry.</li><li><strong>Clean the lint screen every load</strong> and the vent duct regularly. A blocked vent lengthens each cycle and is a fire risk.</li><li><strong>Dry full loads back to back</strong>, so the drum is still warm for the second one.</li></ul>"
+    },
+    {
+     "h2": "Electric, heat pump or gas",
+     "html": "<p>A heat pump dryer reuses its warm air and uses about half the electricity, but cycles take longer and the machine costs more. At 20 loads a month the saving is about 30 kWh, or {$30} a month at the U.S. average price, so it pays back fastest in big households and high-price states: about {hi$30} a month in {hi}. A gas dryer uses only a little electricity for the motor, and the rest shows up on the gas bill.</p>"
+    }
+   ],
+   "faqs": [
+    {
+     "q": "How much does it cost to dry one load of laundry?",
+     "a": "About {$3} at the U.S. average price for a full load that takes 3 kWh, from {lo$3} in {lo} to {hi$3} in {hi}."
+    },
+    {
+     "q": "Is it cheaper to run the dryer at night?",
+     "a": "Only on a time-of-use plan, where overnight hours cost less. On a flat rate a load costs the same at any hour. Fire safety advice is not to leave a dryer running while you sleep."
+    },
+    {
+     "q": "How many kWh does a dryer use per load?",
+     "a": "About 2 to 4 kWh for a standard electric dryer, depending on the size and wetness of the load, and roughly half that for a heat pump dryer."
+    }
+   ],
+   "hub": "About {$3} a load, and how to bring that down."
+  },
+  {
+   "slug": "refrigerator",
+   "name": "Refrigerator",
+   "a": "a refrigerator",
+   "title": "How Much Does It Cost to Run a Refrigerator per Month and Year?",
+   "description": "A refrigerator that uses 600 kWh a year costs about {$50} a month at the U.S. average electricity price. Use your EnergyGuide label, compare an old fridge, and see every state.",
+   "lede": "A refrigerator that uses 600 kWh a year costs about <strong>{$50} a month</strong>, or {$600} a year, at the U.S. average price of {price} per kWh ({month}). Your own figure is on the yellow EnergyGuide label.",
+   "preset": {
+    "preset": "custom",
+    "watts": 70,
+    "hours": 24,
+    "days": 30
+   },
+   "scenarios": [
+    {
+     "label": "400 kWh a year",
+     "basis": "33 kWh a month",
+     "kwh": 33.33
+    },
+    {
+     "label": "600 kWh a year",
+     "basis": "50 kWh a month",
+     "kwh": 50
+    },
+    {
+     "label": "800 kWh a year",
+     "basis": "67 kWh a month",
+     "kwh": 66.67
+    },
+    {
+     "label": "1,200 kWh a year",
+     "basis": "100 kWh a month, possible with an old unit",
+     "kwh": 100
+    }
+   ],
+   "state_kwh": 50,
+   "state_basis": "600 kWh a year",
+   "state_hour": null,
+   "state_each": {
+    "label": "Per year",
+    "kwh": 600
+   },
+   "sections": [
+    {
+     "h2": "Why the wattage on the back misleads",
+     "html": "<p>The rating plate shows the most power the fridge can draw, often several hundred watts. The compressor cycles on and off all day, so the average is far lower: 600 kWh a year is an average of about 70 W. Use the yearly kWh on the EnergyGuide label, or measure a week with a plug-in meter and multiply by 52.</p>"
+    },
+    {
+     "h2": "Is an old fridge worth replacing?",
+     "html": "<p>Subtract the new model's yearly kWh from the old one's and multiply by your price. Going from 1,200 to 500 kWh a year saves 700 kWh, about {$700} a year at the U.S. average price: {lo$700} in {lo}, {hi$700} in {hi}. Divide the price of the new fridge by that number to see how many years it takes to pay back.</p><p>A second fridge in the garage is often the easiest saving. If it is half empty, unplugging it saves its whole running cost.</p>"
+    },
+    {
+     "h2": "Small fixes that help",
+     "html": "<ul><li>Keep the fridge at or below 40°F and the freezer at 0°F, the FDA's food-safety settings. Much colder only adds cost.</li><li>Close the door on a strip of paper. If it slides out easily, the seal leaks and needs cleaning or replacing.</li><li>Leave space behind the unit and dust the coils, so it can get rid of heat.</li></ul>"
+    }
+   ],
+   "faqs": [
+    {
+     "q": "How many kWh does a refrigerator use per day?",
+     "a": "At 600 kWh a year, about 1.6 kWh a day, which costs about {$1.64} at the U.S. average price."
+    },
+    {
+     "q": "Does a garage fridge use more electricity?",
+     "a": "In a hot garage, yes: the warmer the air around it, the longer the compressor runs. In a cold garage it runs less, but the freezer section may not stay cold enough."
+    },
+    {
+     "q": "Is a full or an empty fridge cheaper to run?",
+     "a": "The difference is small. Food holds the cold when the door opens, but how often the door opens, the temperature setting and the age of the unit matter more."
+    }
+   ],
+   "hub": "About {$50} a month at 600 kWh a year, and when replacing an old one pays."
+  },
+  {
+   "slug": "pool-pump",
+   "name": "Pool pump",
+   "a": "a pool pump",
+   "title": "How Much Does It Cost to Run a Pool Pump per Month?",
+   "description": "A 1.5 kW single-speed pool pump costs about {$360} a month at 8 hours a day at the U.S. average price; a variable-speed pump can do the same job for about {$120}. Cost by state.",
+   "lede": "A 1.5 kW single-speed pool pump costs about <strong>{$360} a month</strong> at 8 hours a day, at the U.S. average price of {price} per kWh ({month}). A variable-speed pump can move the same water for about <strong>{$120}</strong>.",
+   "preset": {
+    "preset": "custom",
+    "watts": 1500,
+    "hours": 8,
+    "days": 30
+   },
+   "scenarios": [
+    {
+     "label": "Single speed, 1 kW, 8 hours a day",
+     "basis": "smaller pool",
+     "kwh": 240
+    },
+    {
+     "label": "Single speed, 1.5 kW, 8 hours a day",
+     "basis": "mid-size pool",
+     "kwh": 360
+    },
+    {
+     "label": "Single speed, 2 kW, 10 hours a day",
+     "basis": "large pool or extra features",
+     "kwh": 600
+    },
+    {
+     "label": "Variable speed, 0.25 kW, 16 hours a day",
+     "basis": "half speed, same water as 8 hours at full speed",
+     "kwh": 120
+    }
+   ],
+   "state_kwh": 360,
+   "state_basis": "1.5 kW single-speed pump, 8 hours a day for 30 days",
+   "state_hour": 1.5,
+   "sections": [
+    {
+     "h2": "Why a slower pump costs so much less",
+     "html": "<p>Pumps follow a cube law. Run one at half speed and it moves half the water but needs, in theory, one eighth of the power. Run it twice as long and it moves the same water for about a quarter of the energy. Real motors lose a little of that, which is why the table uses 0.25 kW instead of the theoretical 0.19. Since July 2021 federal efficiency rules have made most new in-ground pool pumps variable speed.</p>"
+    },
+    {
+     "h2": "What a variable-speed pump saves",
+     "html": "<p>In the example above the saving is 240 kWh a month, about {$240} at the U.S. average price and {hi$240} in {hi}. Over a five-month season that is {$1200}. Compare it with the price of the pump and the installation, and check your utility for a rebate.</p>"
+    },
+    {
+     "h2": "Lower the cost of the pump you have",
+     "html": "<ul><li><strong>Run it for fewer hours.</strong> Cut an hour at a time and watch the water. If it stays clear and the chemistry holds, keep the shorter time.</li><li><strong>Run it off-peak</strong> if you are on a time-of-use rate.</li><li><strong>Clean the baskets and the filter.</strong> A clogged filter means less water for the same electricity.</li><li><strong>Use a pool cover.</strong> Less debris and evaporation means less filtering and less heating.</li></ul>"
+    }
+   ],
+   "faqs": [
+    {
+     "q": "How much does it cost to run a pool pump per day?",
+     "a": "A 1.5 kW pump uses 12 kWh in 8 hours, about {$12} a day at the U.S. average price, from {lo$12} in {lo} to {hi$12} in {hi}."
+    },
+    {
+     "q": "How many hours a day should a pool pump run?",
+     "a": "Long enough to filter all the water about once a day. Divide the gallons in the pool by the pump's gallons per hour. Many pools need 6 to 12 hours, more in hot weather and with heavy use."
+    },
+    {
+     "q": "Is it cheaper to run a pool pump at night?",
+     "a": "Only on a time-of-use plan. On a flat rate the cost is the same at any hour."
+    }
+   ],
+   "hub": "About {$360} a month at one speed, {$120} at variable speed."
+  }
+ ]
+}

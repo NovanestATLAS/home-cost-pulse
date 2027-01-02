@@ -1,18 +1,26 @@
 # Home Cost Pulse
 
 Official U.S. electricity prices for every state, refreshed automatically from the U.S. Energy Information
-Administration (EIA), plus ten home cost calculators (energy and building projects). Static site: no
-server, no database, free hosting. Python and Node.js standard libraries only (matplotlib is optional).
+Administration (EIA), with a bill check, calculators and appliance running costs. Static site: no server, no
+database, free hosting. Python and Node.js standard libraries only (matplotlib is optional).
 
-* 51 state pages (50 states + D.C.) with price, 36-month trend, average usage and bill, everyday costs, solar output
-* A sortable all-states table and a monthly report for each new EIA month
-* 10 calculators: electric bill, appliance cost, EV charging, solar payback, concrete, gravel/mulch,
-  paint, drywall, flooring/tile, roofing (feet or meters). The project tools turn quantities into a material
-  cost when the visitor types a local price; the site never guesses prices.
-* A "Can you choose your supplier?" section on the 14 state pages where homes can, linking to the state
-  regulator's own comparison site (`data/electric_choice.json`)
-* About, methodology, privacy, terms and contact pages (needed for ad network approval)
+* **Bill check** (home page, its own page, every state page): a visitor's bill against the average home in the same
+  state and month, split into usage and price
+* 51 state pages (50 states + D.C.): price, 36-month trend, bill by month, largest utilities, supplier choice, solar
+* A tile map (price, bill, change in a year), two all-states comparison pages and a monthly report with a reusable map image
+* 4 calculators: electric bill, appliance cost, EV charging, solar payback
+* `/appliance-costs/`: 21 appliances in one table plus a guide for each of the six biggest (`content/appliances.json`)
+* `/data/`: CSV and JSON downloads, rebuilt with every data update
+* About, methodology, privacy, terms and contact pages
 * sitemap.xml, robots.txt, ads.txt, IndexNow key, Open Graph images and Pinterest pins
+
+## Rules for the numbers
+
+* EIA's average price is revenue ÷ kWh, so it **already includes fixed charges**. Never add a fixed charge to it and never
+  write "before fixed charges" next to it. `tests/` checks this on every page.
+* The average bill covers 12 months and the headline price one month. Show `price_12m` next to the bill so usage × price = bill.
+* EIA sometimes leaves one value of a month blank. `complete_row()` in `scripts/common.py` rebuilds it from the other two.
+* Say "50 states and D.C.", never "51 states".
 
 ## How the automation works
 
@@ -40,7 +48,11 @@ EIA publishes a new month roughly 8 weeks after it ends (for example, August 202
 | `content/calculators.json` | Calculator fields, texts, tips and questions |
 | `assets/calc-core.js` | All calculator math (browser + worked examples use the same file) |
 | `assets/site.js`, `assets/style.css` | Page behaviour and design |
+| `content/appliances.json` | Appliance list and guides; `{$360}` in a text becomes the cost of 360 kWh |
+| `assets/fonts/` | Self-hosted fonts (SIL Open Font License) |
 | `scripts/build_site.py` | Builds everything into `dist/` |
+| `scripts/extra_pages.py` | Bill check, appliance pages and data downloads |
+| `scripts/components.py` | Tile map, charts, freshness line, utility names |
 | `scripts/summaries.py` | Turns raw data into per-state numbers |
 | `scripts/share_images.py` | Open Graph images and Pinterest pins (needs matplotlib) |
 | `scripts/check_links.py` | Fails the build on any broken internal link |

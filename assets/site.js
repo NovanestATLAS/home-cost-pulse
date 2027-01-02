@@ -1,4 +1,4 @@
-/* Home Cost Pulse - page behaviour: calculators, state picker, sortable tables. No dependencies. */
+/* Home Cost Pulse - page behaviour: calculators, bill check, map, charts, sortable tables. No dependencies. */
 (function () {
   'use strict';
 
@@ -79,7 +79,16 @@
     if (!C || !box) return;
     var params = new URLSearchParams(window.location.search);
 
+    // Fields with data-when="basis=tariff" show only while that choice is selected.
+    function toggleFields() {
+      $$('[data-when]', form).forEach(function (el) {
+        var w = el.getAttribute('data-when').split('='), src = form.elements[w[0]];
+        el.hidden = !(src && src.value === w[1]);
+      });
+    }
+
     function update() {
+      toggleFields();
       var units = form.getAttribute('data-units') || 'us';
       try { render(box, C.compute(id, readValues(form, units), units)); } catch (e) { /* keep last result */ }
     }
@@ -120,16 +129,196 @@
     update();
   }
 
-  $$('form.calc').forEach(initCalc);
+  $$('form.calc[data-calc]').forEach(initCalc);
 
-  /* ---------- state picker (home page) ---------- */
-  var picker = document.getElementById('state-picker');
-  if (picker) {
-    picker.addEventListener('submit', function (e) {
-      var sel = picker.querySelector('select');
-      if (sel && sel.value) { e.preventDefault(); window.location.href = sel.value; }
-    });
+  /* ---------- bill check: your bill against the average home, same place, same month ---------- */
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function monthName(p) { return MONTHS[parseInt(p.slice(5), 10) - 1] + ' ' + p.slice(0, 4); }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
   }
+  function row(dl, a, b) { var d = el('div', 'line'); d.appendChild(el('dt', '', a)); d.appendChild(el('dd', '', b)); dl.appendChild(d); }
+
+  function initCheck(form) {
+    var src = document.getElementById('hcp-check'), box = document.querySelector('[data-check-result]');
+    if (!src || !box || !C) return;
+    var D, F = C.format;
+    try { D = JSON.parse(src.textContent); } catch (e) { return; }
+    var month = form.elements.month, state = form.elements.state;
+    // Start on last month, which is usually the bill in hand. Older data stands in for months EIA has not published.
+    var prev = ('0' + (((new Date()).getMonth() + 11) % 12 + 1)).slice(-2);
+    for (var i = 0; i < month.options.length; i++) if (month.options[i].value.slice(5) === prev) month.selectedIndex = i;
+
+    function bar(label, value, max, cls) {
+      var r = el('div', 'vs ' + cls), track = el('div', 'vs-track'), fill = el('div', 'vs-fill');
+      fill.style.width = Math.max(value / max * 100, 1) + '%';
+      track.appendChild(fill);
+      r.appendChild(el('span', 'vs-label', label)); r.appendChild(track); r.appendChild(el('strong', 'vs-value', F.money0(value)));
+      return r;
+    }
+
+    function update() {
+      var code = state.value, s = D.places[code];
+      if (!s) return;
+      var at = D.months.indexOf(month.value), avg = s.b[at], avgKwh = s.k[at];
+      var place = code === 'US' ? 'U.S.' : s.n, when = monthName(month.value);
+      var bill = parseFloat(form.elements.bill.value), kwh = parseFloat(form.elements.kwh.value);
+      box.textContent = '';
+      if (!(bill > 0)) {
+        var dl0 = el('dl', 'lines');
+        row(dl0, 'The average ' + place + ' home, ' + when, F.money(avg));
+        row(dl0, 'Electricity used', F.num(avgKwh) + ' kWh');
+        box.appendChild(dl0);
+        box.appendChild(el('p', 'note', 'Type the total from your bill to compare it.'));
+        return;
+      }
+      var r = C.compute('bill-check', { bill: bill, kwh: kwh > 0 ? kwh : 0, avgBill: avg, avgKwh: avgKwh }).raw;
+      var size = Math.round(Math.abs(r.pct));
+      var tone = r.pct >= 10 ? 'high' : r.pct <= -10 ? 'low' : 'even';
+      var text = size < 3 ? 'About the same as the average ' + place + ' home'
+        : size + '% ' + (r.pct > 0 ? 'higher' : 'lower') + ' than the average ' + place + ' home';
+      box.appendChild(el('p', 'verdict ' + tone, text));
+      var max = Math.max(bill, avg);
+      var bars = el('div', 'vs-bars');
+      bars.appendChild(bar('Your bill', bill, max, 'you'));
+      bars.appendChild(bar('Average, ' + when, avg, max, 'avg'));
+      box.appendChild(bars);
+
+      if (r.price) {
+        var dk = Math.round(kwh - avgKwh), dp = r.price - r.avgPrice;
+        var dl = el('dl', 'lines');
+        var sign = function (n) { return (n >= 0 ? '+' : '−') + F.money0(Math.abs(n)); };
+        row(dl, 'Usage: ' + F.num(kwh) + ' kWh, average ' + F.num(avgKwh), sign(r.usagePart));
+        row(dl, 'Price: ' + F.cents(r.price) + ' per kWh, average ' + F.cents(r.avgPrice), sign(r.pricePart));
+        box.appendChild(dl);
+        var tip = '';
+        if (r.price > 100 || r.price < 4) tip = 'That works out at ' + F.cents(r.price) + ' per kWh, which is unusual. Check that the total is for electricity only and the kWh is for the same month.';
+        else if (size >= 3 && r.pct > 0) {
+          tip = r.usagePart >= r.pricePart
+            ? 'Most of the gap is how much you use: ' + F.num(Math.abs(dk)) + ' kWh more than average. Heating, cooling and hot water are the first places to look.'
+            : 'Most of the gap is the price you pay: ' + F.cents(Math.abs(dp)) + ' more per kWh than average. Check your rate plan and the fixed charge.';
+        } else if (size >= 3) {
+          tip = r.usagePart <= r.pricePart ? 'You pay less mostly because you use less than the average home.' : 'You pay less mostly because your price per kWh is below average.';
+        }
+        if (tip) box.appendChild(el('p', 'tip', tip));
+      } else {
+        box.appendChild(el('p', 'note', 'Add the kWh from your bill to see whether the reason is usage or price.'));
+      }
+      // The same calendar month of the year before, when EIA has not published the newer one yet.
+      var now = new Date(), y = parseInt(month.value.slice(0, 4), 10), mo = parseInt(month.value.slice(5), 10);
+      var newest = mo <= now.getMonth() ? now.getFullYear() : now.getFullYear() - 1;
+      if (y < newest && s.y !== null) {
+        box.appendChild(el('p', 'note', when + ' is the newest ' + MONTHS[mo - 1] + ' EIA has published. ' + (code === 'US' ? 'U.S.' : s.n) + ' prices ' +
+          (Math.abs(s.y) < 1 ? 'have barely changed over the last year.' : (s.y > 0 ? 'rose ' : 'fell ') + Math.abs(s.y).toFixed(1) + '% over the last year, so allow for that.')));
+      }
+      var links = el('p', 'check-links');
+      var link = function (href, label) { var a = el('a', '', label); a.href = href; links.appendChild(a); };
+      if (r.price && r.usagePart > 0) link(D.tools + (code === 'US' ? '' : '#state=' + code), 'What each appliance costs to run');
+      if (s.u && !document.querySelector('.state-top')) link(D.base + s.u + '/', s.n + ' prices, utilities and bills by month');
+      else if (r.price && r.pricePart > 0 && D.choice.indexOf(code) >= 0 && document.getElementById('supplier')) link('#supplier', 'You can choose your supplier in ' + s.n);
+      if (links.childNodes.length) box.appendChild(links);
+    }
+    var sent = false;
+    form.addEventListener('input', update);
+    form.addEventListener('change', function () {
+      update();
+      // Counts that the check was used. The bill, the kWh and the state are never sent.
+      if (!sent && parseFloat(form.elements.bill.value) > 0 && typeof window.gtag === 'function') { sent = true; window.gtag('event', 'bill_check_used'); }
+    });
+    form.addEventListener('submit', function (e) { e.preventDefault(); update(); });
+    update();
+  }
+  $$('form[data-bill-check]').forEach(initCheck);
+
+  /* ---------- tile map: switch what the colors show ---------- */
+  $$('.tilemap').forEach(function (map) {
+    var bar = map.querySelector('.map-views');
+    if (!bar) return;
+    bar.hidden = false;
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      map.setAttribute('data-view', b.getAttribute('data-view'));
+      $$('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  /* ---------- tooltips for charts and the map ---------- */
+  var tipBox = null;
+  function showTip(target, x, y) {
+    if (!tipBox) { tipBox = el('div', 'tipbox'); tipBox.setAttribute('role', 'status'); document.body.appendChild(tipBox); }
+    tipBox.textContent = '';
+    target.getAttribute('data-tip').split('|').forEach(function (s, i) { tipBox.appendChild(el('div', i ? '' : 'tip-head', s)); });
+    tipBox.hidden = false;
+    var w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+    tipBox.style.left = Math.max(8, Math.min(x - w / 2, document.documentElement.clientWidth - w - 8)) + 'px';
+    tipBox.style.top = (y - h - 14 < 8 ? y + 18 : y - h - 14) + 'px';
+    var svg = target.ownerSVGElement, cross = svg && svg.querySelector('.cross');
+    if (cross && target.hasAttribute('data-x')) {
+      cross.setAttribute('x1', target.getAttribute('data-x')); cross.setAttribute('x2', target.getAttribute('data-x'));
+      cross.classList.add('on');
+    }
+  }
+  function hideTip() {
+    if (tipBox) tipBox.hidden = true;
+    $$('.cross.on').forEach(function (c) { c.classList.remove('on'); });
+  }
+  if ($$('[data-tip]').length) {
+    document.addEventListener('pointermove', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (t) showTip(t, e.clientX, e.clientY); else hideTip();
+    });
+    document.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest ? e.target.closest('svg [data-tip]') : null;
+      if (t) showTip(t, e.clientX, e.clientY);
+    });
+    document.addEventListener('focusin', function (e) {
+      var t = e.target.closest ? e.target.closest('.tile[data-tip]') : null;
+      if (!t) { hideTip(); return; }
+      var b = t.getBoundingClientRect();
+      showTip(t, b.left + b.width / 2, b.top);
+    });
+    window.addEventListener('scroll', hideTip, { passive: true });
+  }
+
+  /* ---------- appliance tables: recalculate at the chosen state's price ---------- */
+  var costPick = document.querySelector('[data-cost-state]');
+  if (costPick && DATA) {
+    var costSel = costPick.querySelector('select');
+    costPick.hidden = false;
+    var setCosts = function () {
+      var s = DATA[costSel.value];
+      if (!s) return;
+      $$('[data-kwh]').forEach(function (td) { td.textContent = C.format.money(parseFloat(td.getAttribute('data-kwh')) * s.price / 100); });
+      costPick.querySelector('[data-cost-price]').textContent = C.format.cents(s.price) + ' per kWh';
+    };
+    var want = (new URLSearchParams(window.location.hash.replace(/^#/, '')).get('state') || '').toUpperCase();
+    if (DATA[want]) costSel.value = want;
+    costSel.addEventListener('change', function () {
+      setCosts();
+      // On a guide page the calculator follows the same state.
+      var other = document.querySelector('form.calc select[data-role="state"]');
+      if (other && other.value !== costSel.value) { other.value = costSel.value; other.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+    setCosts();
+  }
+
+  /* ---------- copy a citation ---------- */
+  $$('[data-copy]').forEach(function (btn) {
+    if (!navigator.clipboard) return;
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      var node = document.querySelector(btn.getAttribute('data-copy')), label = btn.textContent;
+      navigator.clipboard.writeText(node.textContent).then(function () {
+        btn.textContent = 'Citation copied';
+        setTimeout(function () { btn.textContent = label; }, 2000);
+      });
+    });
+  });
 
   /* ---------- sortable tables ---------- */
   $$('table[data-sortable]').forEach(function (table) {
