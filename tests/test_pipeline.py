@@ -315,7 +315,7 @@ class FullBuild(unittest.TestCase):
         self.assertIn("https://partner.test/tx", tx)
         self.assertIn("Compare plans in Texas", tx)
         self.assertNotIn("partner.test", (dist / "electricity-rates" / "ohio" / "index.html").read_text())
-        self.assertIn("partner links", (dist / "about" / "index.html").read_text())
+        self.assertIn("affiliate links", (dist / "about" / "index.html").read_text())
 
     def test_solar_kits_link_keeps_its_ref_and_names_the_page(self):
         url = json.loads((ROOT / "site.config.json").read_text())["partners"]["solar_kits"]["url"]
@@ -324,9 +324,10 @@ class FullBuild(unittest.TestCase):
             html = (dist / page / "index.html").read_text()
             self.assertEqual(html.count('rel="sponsored'), 1)
             self.assertIn(url.replace("{page}", sub_id).replace("&", "&amp;"), html)
-            self.assertIn("we may earn a commission", html)
+            self.assertIn("we may earn a commission", html)   # A1 SolarStore's rules require the word near the link
+            self.assertIn('class="partner partner-card"', html)
         self.assertNotIn('rel="sponsored', (dist / "index.html").read_text())
-        self.assertIn("Partner links", (dist / "privacy" / "index.html").read_text())
+        self.assertIn("Affiliate links", (dist / "privacy" / "index.html").read_text())
 
 
 if __name__ == "__main__":

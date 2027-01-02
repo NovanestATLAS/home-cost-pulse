@@ -122,14 +122,15 @@ The buttons are built in and stay hidden until you paste a link into `partners` 
 
 * `solar_quotes` and `solar_kits`: under the solar payback result and in each state's solar section.
   `solar_kits` is live with A1 SolarStore (6% per sale, paid by PayPal). Its rules: keep `ref=` unchanged, say near the
-  link that we may earn a commission, never list coupons. `{page}` fills its `source=` sub-ID so the dashboard shows
+  link that we may earn a commission ("affiliate link" alone is not enough), use only images from their dashboard or our
+  own drawing, never list coupons. `{page}` fills its `source=` sub-ID so the dashboard shows
   which page made a sale.
 * `electricity_plans`: in the supplier-choice section of the 14 state pages. `state_urls` sets a different link
   for one state, for example `{"TX": "https://..."}`. Before adding one for Texas, remove the sentence in
   `content/state_notes.json` that says the page earns nothing from electricity providers.
 
 Every button is marked `rel="sponsored nofollow"` and shows the disclosure line, and the About page then says the
-site uses partner links. Apply to a program first (most want a live site with real content, which you now have),
+site uses affiliate links. Apply to a program first (most want a live site with real content, which you now have),
 then paste the tracking link they give you. Checked on November 15, 2026: EnergySage pays $9.60 per approved solar
 lead through FlexOffers; Angi pays 10% of completed service through Impact; ComparePower (Texas) and
 ElectricityRates.com run affiliate programs with rates shown after approval; Choose Energy / SaveOnEnergy take

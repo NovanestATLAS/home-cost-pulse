@@ -266,7 +266,18 @@ input::placeholder { color: var(--ink-2); opacity: 0.7; }
 .partner { margin: 1.2rem 0; padding: 1rem 1.1rem; border: 1px solid var(--rule); border-left: 4px solid var(--volt); background: var(--surface); }
 .partner .btn { display: inline-block; background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: none; padding: 0.7rem 1.1rem; border-radius: 4px; }
 .partner .btn:hover, .partner .btn:focus-visible { background: var(--wire); }
-.partner-note { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.partner-note { margin: 0.55rem 0 0; font-size: 0.75rem; color: var(--ink-2); }
+/* partner card: picture, title, button. The whole card is one link. */
+.partner-card { position: relative; display: flex; flex-wrap: wrap; max-width: 680px; padding: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.partner-art { display: block; flex: 1 1 300px; min-width: 0; height: auto; }
+.split .partner-card { max-width: 400px; }   /* narrow column: picture on top, never cropped */
+.partner-body { flex: 1 1 310px; padding: 1rem 1.15rem 0.85rem; align-self: center; }
+.partner-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.7rem; line-height: 1.05; }
+.partner-text { margin: 0.35rem 0 0.85rem; line-height: 1.4; }
+.partner-card .btn { background: var(--volt); color: #1D2733; }
+.partner-card .btn::after { content: ""; position: absolute; inset: 0; }
+.partner-card .btn:hover, .partner-card .btn:focus-visible { background: #FFD84D; }
+.partner-card:hover { border-color: var(--wire); }
 
 /* Promo video on the home page: a poster with a Play button; the video loads on press. */
 .promo { margin: 2rem 0 0.5rem; }
