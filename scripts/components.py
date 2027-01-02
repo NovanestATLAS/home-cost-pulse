@@ -283,3 +283,16 @@ def equation_table(S, state_url) -> str:
             '<th data-sort="num"><button type="button">kWh used</button></th><th data-sort="num"><button type="button">Bill</button></th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></div>'
             '<p class="small muted">Price is per kWh and includes delivery and fixed charges. Select a heading to sort.</p>')
+
+# Our own drawing for the solar kits card. Affiliate programs usually forbid copying pictures from their site.
+SOLAR_HOUSE = (
+    '<svg class="partner-art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">'
+    '<rect width="320" height="180" fill="#CFE3F5"/><circle cx="52" cy="44" r="30" fill="#FBE08A"/><circle cx="52" cy="44" r="19" fill="#F4C21B"/>'
+    '<path d="M0 142c46-18 92-16 150-6s120 2 170-12v56H0z" fill="#9CC7A4"/><path d="M0 158h320v22H0z" fill="#6FA97C"/>'
+    '<path d="M70 108h134v52H70z" fill="#FFFFFF"/><path d="M204 108l34-58 34 58v52h-68z" fill="#E4EAF0"/>'
+    '<path d="M222 122h32v38h-32z" fill="#1F5FA8"/><circle cx="248" cy="142" r="1.8" fill="#F4C21B"/>'
+    '<path d="M86 122h28v22H86zM140 122h28v22h-28z" fill="#F9DB6D"/><path d="M100 122v22M154 122v22M86 133h28M140 133h28" stroke="#FFFFFF" stroke-width="2"/>'
+    '<path d="M98 46h142l-36 64H60z" fill="#3A4756"/><path d="M240 46l37 63-7 4-31-53-32 53-4-3z" fill="#1D2733"/>'
+    '<g transform="matrix(1 0 -.594 1 98 48)"><g fill="#143B66"><rect x="13" y="6" width="26.5" height="22" rx="1.2"/><rect x="42.5" y="6" width="26.5" height="22" rx="1.2"/><rect x="72" y="6" width="26.5" height="22" rx="1.2"/><rect x="101.5" y="6" width="26.5" height="22" rx="1.2"/><rect x="13" y="31" width="26.5" height="22" rx="1.2"/><rect x="42.5" y="31" width="26.5" height="22" rx="1.2"/><rect x="72" y="31" width="26.5" height="22" rx="1.2"/><rect x="101.5" y="31" width="26.5" height="22" rx="1.2"/></g>'
+    '<path d="M21.8 6v22M30.7 6v22M51.3 6v22M60.2 6v22M80.8 6v22M89.7 6v22M110.3 6v22M119.2 6v22M21.8 31v22M30.7 31v22M51.3 31v22M60.2 31v22M80.8 31v22M89.7 31v22M110.3 31v22M119.2 31v22M13 17h26.5M42.5 17h26.5M72 17h26.5M101.5 17h26.5M13 42h26.5M42.5 42h26.5M72 42h26.5M101.5 42h26.5" stroke="#4F86BF" stroke-width=".8" fill="none"/>'
+    '<path d="M13 28L39.5 6h-12L13 18zM72 53l26.500-22h-12L72 43z" fill="#FFFFFF" opacity=".22"/></g></svg>')

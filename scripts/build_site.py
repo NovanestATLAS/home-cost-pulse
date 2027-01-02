@@ -21,7 +21,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import share_images  # noqa: E402
 import summaries  # noqa: E402
-from components import bill_columns_svg, freshness, signed, tilemap, trend_svg, utility_name  # noqa: E402
+from components import SOLAR_HOUSE, bill_columns_svg, freshness, signed, tilemap, trend_svg, utility_name  # noqa: E402
 from extra_pages import APPLIANCES, CHECK_PAGE, DATA_PAGE, EIA_TABLE, ExtraPages  # noqa: E402
 from common import (ASSETS_DIR, CONTENT_DIR, DATA_DIR, DIST_DIR, ROOT, SEED_FILE, SOLAR_FILE, add_months,  # noqa: E402
                     esc, fmt_cents, fmt_int, fmt_money, load_config, load_eia, load_json, load_states_meta, log,
@@ -225,7 +225,7 @@ class Site(ExtraPages):
         code = (self.cfg.get("ads", {}).get("slots", {}) or {}).get(slot, "")
         return f'<div class="ad-slot">{code}</div>' if code.strip() else ""
 
-    def partner(self, key: str, state=None) -> str:
+    def partner(self, key: str, state=None, page: str = "solar-calculator") -> str:
         """A labeled partner (affiliate) button. Hidden until its url is filled in site.config.json."""
         P = self.cfg.get("partners", {}) or {}
         item = P.get(key) or {}
@@ -235,11 +235,14 @@ class Site(ExtraPages):
         url = url or (item.get("url") or "").strip()
         if not url.startswith("https://"):
             return ""
-        url = url.replace("{page}", f'state-{state["code"].lower()}' if state else "solar-calculator")
+        url = url.replace("{page}", f'state-{state["code"].lower()}' if state else page)
         label = (item.get("label") or "See offers").replace("{state}", state["name"] if state else "your state")
-        note = item.get("note") or P.get("disclosure") or "Partner link: we may earn a commission if you use it. It never changes the numbers on this page."
-        return (f'<aside class="partner"><a class="btn" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{esc(label)}</a>'
-                f'<p class="partner-note">{esc(note)}</p></aside>')
+        note = item.get("note") or P.get("disclosure") or "affiliate link, we may earn a commission"
+        link = f'<a class="btn" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{esc(label)}</a>'
+        if item.get("title"):
+            return (f'<aside class="partner partner-card">{SOLAR_HOUSE}<div class="partner-body"><p class="partner-title">{esc(item["title"])}</p>'
+                    f'<p class="partner-text">{esc(item.get("text") or "")}</p>{link}<p class="partner-note">{esc(note)}</p></div></aside>')
+        return f'<aside class="partner">{link}<p class="partner-note">{esc(note)}</p></aside>'
 
     def has_partners(self) -> bool:
         P = self.cfg.get("partners", {}) or {}
@@ -502,6 +505,8 @@ class Site(ExtraPages):
             states_block = ('<h2>Prices by state</h2><p>Pick a state in the form above, or open its page for the full picture: '
                             f'price history, average bill and what everyday appliances cost there.{see}</p>' + self.states_grid())
         partner = self.partner("solar_quotes") + self.partner("solar_kits") if calc["id"] == "solar-payback" else ""
+        if calc["id"] == "electric-bill":
+            partner = self.partner("solar_kits", page="bill-calculator")
         body = (f'<h1>{esc(calc["h1"])}</h1><p class="lede">{esc(calc["intro"])}</p>{freshness(S)}'
                 f'<div class="calc-layout"><form class="calc" data-calc="{calc["id"]}" novalidate>{units}{fields}'
                 '<noscript><p class="note">This calculator needs JavaScript. The result on the right is a worked example with the starting values.</p></noscript></form>'
@@ -928,6 +933,7 @@ class Site(ExtraPages):
                   'turns it into a monthly and yearly cost at your state\'s latest price.'
                   + (f' Already have a bill? <a href="{self.url(CHECK_PAGE)}">Check whether it is high for your state</a>.</p>' if self.has_check else "</p>")
                 + faq_html(faqs, "Common questions")
+                + self.partner("solar_kits", page="average-bill")
                 + f'<h2>More comparisons</h2><ul class="calc-list"><li><a href="{self.url(EV_PAGE)}">Cost to charge an electric car by state</a>'
                   '<span>Home charging cost per 100 miles, per month and per year.</span></li>'
                   f'<li><a href="{self.url("/electricity-rates/")}">Electricity rates by state</a><span>All 50 states and D.C. ranked by price per kWh.</span></li></ul>'
@@ -1337,10 +1343,10 @@ class Site(ExtraPages):
             contact_block = f'<p>Email: {reach}</p>'
         sol = S.get("solar_meta", {}).get("system", {})
         funding = "The site is free to use and may show advertising. Ads never change the numbers. "
-        funding += ("Some buttons are partner links: if you use one, we may earn a commission at no cost to you. Each one is labeled where it appears, "
+        funding += ("Some buttons are affiliate links: if you use one, we may earn a commission at no cost to you. Each one is labeled where it appears, "
                     "and partners have no say over the data or the calculations." if self.has_partners()
                     else "If we ever add affiliate links, they will be labeled where they appear.")
-        partner_privacy = ("<h2>Partner links</h2><p>Some buttons are partner links, and each one is labeled. If you click one, the partner's site may set a cookie "
+        partner_privacy = ("<h2>Affiliate links</h2><p>Some buttons are affiliate links, and each one is labeled. If you click one, the partner's site may set a cookie "
                            "to record that you came from here, under its own privacy policy. We do not send it what you typed.</p>\n" if self.has_partners() else "")
         pages = {
             "/about/": ("About Home Cost Pulse", f"Who publishes {site}, where the data comes from and how the site is funded.", f"""

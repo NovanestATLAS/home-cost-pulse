@@ -42,13 +42,14 @@
   },
 
   "partners": {
-    "_help": "Affiliate or partner links. A button appears only where its url starts with https://. Every button is marked rel=sponsored and shows the disclosure line. solar_quotes and solar_kits: solar calculator and state solar sections. {page} in a url becomes the page it was clicked on (solar-calculator, state-tx...), for programs that accept a sub-ID. note replaces the disclosure line for one button. electricity_plans: the 14 places where homes can choose a supplier; state_urls overrides the url for one state, for example {\"TX\": \"https://...\"}.",
-    "disclosure": "Partner link: we may earn a commission if you use it. It never changes the numbers on this page.",
+    "_help": "Affiliate or partner links. A button appears only where its url starts with https://. Every button is marked rel=sponsored and shows the disclosure line. solar_quotes and solar_kits: solar calculator and state solar sections. {page} in a url becomes the page it was clicked on (solar-calculator, state-tx...), for programs that accept a sub-ID. note replaces the disclosure line for one button. title turns the button into a card with a picture; text is the line under the title. electricity_plans: the 14 places where homes can choose a supplier; state_urls overrides the url for one state, for example {\"TX\": \"https://...\"}.",
+    "disclosure": "affiliate link, we may earn a commission",
     "solar_quotes": { "url": "", "label": "Compare solar quotes from local installers" },
     "solar_kits": {
       "url": "https://a1solarstore.com/solar-systems.html?ref=ARW457b7r&source={page}",
-      "label": "Solar kits at A1 SolarStore",
-      "note": "Partner link: we may earn a commission if you buy, which never changes the numbers on this page. Kits are equipment only; installation is separate."
+      "title": "Solar kits for your home",
+      "text": "Panels, inverter and mounting in one kit.",
+      "label": "See prices at A1 SolarStore"
     },
     "electricity_plans": { "url": "", "label": "Compare electricity plans in {state}", "state_urls": {} }
   },
