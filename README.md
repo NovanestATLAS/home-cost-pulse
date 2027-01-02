@@ -120,7 +120,8 @@ https://web3forms.com if you want this site's messages kept apart from your othe
 Lead-generation links usually pay more per visitor than display ads, and they do not need a traffic minimum.
 The buttons are built in and stay hidden until you paste a link into `partners` in `site.config.json`:
 
-* `solar_quotes` and `solar_kits`: under the solar payback result and in each state's solar section.
+* `solar_quotes` and `solar_kits`: under the solar payback result and in each state's solar section. `solar_kits` is also
+  on the electric bill calculator and the average bill page. The home page, bill check and data pages stay free of them.
   `solar_kits` is live with A1 SolarStore (6% per sale, paid by PayPal). Its rules: keep `ref=` unchanged, say near the
   link that we may earn a commission ("affiliate link" alone is not enough), use only images from their dashboard or our
   own drawing, never list coupons. `{page}` fills its `source=` sub-ID so the dashboard shows

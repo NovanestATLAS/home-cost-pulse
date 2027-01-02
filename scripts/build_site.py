@@ -225,7 +225,7 @@ class Site(ExtraPages):
         code = (self.cfg.get("ads", {}).get("slots", {}) or {}).get(slot, "")
         return f'<div class="ad-slot">{code}</div>' if code.strip() else ""
 
-    def partner(self, key: str, state=None) -> str:
+    def partner(self, key: str, state=None, page: str = "solar-calculator") -> str:
         """A labeled partner (affiliate) button. Hidden until its url is filled in site.config.json."""
         P = self.cfg.get("partners", {}) or {}
         item = P.get(key) or {}
@@ -235,7 +235,7 @@ class Site(ExtraPages):
         url = url or (item.get("url") or "").strip()
         if not url.startswith("https://"):
             return ""
-        url = url.replace("{page}", f'state-{state["code"].lower()}' if state else "solar-calculator")
+        url = url.replace("{page}", f'state-{state["code"].lower()}' if state else page)
         label = (item.get("label") or "See offers").replace("{state}", state["name"] if state else "your state")
         note = item.get("note") or P.get("disclosure") or "affiliate link, we may earn a commission"
         link = f'<a class="btn" href="{esc(url)}" target="_blank" rel="sponsored nofollow noopener">{esc(label)}</a>'
@@ -505,6 +505,8 @@ class Site(ExtraPages):
             states_block = ('<h2>Prices by state</h2><p>Pick a state in the form above, or open its page for the full picture: '
                             f'price history, average bill and what everyday appliances cost there.{see}</p>' + self.states_grid())
         partner = self.partner("solar_quotes") + self.partner("solar_kits") if calc["id"] == "solar-payback" else ""
+        if calc["id"] == "electric-bill":
+            partner = self.partner("solar_kits", page="bill-calculator")
         body = (f'<h1>{esc(calc["h1"])}</h1><p class="lede">{esc(calc["intro"])}</p>{freshness(S)}'
                 f'<div class="calc-layout"><form class="calc" data-calc="{calc["id"]}" novalidate>{units}{fields}'
                 '<noscript><p class="note">This calculator needs JavaScript. The result on the right is a worked example with the starting values.</p></noscript></form>'
@@ -931,6 +933,7 @@ class Site(ExtraPages):
                   'turns it into a monthly and yearly cost at your state\'s latest price.'
                   + (f' Already have a bill? <a href="{self.url(CHECK_PAGE)}">Check whether it is high for your state</a>.</p>' if self.has_check else "</p>")
                 + faq_html(faqs, "Common questions")
+                + self.partner("solar_kits", page="average-bill")
                 + f'<h2>More comparisons</h2><ul class="calc-list"><li><a href="{self.url(EV_PAGE)}">Cost to charge an electric car by state</a>'
                   '<span>Home charging cost per 100 miles, per month and per year.</span></li>'
                   f'<li><a href="{self.url("/electricity-rates/")}">Electricity rates by state</a><span>All 50 states and D.C. ranked by price per kWh.</span></li></ul>'

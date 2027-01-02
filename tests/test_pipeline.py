@@ -320,13 +320,15 @@ class FullBuild(unittest.TestCase):
     def test_solar_kits_link_keeps_its_ref_and_names_the_page(self):
         url = json.loads((ROOT / "site.config.json").read_text())["partners"]["solar_kits"]["url"]
         dist = self.build(live=True)
-        for page, sub_id in (("calculators/solar-payback", "solar-calculator"), ("electricity-rates/texas", "state-tx")):
+        for page, sub_id in (("calculators/solar-payback", "solar-calculator"), ("electricity-rates/texas", "state-tx"),
+                             ("calculators/electric-bill", "bill-calculator"), ("average-electric-bill", "average-bill")):
             html = (dist / page / "index.html").read_text()
             self.assertEqual(html.count('rel="sponsored'), 1)
             self.assertIn(url.replace("{page}", sub_id).replace("&", "&amp;"), html)
             self.assertIn("we may earn a commission", html)   # A1 SolarStore's rules require the word near the link
             self.assertIn('class="partner partner-card"', html)
-        self.assertNotIn('rel="sponsored', (dist / "index.html").read_text())
+        for page in ("", "calculators/electric-bill-check", "data", "electricity-rates"):   # kept free of affiliate links
+            self.assertNotIn('rel="sponsored', (dist / page / "index.html").read_text())
         self.assertIn("Affiliate links", (dist / "privacy" / "index.html").read_text())
 
 
