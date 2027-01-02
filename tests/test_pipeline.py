@@ -274,8 +274,8 @@ class FullBuild(unittest.TestCase):
         import build_site
         self.assertAlmostEqual(build_site.EV_KWH_PER_100 * 10, build_site.EVERYDAY[3][1], places=1)
 
-    def test_supplier_choice_cost_fields_and_no_partner_buttons_by_default(self):
-        dist = self.build(live=False)
+    def test_supplier_choice_cost_fields_and_no_partner_buttons_without_a_url(self):
+        dist = self.build(live=False, partners={})
         tx = (dist / "electricity-rates" / "texas" / "index.html").read_text()
         oh = (dist / "electricity-rates" / "ohio" / "index.html").read_text()
         fl = (dist / "electricity-rates" / "florida" / "index.html").read_text()
@@ -316,6 +316,17 @@ class FullBuild(unittest.TestCase):
         self.assertIn("Compare plans in Texas", tx)
         self.assertNotIn("partner.test", (dist / "electricity-rates" / "ohio" / "index.html").read_text())
         self.assertIn("partner links", (dist / "about" / "index.html").read_text())
+
+    def test_solar_kits_link_keeps_its_ref_and_names_the_page(self):
+        url = json.loads((ROOT / "site.config.json").read_text())["partners"]["solar_kits"]["url"]
+        dist = self.build(live=True)
+        for page, sub_id in (("calculators/solar-payback", "solar-calculator"), ("electricity-rates/texas", "state-tx")):
+            html = (dist / page / "index.html").read_text()
+            self.assertEqual(html.count('rel="sponsored'), 1)
+            self.assertIn(url.replace("{page}", sub_id).replace("&", "&amp;"), html)
+            self.assertIn("we may earn a commission", html)
+        self.assertNotIn('rel="sponsored', (dist / "index.html").read_text())
+        self.assertIn("Partner links", (dist / "privacy" / "index.html").read_text())
 
 
 if __name__ == "__main__":
